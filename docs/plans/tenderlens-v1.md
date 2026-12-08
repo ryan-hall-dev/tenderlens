@@ -455,3 +455,8 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Replay of 138 recorded real-model turns (implementer): 4/4 false claims caught, no false alarms on cancel, refusal or results replies. A text rule, so unusual wording can slip past (README says so). Not yet seen live with the real model.
 - Gates: lint, typecheck, `test:unit` 336/336, `test:agents` 65/65, `test:e2e` 21/21, `check:conformance` pass, `npm audit` 0.
 - **Next: staging redeploy (needs Ryan's OK), Ryan checks downloads in real Chrome, then production (separate OK).**
+
+### 2026-12-08 — Staging redeploy of `91466a1` (approved by Ryan)
+- Worker `638ccb5b` + five previews. PASS: Bid B total, one download per button, Verify matches, PDF message, no CSP violations, first chat export and the letter export.
+- Real model, one chat, 6 export turns: **4 claimed a download with no export call** (three repeats of "Export the files", and "Download the check record" after the letter). The guard showed its notice on all 4 and on neither real download. Much more frequent than the local 1 in 43.
+- Open: whether to accept this for chat export (buttons are reliable) or tune further. Ryan still to check downloads in real Chrome.
