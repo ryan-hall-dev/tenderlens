@@ -1,0 +1,38 @@
+{
+  "name": "tenderlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TenderLens: an open agentic website that checks a bidder's pricing schedule against delivered prices from market supplier agentic sites.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "node scripts/copy-assets.mjs local && tsc -p jsconfig.json --noEmit",
+    "test:unit": "node --test \"tests/unit/**/*.test.mjs\" \"tests/conformance/**/*.test.mjs\" \"proxy/test/**/*.test.mjs\"",
+    "test:agents": "npm run build:local && node --test \"dist/local/*/tests/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "check:conformance": "npm run build:local && node --test \"tests/conformance/**/*.test.mjs\" && node scripts/check-conformance.mjs",
+    "build:local": "node scripts/copy-assets.mjs local && node scripts/build-env.mjs local",
+    "build:staging": "node scripts/copy-assets.mjs staging && node scripts/build-env.mjs staging",
+    "build:production": "node scripts/copy-assets.mjs production && node scripts/build-env.mjs production",
+    "serve": "node scripts/serve-all.mjs local",
+    "check": "npm run lint && npm run typecheck && npm run test:unit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261201.1": true,
+    "esbuild@0.28.2": true
+  }
+}

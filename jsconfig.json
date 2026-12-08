@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "scripts/**/*",
+    "shared/**/*",
+    "sites/**/*",
+    "proxy/**/*",
+    "tests/**/*",
+    "eslint.config.js",
+    "playwright.config.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "vendor",
+    "**/runtime",
+    "dist",
+    "spikes",
+    "test-results",
+    "playwright-report",
+    ".wrangler",
+    "proxy/.wrangler"
+  ]
+}

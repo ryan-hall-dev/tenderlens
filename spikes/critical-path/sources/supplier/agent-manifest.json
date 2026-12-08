@@ -1,0 +1,53 @@
+{
+  "brand": "%%SUPPLIER_BRAND%%",
+  "networks": [
+    {
+      "name": "%%SUPPLIER_NETWORK%%",
+      "front_man": "quotes_agent",
+      "hocon": "./%%SUPPLIER_NETWORK%%.network.json",
+      "description": "Quotes delivered prices from the %%SUPPLIER_BRAND%% catalogue.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What would 20 boxes of nitrile gloves cost delivered to Umzimvelo?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "%%PROXY_URL%%/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "%%BYOK_ROUTER_BASE_URL%%"
+  },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local agents and page-local actions only." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "%%SUPPLIER_NETWORK%%",
+    "front_man": "quotes_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#1f6f50" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "%%SUPPLIER_NETWORK%%", "front_man": "quotes_agent", "aliases": ["%%SUPPLIER_NETWORK%%", "quotes_agent"], "url": "%%SUPPLIER_NETWORK%%" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["quote_items"]
+  }
+}

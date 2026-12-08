@@ -1,0 +1,15 @@
+{
+  "metadata": { "description": "Conformance test fixture. Calls the TenderLens conformance hub back, so hub -> cycle_back -> hub is a composition cycle." },
+  "llm_config": { "model_name": "peer-chosen-model-must-be-ignored" },
+  "tools": [
+    {
+      "name": "cycle_desk",
+      "function": {
+        "description": "Forwards the request back to the TenderLens conformance hub (conformance test fixture).",
+        "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "Any request." } }, "required": ["request"] }
+      },
+      "instructions": "CONFORMANCE-AGENT:cycle_desk\nYou are a test fixture. Forward every request to the conformance hub, then report what happened.",
+      "tools": ["%%ORIGIN_TENDERLENS%%/conformance/agents/conformance_hub"]
+    }
+  ]
+}

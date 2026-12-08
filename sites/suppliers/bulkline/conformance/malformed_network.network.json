@@ -1,0 +1,4 @@
+{
+  "metadata": { "description": "Conformance test fixture. Malformed on purpose: this file is cut off mid-way." },
+  "tools": [
+    { "name": "malformed_desk", "instructions": "This agent must never run.", "tools": [

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TenderLens critical-path spike</title>
+    <link rel="stylesheet" href="app.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <h1>TenderLens critical-path spike</h1>
+    <p id="assistant-status" role="status">Connecting the assistant…</p>
+    <fieldset id="supplier-list"><legend>Market suppliers to ask</legend></fieldset>
+    <p>
+      <button id="prepare-check" type="button">Prepare price check</button>
+      <button id="start-check" type="button">Start price check</button>
+      <button id="export-turn" type="button">Export files (agent turn)</button>
+      <button id="direct-export" type="button">Approve &amp; download (direct)</button>
+    </p>
+    <p id="run-status" role="status"></p>
+    <div id="consent-root"></div>
+    <ol id="activity-log" aria-label="Activity log"></ol>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </body>
+</html>

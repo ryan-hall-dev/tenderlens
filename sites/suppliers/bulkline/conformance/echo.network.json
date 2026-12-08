@@ -1,0 +1,15 @@
+{
+  "metadata": { "description": "Conformance test fixture. Answers with one fixed sentence." },
+  "llm_config": { "model_name": "peer-chosen-model-must-be-ignored" },
+  "tools": [
+    {
+      "name": "echo_desk",
+      "function": {
+        "description": "Answers with one fixed sentence (conformance test fixture).",
+        "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "Any request." } }, "required": ["request"] }
+      },
+      "instructions": "CONFORMANCE-AGENT:echo_desk\nYou are a test fixture. Reply with one short sentence saying the echo fixture answered.",
+      "tools": []
+    }
+  ]
+}

@@ -1,0 +1,943 @@
+{
+  "requestText": "TENDERLENS-QUOTE/1\ntown: Umzimvelo\n1|120|Bucket, plastic, 10 L, with handle\n2|80|Mop, cotton, 400 g, with handle\n3|200|Gloves, nitrile, medium, box of 100\n4|150|Masks, surgical, 3-ply, box of 50\n5|60|Hand sanitiser, 70% alcohol, 5 L\n6|400|Refuse bags, black, 750×950 mm, roll of 20\n7|90|Safety goggles, clear, anti-fog\n8|60|Floor cleaner, multi-surface, 5 L\n9|50|Bleach, 5 L\n10|70|Paper towel, 2-ply, case of 24\n11|120|Toilet paper, 1-ply, case of 48\n12|40|Dustpan and brush set\n13|30|Squeegee, floor, 600 mm\n14|100|Spray bottle, 750 ml, trigger\n15|60|Overall, two-piece, navy, size L\n16|60|Gumboots, PVC, size 8\n17|120|Disinfectant wipes, canister of 200\n18|25|Wet-floor sign, A-frame\n19|80|Sharps container, 5 L, SANS-compliant\n20|30|Mop bucket with wringer, 20 L",
+  "suppliers": [
+    {
+      "id": "bulkline",
+      "name": "Bulkline Wholesale",
+      "origin": "http://localhost:8081"
+    },
+    {
+      "id": "umzimvelo-hardware",
+      "name": "Umzimvelo Hardware",
+      "origin": "http://localhost:8082"
+    },
+    {
+      "id": "cartwheel",
+      "name": "Cartwheel Online",
+      "origin": "http://localhost:8083"
+    },
+    {
+      "id": "halo-hygiene",
+      "name": "Halo Hygiene Distributors",
+      "origin": "http://localhost:8084"
+    }
+  ],
+  "receiptsByOrigin": {
+    "http://localhost:8081": {
+      "format": "TENDERLENS-QUOTE/1",
+      "supplierId": "bulkline",
+      "town": "Umzimvelo",
+      "request_text": "TENDERLENS-QUOTE/1\ntown: Umzimvelo\n1|120|Bucket, plastic, 10 L, with handle\n2|80|Mop, cotton, 400 g, with handle\n3|200|Gloves, nitrile, medium, box of 100\n4|150|Masks, surgical, 3-ply, box of 50\n5|60|Hand sanitiser, 70% alcohol, 5 L\n6|400|Refuse bags, black, 750×950 mm, roll of 20\n7|90|Safety goggles, clear, anti-fog\n8|60|Floor cleaner, multi-surface, 5 L\n9|50|Bleach, 5 L\n10|70|Paper towel, 2-ply, case of 24\n11|120|Toilet paper, 1-ply, case of 48\n12|40|Dustpan and brush set\n13|30|Squeegee, floor, 600 mm\n14|100|Spray bottle, 750 ml, trigger\n15|60|Overall, two-piece, navy, size L\n16|60|Gumboots, PVC, size 8\n17|120|Disinfectant wipes, canister of 200\n18|25|Wet-floor sign, A-frame\n19|80|Sharps container, 5 L, SANS-compliant\n20|30|Mop bucket with wringer, 20 L",
+      "noDeliveryReason": null,
+      "items": [
+        {
+          "line": 1,
+          "match": "exact",
+          "sku": "BL-1010",
+          "productName": "PP bucket 10 L, steel handle",
+          "spec": "Steel handle, food-safe polypropylene",
+          "unitPriceExclVatCents": 2990,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 3870
+        },
+        {
+          "line": 2,
+          "match": "exact",
+          "sku": "BL-2040",
+          "productName": "Cotton mop 400 g",
+          "spec": "With 1.2 m wooden handle",
+          "unitPriceExclVatCents": 5850,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 563,
+          "deliveredInclVatCents": 7375
+        },
+        {
+          "line": 3,
+          "match": "exact",
+          "sku": "BL-3100",
+          "productName": "Nitrile gloves, M",
+          "spec": "Powder-free, box of 100",
+          "unitPriceExclVatCents": 10036,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 225,
+          "deliveredInclVatCents": 11800
+        },
+        {
+          "line": 4,
+          "match": "exact",
+          "sku": "BL-3350",
+          "productName": "Surgical masks, 3-ply",
+          "spec": "Box of 50, ear loops",
+          "unitPriceExclVatCents": 5309,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 300,
+          "deliveredInclVatCents": 6450
+        },
+        {
+          "line": 5,
+          "match": "exact",
+          "sku": "BL-4500",
+          "productName": "Hand sanitiser 5 L",
+          "spec": "70% alcohol gel",
+          "unitPriceExclVatCents": 24380,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 28900
+        },
+        {
+          "line": 6,
+          "match": "exact",
+          "sku": "BL-5200",
+          "productName": "Refuse bags 750×950 mm, black",
+          "spec": "Roll of 20, 30 micron",
+          "unitPriceExclVatCents": 3090,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 113,
+          "deliveredInclVatCents": 3683
+        },
+        {
+          "line": 7,
+          "match": "exact",
+          "sku": "BL-3600",
+          "productName": "Safety goggles",
+          "spec": "Clear, anti-fog, EN166",
+          "unitPriceExclVatCents": 4600,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 500,
+          "deliveredInclVatCents": 5865
+        },
+        {
+          "line": 8,
+          "match": "exact",
+          "sku": "BL-4610",
+          "productName": "Floor cleaner 5 L",
+          "spec": "Multi-surface, pine",
+          "unitPriceExclVatCents": 9280,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 11535
+        },
+        {
+          "line": 9,
+          "match": "exact",
+          "sku": "BL-4620",
+          "productName": "Bleach 5 L",
+          "spec": "3.5% sodium hypochlorite",
+          "unitPriceExclVatCents": 6048,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 900,
+          "deliveredInclVatCents": 7990
+        },
+        {
+          "line": 10,
+          "match": "exact",
+          "sku": "BL-5410",
+          "productName": "Paper towel 2-ply",
+          "spec": "Case of 24 rolls",
+          "unitPriceExclVatCents": 22695,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 643,
+          "deliveredInclVatCents": 26839
+        },
+        {
+          "line": 11,
+          "match": "exact",
+          "sku": "BL-5420",
+          "productName": "Toilet paper 1-ply",
+          "spec": "Case of 48 rolls",
+          "unitPriceExclVatCents": 23670,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 27652
+        },
+        {
+          "line": 12,
+          "match": "exact",
+          "sku": "BL-2210",
+          "productName": "Dustpan and brush set",
+          "spec": "Plastic pan, stiff bristle brush",
+          "unitPriceExclVatCents": 3214,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1125,
+          "deliveredInclVatCents": 4990
+        },
+        {
+          "line": 13,
+          "match": "exact",
+          "sku": "BL-2310",
+          "productName": "Floor squeegee 600 mm",
+          "spec": "Rubber blade, steel frame",
+          "unitPriceExclVatCents": 9717,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1500,
+          "deliveredInclVatCents": 12900
+        },
+        {
+          "line": 14,
+          "match": "exact",
+          "sku": "BL-6110",
+          "productName": "Spray bottle 750 ml",
+          "spec": "Trigger sprayer, HDPE",
+          "unitPriceExclVatCents": 1699,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 450,
+          "deliveredInclVatCents": 2471
+        },
+        {
+          "line": 15,
+          "match": "exact",
+          "sku": "BL-7150",
+          "productName": "Overall two-piece, navy",
+          "spec": "Size L, polycotton",
+          "unitPriceExclVatCents": 24380,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 28900
+        },
+        {
+          "line": 16,
+          "match": "exact",
+          "sku": "BL-7310",
+          "productName": "Gumboots PVC",
+          "spec": "Size 8, black",
+          "unitPriceExclVatCents": 13598,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 16500
+        },
+        {
+          "line": 17,
+          "match": "exact",
+          "sku": "BL-4710",
+          "productName": "Disinfectant wipes",
+          "spec": "Canister of 200",
+          "unitPriceExclVatCents": 10060,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 12000
+        },
+        {
+          "line": 18,
+          "match": "exact",
+          "sku": "BL-8100",
+          "productName": "Wet-floor sign",
+          "spec": "A-frame, yellow, bilingual",
+          "unitPriceExclVatCents": 11156,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1800,
+          "deliveredInclVatCents": 14899
+        },
+        {
+          "line": 19,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 20,
+          "match": "exact",
+          "sku": "BL-2520",
+          "productName": "Mop bucket with wringer 20 L",
+          "spec": "Plastic, castor wheels",
+          "unitPriceExclVatCents": 48880,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1500,
+          "deliveredInclVatCents": 57937
+        }
+      ]
+    },
+    "http://localhost:8082": {
+      "format": "TENDERLENS-QUOTE/1",
+      "supplierId": "umzimvelo-hardware",
+      "town": "Umzimvelo",
+      "request_text": "TENDERLENS-QUOTE/1\ntown: Umzimvelo\n1|120|Bucket, plastic, 10 L, with handle\n2|80|Mop, cotton, 400 g, with handle\n3|200|Gloves, nitrile, medium, box of 100\n4|150|Masks, surgical, 3-ply, box of 50\n5|60|Hand sanitiser, 70% alcohol, 5 L\n6|400|Refuse bags, black, 750×950 mm, roll of 20\n7|90|Safety goggles, clear, anti-fog\n8|60|Floor cleaner, multi-surface, 5 L\n9|50|Bleach, 5 L\n10|70|Paper towel, 2-ply, case of 24\n11|120|Toilet paper, 1-ply, case of 48\n12|40|Dustpan and brush set\n13|30|Squeegee, floor, 600 mm\n14|100|Spray bottle, 750 ml, trigger\n15|60|Overall, two-piece, navy, size L\n16|60|Gumboots, PVC, size 8\n17|120|Disinfectant wipes, canister of 200\n18|25|Wet-floor sign, A-frame\n19|80|Sharps container, 5 L, SANS-compliant\n20|30|Mop bucket with wringer, 20 L",
+      "noDeliveryReason": null,
+      "items": [
+        {
+          "line": 1,
+          "match": "exact",
+          "sku": "UH-0110",
+          "productName": "Bucket 10 L with handle",
+          "spec": "Plastic, galvanised wire handle",
+          "unitPriceExclVatCents": 3912,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 4499
+        },
+        {
+          "line": 2,
+          "match": "exact",
+          "sku": "UH-0210",
+          "productName": "Cotton mop 400 g with handle",
+          "spec": "Cotton yarn, 1.2 m wooden handle",
+          "unitPriceExclVatCents": 6296,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7240
+        },
+        {
+          "line": 3,
+          "match": "exact",
+          "sku": "UH-0310",
+          "productName": "Nitrile gloves medium",
+          "spec": "Powder-free, box of 100",
+          "unitPriceExclVatCents": 12899,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 14834
+        },
+        {
+          "line": 4,
+          "match": "exact",
+          "sku": "UH-0320",
+          "productName": "Surgical face masks 3-ply",
+          "spec": "Box of 50",
+          "unitPriceExclVatCents": 6450,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7418
+        },
+        {
+          "line": 5,
+          "match": "exact",
+          "sku": "UH-0410",
+          "productName": "Hand sanitiser 70% alcohol 5 L",
+          "spec": "Liquid refill",
+          "unitPriceExclVatCents": 33750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 38813
+        },
+        {
+          "line": 6,
+          "match": "exact",
+          "sku": "UH-0510",
+          "productName": "Black refuse bags",
+          "spec": "750 × 950 mm, roll of 20",
+          "unitPriceExclVatCents": 3890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 4474
+        },
+        {
+          "line": 7,
+          "match": "exact",
+          "sku": "UH-0330",
+          "productName": "Safety goggles, clear",
+          "spec": "Anti-fog lens, vented",
+          "unitPriceExclVatCents": 8890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 10224
+        },
+        {
+          "line": 8,
+          "match": "exact",
+          "sku": "UH-0420",
+          "productName": "Multi-surface floor cleaner 5 L",
+          "spec": "Lemon",
+          "unitPriceExclVatCents": 12650,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 14548
+        },
+        {
+          "line": 9,
+          "match": "exact",
+          "sku": "UH-0430",
+          "productName": "Bleach 5 L",
+          "spec": "Thick, household strength",
+          "unitPriceExclVatCents": 7290,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 8384
+        },
+        {
+          "line": 10,
+          "match": "exact",
+          "sku": "UH-0610",
+          "productName": "Paper towel 2-ply",
+          "spec": "Case of 24",
+          "unitPriceExclVatCents": 28230,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 32465
+        },
+        {
+          "line": 11,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 12,
+          "match": "exact",
+          "sku": "UH-0220",
+          "productName": "Dustpan and brush set",
+          "spec": "Long-life plastic",
+          "unitPriceExclVatCents": 6750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7763
+        },
+        {
+          "line": 13,
+          "match": "exact",
+          "sku": "UH-0230",
+          "productName": "Floor squeegee 600 mm",
+          "spec": "Foam rubber blade",
+          "unitPriceExclVatCents": 15090,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 17354
+        },
+        {
+          "line": 14,
+          "match": "exact",
+          "sku": "UH-0710",
+          "productName": "Trigger spray bottle 750 ml",
+          "spec": "Adjustable nozzle",
+          "unitPriceExclVatCents": 1730,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 1990
+        },
+        {
+          "line": 15,
+          "match": "exact",
+          "sku": "UH-0810",
+          "productName": "Overall, two-piece, navy",
+          "spec": "Size L, 100% cotton",
+          "unitPriceExclVatCents": 34890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 40124
+        },
+        {
+          "line": 16,
+          "match": "exact",
+          "sku": "UH-0820",
+          "productName": "PVC gumboots",
+          "spec": "Size 8, steel-free",
+          "unitPriceExclVatCents": 19800,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 22770
+        },
+        {
+          "line": 17,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 18,
+          "match": "exact",
+          "sku": "UH-0910",
+          "productName": "Wet-floor sign, A-frame",
+          "spec": "Yellow, \"Caution\"",
+          "unitPriceExclVatCents": 16750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 19263
+        },
+        {
+          "line": 19,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 20,
+          "match": "exact",
+          "sku": "UH-0250",
+          "productName": "Mop bucket with wringer 20 L",
+          "spec": "Heavy-duty plastic",
+          "unitPriceExclVatCents": 61750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 71013
+        }
+      ]
+    },
+    "http://localhost:8083": {
+      "format": "TENDERLENS-QUOTE/1",
+      "supplierId": "cartwheel",
+      "town": "Umzimvelo",
+      "request_text": "TENDERLENS-QUOTE/1\ntown: Umzimvelo\n1|120|Bucket, plastic, 10 L, with handle\n2|80|Mop, cotton, 400 g, with handle\n3|200|Gloves, nitrile, medium, box of 100\n4|150|Masks, surgical, 3-ply, box of 50\n5|60|Hand sanitiser, 70% alcohol, 5 L\n6|400|Refuse bags, black, 750×950 mm, roll of 20\n7|90|Safety goggles, clear, anti-fog\n8|60|Floor cleaner, multi-surface, 5 L\n9|50|Bleach, 5 L\n10|70|Paper towel, 2-ply, case of 24\n11|120|Toilet paper, 1-ply, case of 48\n12|40|Dustpan and brush set\n13|30|Squeegee, floor, 600 mm\n14|100|Spray bottle, 750 ml, trigger\n15|60|Overall, two-piece, navy, size L\n16|60|Gumboots, PVC, size 8\n17|120|Disinfectant wipes, canister of 200\n18|25|Wet-floor sign, A-frame\n19|80|Sharps container, 5 L, SANS-compliant\n20|30|Mop bucket with wringer, 20 L",
+      "noDeliveryReason": null,
+      "items": [
+        {
+          "line": 1,
+          "match": "close",
+          "sku": "CW-10010",
+          "productName": "Utility bucket 10 L",
+          "spec": "Polypropylene, moulded grip rim (no handle)",
+          "unitPriceExclVatCents": 3650,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 5051
+        },
+        {
+          "line": 2,
+          "match": "exact",
+          "sku": "CW-10020",
+          "productName": "Cotton mop 400 g, handle included",
+          "spec": "Cotton yarn, 1.3 m steel handle",
+          "unitPriceExclVatCents": 7007,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1113,
+          "deliveredInclVatCents": 9338
+        },
+        {
+          "line": 3,
+          "match": "exact",
+          "sku": "CW-20010",
+          "productName": "Nitrile exam gloves, medium",
+          "spec": "Box of 100, powder-free",
+          "unitPriceExclVatCents": 10050,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 445,
+          "deliveredInclVatCents": 12069
+        },
+        {
+          "line": 4,
+          "match": "exact",
+          "sku": "CW-20020",
+          "productName": "3-ply surgical masks",
+          "spec": "Box of 50, ear loops",
+          "unitPriceExclVatCents": 6295,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 593,
+          "deliveredInclVatCents": 7921
+        },
+        {
+          "line": 5,
+          "match": "exact",
+          "sku": "CW-20030",
+          "productName": "Hand sanitiser gel 5 L",
+          "spec": "70% alcohol",
+          "unitPriceExclVatCents": 27300,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 33100
+        },
+        {
+          "line": 6,
+          "match": "exact",
+          "sku": "CW-30010",
+          "productName": "Refuse bags, black, 750×950 mm",
+          "spec": "Roll of 20",
+          "unitPriceExclVatCents": 3750,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 223,
+          "deliveredInclVatCents": 4569
+        },
+        {
+          "line": 7,
+          "match": "exact",
+          "sku": "CW-20040",
+          "productName": "Anti-fog safety goggles",
+          "spec": "Clear lens, indirect vent",
+          "unitPriceExclVatCents": 7885,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 989,
+          "deliveredInclVatCents": 10205
+        },
+        {
+          "line": 8,
+          "match": "exact",
+          "sku": "CW-30020",
+          "productName": "Floor cleaner, multi-surface, 5 L",
+          "spec": "Fresh scent",
+          "unitPriceExclVatCents": 11095,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 14465
+        },
+        {
+          "line": 9,
+          "match": "exact",
+          "sku": "CW-30030",
+          "productName": "Bleach 5 L",
+          "spec": "Regular",
+          "unitPriceExclVatCents": 7263,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1780,
+          "deliveredInclVatCents": 10399
+        },
+        {
+          "line": 10,
+          "match": "exact",
+          "sku": "CW-40010",
+          "productName": "Paper towel 2-ply, case of 24",
+          "spec": "Embossed",
+          "unitPriceExclVatCents": 27600,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1271,
+          "deliveredInclVatCents": 33202
+        },
+        {
+          "line": 11,
+          "match": "exact",
+          "sku": "CW-40020",
+          "productName": "Toilet paper 1-ply, case of 48",
+          "spec": "500 sheets per roll",
+          "unitPriceExclVatCents": 26190,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 30972
+        },
+        {
+          "line": 12,
+          "match": "exact",
+          "sku": "CW-10030",
+          "productName": "Dustpan and brush set",
+          "spec": "Rubber lip pan",
+          "unitPriceExclVatCents": 3786,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2225,
+          "deliveredInclVatCents": 6913
+        },
+        {
+          "line": 13,
+          "match": "exact",
+          "sku": "CW-10040",
+          "productName": "Floor squeegee 600 mm",
+          "spec": "Rubber blade, threaded handle socket",
+          "unitPriceExclVatCents": 9790,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2967,
+          "deliveredInclVatCents": 14671
+        },
+        {
+          "line": 14,
+          "match": "exact",
+          "sku": "CW-50010",
+          "productName": "Spray bottle 750 ml with trigger",
+          "spec": "Clear PET",
+          "unitPriceExclVatCents": 1710,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 890,
+          "deliveredInclVatCents": 2990
+        },
+        {
+          "line": 15,
+          "match": "exact",
+          "sku": "CW-60010",
+          "productName": "Two-piece overall, navy",
+          "spec": "Size L, conti suit",
+          "unitPriceExclVatCents": 29670,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 35826
+        },
+        {
+          "line": 16,
+          "match": "exact",
+          "sku": "CW-60020",
+          "productName": "Gumboots, PVC",
+          "spec": "Size 8, black, non-slip sole",
+          "unitPriceExclVatCents": 16211,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 20348
+        },
+        {
+          "line": 17,
+          "match": "exact",
+          "sku": "CW-30040",
+          "productName": "Disinfectant wipes, canister of 200",
+          "spec": "Alcohol-free",
+          "unitPriceExclVatCents": 10950,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 13446
+        },
+        {
+          "line": 18,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 19,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 20,
+          "match": "exact",
+          "sku": "CW-10050",
+          "productName": "Mop bucket with wringer 20 L",
+          "spec": "Side-press wringer",
+          "unitPriceExclVatCents": 56899,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2967,
+          "deliveredInclVatCents": 68846
+        }
+      ]
+    },
+    "http://localhost:8084": {
+      "format": "TENDERLENS-QUOTE/1",
+      "supplierId": "halo-hygiene",
+      "town": "Umzimvelo",
+      "request_text": "TENDERLENS-QUOTE/1\ntown: Umzimvelo\n1|120|Bucket, plastic, 10 L, with handle\n2|80|Mop, cotton, 400 g, with handle\n3|200|Gloves, nitrile, medium, box of 100\n4|150|Masks, surgical, 3-ply, box of 50\n5|60|Hand sanitiser, 70% alcohol, 5 L\n6|400|Refuse bags, black, 750×950 mm, roll of 20\n7|90|Safety goggles, clear, anti-fog\n8|60|Floor cleaner, multi-surface, 5 L\n9|50|Bleach, 5 L\n10|70|Paper towel, 2-ply, case of 24\n11|120|Toilet paper, 1-ply, case of 48\n12|40|Dustpan and brush set\n13|30|Squeegee, floor, 600 mm\n14|100|Spray bottle, 750 ml, trigger\n15|60|Overall, two-piece, navy, size L\n16|60|Gumboots, PVC, size 8\n17|120|Disinfectant wipes, canister of 200\n18|25|Wet-floor sign, A-frame\n19|80|Sharps container, 5 L, SANS-compliant\n20|30|Mop bucket with wringer, 20 L",
+      "noDeliveryReason": null,
+      "items": [
+        {
+          "line": 1,
+          "match": "exact",
+          "sku": "HH-1100",
+          "productName": "Hygiene bucket 10 L, handle",
+          "spec": "Colour-coded plastic, metal handle",
+          "unitPriceExclVatCents": 3900,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 5108
+        },
+        {
+          "line": 2,
+          "match": "exact",
+          "sku": "HH-1200",
+          "productName": "Cotton mop 400 g with handle",
+          "spec": "Twisted cotton, 1.2 m handle",
+          "unitPriceExclVatCents": 7350,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 813,
+          "deliveredInclVatCents": 9387
+        },
+        {
+          "line": 3,
+          "match": "exact",
+          "sku": "HH-2100",
+          "productName": "Nitrile gloves, medium, box of 100",
+          "spec": "Powder-free, blue",
+          "unitPriceExclVatCents": 12212,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 325,
+          "deliveredInclVatCents": 14418
+        },
+        {
+          "line": 4,
+          "match": "exact",
+          "sku": "HH-2200",
+          "productName": "Surgical masks 3-ply, box of 50",
+          "spec": "Type IIR, ear loops",
+          "unitPriceExclVatCents": 7050,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 433,
+          "deliveredInclVatCents": 8605
+        },
+        {
+          "line": 5,
+          "match": "exact",
+          "sku": "HH-3100",
+          "productName": "Alcohol hand sanitiser 5 L",
+          "spec": "70% alcohol, gel",
+          "unitPriceExclVatCents": 30400,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1083,
+          "deliveredInclVatCents": 36205
+        },
+        {
+          "line": 6,
+          "match": "exact",
+          "sku": "HH-4100",
+          "productName": "Refuse bags, black, 750×950 mm",
+          "spec": "Roll of 20, heavy duty",
+          "unitPriceExclVatCents": 2550,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 163,
+          "deliveredInclVatCents": 3120
+        },
+        {
+          "line": 7,
+          "match": "exact",
+          "sku": "HH-2300",
+          "productName": "Safety goggles, clear, anti-fog",
+          "spec": "EN166, adjustable strap",
+          "unitPriceExclVatCents": 4321,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 722,
+          "deliveredInclVatCents": 5799
+        },
+        {
+          "line": 8,
+          "match": "exact",
+          "sku": "HH-3200",
+          "productName": "Floor cleaner 5 L",
+          "spec": "Multi-surface, neutral pH",
+          "unitPriceExclVatCents": 7960,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1083,
+          "deliveredInclVatCents": 10399
+        },
+        {
+          "line": 9,
+          "match": "exact",
+          "sku": "HH-3300",
+          "productName": "Bleach 5 L",
+          "spec": "3.5% sodium hypochlorite",
+          "unitPriceExclVatCents": 7850,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1300,
+          "deliveredInclVatCents": 10523
+        },
+        {
+          "line": 10,
+          "match": "exact",
+          "sku": "HH-5100",
+          "productName": "Paper towel 2-ply",
+          "spec": "Case of 24, hospital grade",
+          "unitPriceExclVatCents": 22375,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 929,
+          "deliveredInclVatCents": 26800
+        },
+        {
+          "line": 11,
+          "match": "exact",
+          "sku": "HH-5200",
+          "productName": "Toilet paper 1-ply",
+          "spec": "Case of 48",
+          "unitPriceExclVatCents": 20849,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 24600
+        },
+        {
+          "line": 12,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 13,
+          "match": "close",
+          "sku": "HH-1300",
+          "productName": "Floor squeegee 550 mm",
+          "spec": "Twin rubber blade",
+          "unitPriceExclVatCents": 11995,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2167,
+          "deliveredInclVatCents": 16286
+        },
+        {
+          "line": 14,
+          "match": "exact",
+          "sku": "HH-6100",
+          "productName": "Spray bottle 750 ml, trigger",
+          "spec": "Chemical-resistant",
+          "unitPriceExclVatCents": 2000,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 650,
+          "deliveredInclVatCents": 3048
+        },
+        {
+          "line": 15,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 16,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 17,
+          "match": "exact",
+          "sku": "HH-3400",
+          "productName": "Disinfectant wipes, canister of 200",
+          "spec": "Hospital grade",
+          "unitPriceExclVatCents": 7197,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 8900
+        },
+        {
+          "line": 18,
+          "match": "exact",
+          "sku": "HH-7100",
+          "productName": "Wet-floor sign, A-frame",
+          "spec": "Yellow, pictogram",
+          "unitPriceExclVatCents": 12371,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2600,
+          "deliveredInclVatCents": 17217
+        },
+        {
+          "line": 19,
+          "match": "none",
+          "sku": null,
+          "productName": null,
+          "spec": null,
+          "unitPriceExclVatCents": null,
+          "deliveryCents": null,
+          "deliveryPerUnitCents": null,
+          "deliveredInclVatCents": null
+        },
+        {
+          "line": 20,
+          "match": "exact",
+          "sku": "HH-1400",
+          "productName": "Mop bucket with wringer 20 L",
+          "spec": "Colour-coded, castors",
+          "unitPriceExclVatCents": 45572,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2167,
+          "deliveredInclVatCents": 54900
+        }
+      ]
+    }
+  }
+}

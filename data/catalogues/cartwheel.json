@@ -1,0 +1,432 @@
+{
+  "supplier": {
+    "supplierId": "cartwheel",
+    "supplierName": "Cartwheel Online",
+    "agentName": "cartwheel_quotes",
+    "displayHost": "cartwheel.example",
+    "supplierKind": "Online retailer · mid price, delivery fees"
+  },
+  "pricing": {
+    "currency": "ZAR",
+    "pricesIncludeVat": false,
+    "bulkMinimumQuantity": 50
+  },
+  "delivery": {
+    "chargeBasis": "per_order",
+    "fromTown": "Johannesburg",
+    "townDistancesKm": {
+      "Umzimvelo": 610,
+      "Exampleton": 380
+    },
+    "distanceBands": [
+      {
+        "maxDistanceKm": null,
+        "deliveryCents": 89000
+      }
+    ],
+    "summary": "R890 courier fee per order, nationwide."
+  },
+  "items": [
+    {
+      "sku": "CW-10010",
+      "productName": "Utility bucket 10 L",
+      "spec": "Polypropylene, moulded grip rim (no handle)",
+      "singleUnitPriceExclVatCents": 4090,
+      "bulkUnitPriceExclVatCents": 3650,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "10l"
+        ],
+        "specificationTerms": [
+          "plastic"
+        ]
+      },
+      "intendedMatch": {
+        "line": 1,
+        "match": "close"
+      }
+    },
+    {
+      "sku": "CW-10020",
+      "productName": "Cotton mop 400 g, handle included",
+      "spec": "Cotton yarn, 1.3 m steel handle",
+      "singleUnitPriceExclVatCents": 7850,
+      "bulkUnitPriceExclVatCents": 7007,
+      "matchTerms": {
+        "requiredTerms": [
+          "mop",
+          "400g"
+        ],
+        "specificationTerms": [
+          "cotton",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 2,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-20010",
+      "productName": "Nitrile exam gloves, medium",
+      "spec": "Box of 100, powder-free",
+      "singleUnitPriceExclVatCents": 11260,
+      "bulkUnitPriceExclVatCents": 10050,
+      "matchTerms": {
+        "requiredTerms": [
+          "gloves",
+          "nitrile"
+        ],
+        "specificationTerms": [
+          "medium",
+          "box",
+          "100"
+        ]
+      },
+      "intendedMatch": {
+        "line": 3,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-20020",
+      "productName": "3-ply surgical masks",
+      "spec": "Box of 50, ear loops",
+      "singleUnitPriceExclVatCents": 7050,
+      "bulkUnitPriceExclVatCents": 6295,
+      "matchTerms": {
+        "requiredTerms": [
+          "masks",
+          "surgical"
+        ],
+        "specificationTerms": [
+          "3",
+          "ply",
+          "box",
+          "50"
+        ]
+      },
+      "intendedMatch": {
+        "line": 4,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-20030",
+      "productName": "Hand sanitiser gel 5 L",
+      "spec": "70% alcohol",
+      "singleUnitPriceExclVatCents": 30580,
+      "bulkUnitPriceExclVatCents": 27300,
+      "matchTerms": {
+        "requiredTerms": [
+          "sanitiser",
+          "5l"
+        ],
+        "specificationTerms": [
+          "hand",
+          "70%",
+          "alcohol"
+        ]
+      },
+      "intendedMatch": {
+        "line": 5,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-30010",
+      "productName": "Refuse bags, black, 750×950 mm",
+      "spec": "Roll of 20",
+      "singleUnitPriceExclVatCents": 4200,
+      "bulkUnitPriceExclVatCents": 3750,
+      "matchTerms": {
+        "requiredTerms": [
+          "refuse",
+          "bags"
+        ],
+        "specificationTerms": [
+          "black",
+          "750x950mm",
+          "roll",
+          "20"
+        ]
+      },
+      "intendedMatch": {
+        "line": 6,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-20040",
+      "productName": "Anti-fog safety goggles",
+      "spec": "Clear lens, indirect vent",
+      "singleUnitPriceExclVatCents": 8830,
+      "bulkUnitPriceExclVatCents": 7885,
+      "matchTerms": {
+        "requiredTerms": [
+          "goggles"
+        ],
+        "specificationTerms": [
+          "safety",
+          "clear",
+          "anti",
+          "fog"
+        ]
+      },
+      "intendedMatch": {
+        "line": 7,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-30020",
+      "productName": "Floor cleaner, multi-surface, 5 L",
+      "spec": "Fresh scent",
+      "singleUnitPriceExclVatCents": 12430,
+      "bulkUnitPriceExclVatCents": 11095,
+      "matchTerms": {
+        "requiredTerms": [
+          "floor",
+          "cleaner"
+        ],
+        "specificationTerms": [
+          "multi",
+          "surface",
+          "5l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 8,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-30030",
+      "productName": "Bleach 5 L",
+      "spec": "Regular",
+      "singleUnitPriceExclVatCents": 8130,
+      "bulkUnitPriceExclVatCents": 7263,
+      "matchTerms": {
+        "requiredTerms": [
+          "bleach",
+          "5l"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": {
+        "line": 9,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-40010",
+      "productName": "Paper towel 2-ply, case of 24",
+      "spec": "Embossed",
+      "singleUnitPriceExclVatCents": 30910,
+      "bulkUnitPriceExclVatCents": 27600,
+      "matchTerms": {
+        "requiredTerms": [
+          "paper",
+          "towel"
+        ],
+        "specificationTerms": [
+          "2",
+          "ply",
+          "case",
+          "24"
+        ]
+      },
+      "intendedMatch": {
+        "line": 10,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-40020",
+      "productName": "Toilet paper 1-ply, case of 48",
+      "spec": "500 sheets per roll",
+      "singleUnitPriceExclVatCents": 29330,
+      "bulkUnitPriceExclVatCents": 26190,
+      "matchTerms": {
+        "requiredTerms": [
+          "toilet",
+          "paper"
+        ],
+        "specificationTerms": [
+          "1",
+          "ply",
+          "case",
+          "48"
+        ]
+      },
+      "intendedMatch": {
+        "line": 11,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-10030",
+      "productName": "Dustpan and brush set",
+      "spec": "Rubber lip pan",
+      "singleUnitPriceExclVatCents": 3786,
+      "bulkUnitPriceExclVatCents": 3410,
+      "matchTerms": {
+        "requiredTerms": [
+          "dustpan",
+          "brush"
+        ],
+        "specificationTerms": [
+          "set"
+        ]
+      },
+      "intendedMatch": {
+        "line": 12,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-10040",
+      "productName": "Floor squeegee 600 mm",
+      "spec": "Rubber blade, threaded handle socket",
+      "singleUnitPriceExclVatCents": 9790,
+      "bulkUnitPriceExclVatCents": 8810,
+      "matchTerms": {
+        "requiredTerms": [
+          "squeegee"
+        ],
+        "specificationTerms": [
+          "floor",
+          "600mm"
+        ]
+      },
+      "intendedMatch": {
+        "line": 13,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-50010",
+      "productName": "Spray bottle 750 ml with trigger",
+      "spec": "Clear PET",
+      "singleUnitPriceExclVatCents": 1920,
+      "bulkUnitPriceExclVatCents": 1710,
+      "matchTerms": {
+        "requiredTerms": [
+          "spray",
+          "bottle"
+        ],
+        "specificationTerms": [
+          "750ml",
+          "trigger"
+        ]
+      },
+      "intendedMatch": {
+        "line": 14,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-60010",
+      "productName": "Two-piece overall, navy",
+      "spec": "Size L, conti suit",
+      "singleUnitPriceExclVatCents": 33230,
+      "bulkUnitPriceExclVatCents": 29670,
+      "matchTerms": {
+        "requiredTerms": [
+          "overall"
+        ],
+        "specificationTerms": [
+          "two",
+          "piece",
+          "navy",
+          "size",
+          "l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 15,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-60020",
+      "productName": "Gumboots, PVC",
+      "spec": "Size 8, black, non-slip sole",
+      "singleUnitPriceExclVatCents": 18160,
+      "bulkUnitPriceExclVatCents": 16211,
+      "matchTerms": {
+        "requiredTerms": [
+          "gumboots"
+        ],
+        "specificationTerms": [
+          "pvc",
+          "size",
+          "8"
+        ]
+      },
+      "intendedMatch": {
+        "line": 16,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-30040",
+      "productName": "Disinfectant wipes, canister of 200",
+      "spec": "Alcohol-free",
+      "singleUnitPriceExclVatCents": 12260,
+      "bulkUnitPriceExclVatCents": 10950,
+      "matchTerms": {
+        "requiredTerms": [
+          "disinfectant",
+          "wipes"
+        ],
+        "specificationTerms": [
+          "canister",
+          "200"
+        ]
+      },
+      "intendedMatch": {
+        "line": 17,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-10050",
+      "productName": "Mop bucket with wringer 20 L",
+      "spec": "Side-press wringer",
+      "singleUnitPriceExclVatCents": 56899,
+      "bulkUnitPriceExclVatCents": 51210,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "wringer"
+        ],
+        "specificationTerms": [
+          "mop",
+          "20l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 20,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "CW-90010",
+      "productName": "Laundry basket 40 L",
+      "spec": "Plastic, two handles",
+      "singleUnitPriceExclVatCents": 15900,
+      "bulkUnitPriceExclVatCents": 14310,
+      "matchTerms": {
+        "requiredTerms": [
+          "laundry",
+          "basket"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": null
+    }
+  ]
+}

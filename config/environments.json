@@ -1,0 +1,80 @@
+{
+  "sites": [
+    {
+      "siteId": "tenderlens",
+      "siteRole": "buyer",
+      "sourceDirectory": "sites/tenderlens",
+      "pagesProjectName": "tenderlens",
+      "originPlaceholder": "ORIGIN_TENDERLENS"
+    },
+    {
+      "siteId": "bulkline",
+      "siteRole": "supplier",
+      "sourceDirectory": "sites/suppliers/bulkline",
+      "pagesProjectName": "bulkline-wholesale",
+      "originPlaceholder": "ORIGIN_BULKLINE"
+    },
+    {
+      "siteId": "umzimvelo-hardware",
+      "siteRole": "supplier",
+      "sourceDirectory": "sites/suppliers/umzimvelo-hardware",
+      "pagesProjectName": "umzimvelo-hardware",
+      "originPlaceholder": "ORIGIN_UMZIMVELO_HARDWARE"
+    },
+    {
+      "siteId": "cartwheel",
+      "siteRole": "supplier",
+      "sourceDirectory": "sites/suppliers/cartwheel",
+      "pagesProjectName": "cartwheel-online",
+      "originPlaceholder": "ORIGIN_CARTWHEEL"
+    },
+    {
+      "siteId": "halo-hygiene",
+      "siteRole": "supplier",
+      "sourceDirectory": "sites/suppliers/halo-hygiene",
+      "pagesProjectName": "halo-hygiene",
+      "originPlaceholder": "ORIGIN_HALO_HYGIENE"
+    }
+  ],
+  "environments": {
+    "local": {
+      "siteOrigins": {
+        "tenderlens": "http://127.0.0.1:8080",
+        "bulkline": "http://localhost:8081",
+        "umzimvelo-hardware": "http://localhost:8082",
+        "cartwheel": "http://localhost:8083",
+        "halo-hygiene": "http://localhost:8084"
+      },
+      "proxyUrl": "http://localhost:8787",
+      "byokRouterBaseUrl": "http://localhost:8790/v1",
+      "pagesBranch": null,
+      "wranglerEnvironment": null
+    },
+    "staging": {
+      "siteOrigins": {
+        "tenderlens": "https://staging.tenderlens-e9e.pages.dev",
+        "bulkline": "https://staging.bulkline-wholesale.pages.dev",
+        "umzimvelo-hardware": "https://staging.umzimvelo-hardware.pages.dev",
+        "cartwheel": "https://staging.cartwheel-online.pages.dev",
+        "halo-hygiene": "https://staging.halo-hygiene.pages.dev"
+      },
+      "proxyUrl": "https://tenderlens-proxy-staging.tenderlens.workers.dev",
+      "byokRouterBaseUrl": "https://api.otari.ai/api/v1",
+      "pagesBranch": "staging",
+      "wranglerEnvironment": "staging"
+    },
+    "production": {
+      "siteOrigins": {
+        "tenderlens": "https://tenderlens-e9e.pages.dev",
+        "bulkline": "https://bulkline-wholesale.pages.dev",
+        "umzimvelo-hardware": "https://umzimvelo-hardware.pages.dev",
+        "cartwheel": "https://cartwheel-online.pages.dev",
+        "halo-hygiene": "https://halo-hygiene.pages.dev"
+      },
+      "proxyUrl": "https://tenderlens-proxy.tenderlens.workers.dev",
+      "byokRouterBaseUrl": "https://api.otari.ai/api/v1",
+      "pagesBranch": "main",
+      "wranglerEnvironment": "production"
+    }
+  }
+}

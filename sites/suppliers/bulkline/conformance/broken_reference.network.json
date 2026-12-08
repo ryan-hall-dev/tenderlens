@@ -1,0 +1,15 @@
+{
+  "metadata": { "description": "Conformance test fixture. Invalid on purpose: its agent references a tool that does not exist." },
+  "llm_config": { "model_name": "peer-chosen-model-must-be-ignored" },
+  "tools": [
+    {
+      "name": "broken_desk",
+      "function": {
+        "description": "Never runs: the network fails validation (conformance test fixture).",
+        "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "Any request." } }, "required": ["request"] }
+      },
+      "instructions": "CONFORMANCE-AGENT:broken_desk\nThis agent must never run.",
+      "tools": ["helper_that_does_not_exist"]
+    }
+  ]
+}

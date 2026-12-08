@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — Evidence report and clarification request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Source+Serif+4:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="Start.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="Start.dc.html" style="color:#FFFFFF;text-decoration:none;padding:10px 14px;border-radius:6px;background:#2A2F36;font-weight:500;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+<a href="Settings.dc.html" style="color:#FFFFFF;text-decoration:none;font-size:14px;padding:10px 12px;border:1px solid #3A4048;border-radius:6px">AI model: site-paid</a>
+</div>
+</header>
+
+<div style="background:#FFFFFF;border-bottom:1px solid #DAD8D1;padding:16px 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+<a href="Main.dc.html" style="font-size:14px">← Back to results</a>
+<h1 style="margin:0;font-size:24px;flex:1">Evidence report &amp; clarification request</h1>
+<span style="font-size:14px;color:#59606A">Bid B — Goldline Projects (fictional)</span>
+</div>
+</div>
+
+<main style="max-width:1440px;width:100%;margin:0 auto;box-sizing:border-box;padding:24px 32px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+
+<section aria-labelledby="r-h" style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px"><h2 id="r-h" style="margin:0;font-size:18px;flex:1">Evidence report · for the committee file</h2><span style="font-size:13px;color:#59606A">2 pages</span></div>
+<article style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:40px 44px;font-size:14px;line-height:1.55">
+<div style="display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #16191D;padding-bottom:12px">
+<div><div style="font-weight:700;font-size:16px">Umzimvelo Local Municipality (fictional)</div><div style="color:#59606A">Bid evaluation · price reasonableness evidence</div></div>
+<div class="num" style="text-align:right;font-size:13px;color:#4A5059">UMZ/SCM/2026/041<br>Checked 07 Dec 2026, 10:42</div>
+</div>
+<h3 style="margin:18px 0 6px;font-size:15px">Summary</h3>
+<p style="margin:0">Of 20 lines in Bid B (total <span class="num">R400,355.00</span> incl. VAT), <strong>5 lines are above the fair range</strong>: 3 significantly. Together they are <strong class="num">R129,474.80</strong> above the top of the range. 14 lines are within range; 1 line was not checked.</p>
+<table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:13px">
+<thead><tr style="text-align:left;border-bottom:1px solid #16191D">
+<th scope="col" style="padding:6px 6px 6px 0">Line</th><th scope="col" style="padding:6px">Item</th><th scope="col" style="padding:6px;text-align:right">Bid</th><th scope="col" style="padding:6px;text-align:right">Top of range</th><th scope="col" style="padding:6px;text-align:right">Above, total</th><th scope="col" style="padding:6px 0 6px 6px">Rating</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{flags}}" as="f" hint-placeholder-count="5">
+<tr style="border-bottom:1px solid #EEEEEA">
+<td class="num" style="padding:7px 6px 7px 0">{{f.n}}</td><td style="padding:7px 6px">{{f.item}}</td><td class="num" style="padding:7px 6px;text-align:right">{{f.bid}}</td><td class="num" style="padding:7px 6px;text-align:right">{{f.top}}</td><td class="num" style="padding:7px 6px;text-align:right;font-weight:600">{{f.total}}</td><td style="padding:7px 0 7px 6px;font-weight:600;color:{{f.color}}">{{f.rating}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<h3 style="margin:18px 0 6px;font-size:15px">Method</h3>
+<p style="margin:0">Four market supplier sites quoted each item, delivered to Umzimvelo: Bulkline Wholesale, Umzimvelo Hardware, Cartwheel Online and Halo Hygiene Distributors. All prices are compared per unit, delivered and VAT-inclusive. Fair range = lowest delivered price to median delivered price plus allowances (payment delay 10%, handling 5%, small orders +10% under 20 units). Calculated by fixed rules; market supplier evidence per line is attached in Annex A.</p>
+<h3 style="margin:18px 0 6px;font-size:15px">Limitations</h3>
+<ul style="margin:0;padding-left:18px"><li>Line 19 (sharps container, SANS-compliant) had no comparable product and was not rated.</li><li>2 market supplier matches were "close" rather than exact; see Annex A.</li><li>A price above the range is not proof of wrongdoing. It indicates that an explanation is needed.</li></ul>
+<h3 style="margin:18px 0 6px;font-size:15px">Integrity</h3>
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tbody>
+<tr style="border-bottom:1px solid #EEEEEA"><th scope="row" style="text-align:left;padding:6px 8px 6px 0;font-weight:600;width:150px">Settings</th><td style="padding:6px 0">All allowances at policy defaults · no changes</td><td style="padding:6px 0;text-align:right;color:#1F6B3F;font-weight:600">✓</td></tr>
+<tr style="border-bottom:1px solid #EEEEEA"><th scope="row" style="text-align:left;padding:6px 8px 6px 0;font-weight:600">Market suppliers</th><td style="padding:6px 0">4 of 4 consulted · none excluded</td><td style="padding:6px 0;text-align:right;color:#1F6B3F;font-weight:600">✓</td></tr>
+<tr style="border-bottom:1px solid #EEEEEA"><th scope="row" style="text-align:left;padding:6px 8px 6px 0;font-weight:600">Bid file</th><td class="num" style="padding:6px 0">bid_B_goldline.csv · 20 lines</td><td></td></tr>
+<tr><th scope="row" style="text-align:left;padding:6px 8px 6px 0;font-weight:600">Fingerprint</th><td style="padding:6px 0"><span class="num" style="font-weight:600;font-size:14px;letter-spacing:0.04em">TL-7F3A-92C1-B04E</span><div style="color:#59606A;margin-top:2px">Computed from the bid file, settings and market supplier replies (Annex A). Anyone can re-run the check or verify this code at tenderlens.example/verify.</div></td><td></td></tr>
+</tbody>
+</table>
+<p style="margin:18px 0 0;padding:10px 12px;background:#F6F5F1;font-size:12px;color:#4A5059"><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+</article>
+</section>
+
+<section aria-labelledby="l-h" style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:12px"><h2 id="l-h" style="margin:0;font-size:18px;flex:1">Clarification request · draft to bidder</h2><span style="font-size:13px;color:#1F6B3F;font-weight:600">Drafted by agent · editable</span></div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:32px 36px;font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.6">
+<p style="margin:0;font-family:'Public Sans',sans-serif;font-size:13px;color:#59606A">To: Goldline Projects (fictional) · Re: Tender UMZ/SCM/2026/041</p>
+<p style="margin:16px 0 0">Dear Bidder,</p>
+<p style="margin:12px 0 0">The Bid Evaluation Committee is reviewing your bid and requests clarification of the unit prices for the lines below, which are above the price range the committee obtained from market suppliers for the same goods delivered to Umzimvelo.</p>
+<ol style="margin:12px 0 0;padding-left:22px">
+<li>Line 1 — Bucket, plastic, 10 L, with handle (R412.00 per unit)</li>
+<li>Line 5 — Hand sanitiser, 70% alcohol, 5 L (R1,180.00)</li>
+<li>Line 7 — Safety goggles, clear, anti-fog (R486.00)</li>
+<li>Line 3 — Gloves, nitrile, medium, box of 100 (R168.00)</li>
+<li>Line 4 — Masks, surgical, 3-ply, box of 50 (R96.00)</li>
+</ol>
+<p style="margin:12px 0 0">For each line, please provide a breakdown of the price (product, delivery and any other costs) and the specification of the product offered. Please reply by <strong>[DATE]</strong>.</p>
+<p style="margin:12px 0 0">Kind regards,<br>[NAME], Bid Evaluation Committee</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" style="font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:40px">Make it more formal</button>
+<button type="button" style="font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:40px">Only the 3 significant lines</button>
+<button type="button" style="font:inherit;font-size:14px;padding:9px 14px;border-radius:999px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:40px">Edit text</button>
+</div>
+
+<div role="region" aria-labelledby="ap-h" style="background:#FFFFFF;border:2px solid #1D4E89;border-radius:8px;padding:18px 20px">
+<h3 id="ap-h" style="margin:0;font-size:16px">Approve before export</h3>
+<p style="margin:6px 0 0;font-size:14px;color:#4A5059;line-height:1.5">The files contain bid prices. They are saved to this device only. TenderLens never sends anything to the bidder; you send the request through your normal channel.</p>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:14px">
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#1D4E89">Evidence report with Annex A (PDF, via print)</label>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#1D4E89">Clarification request (Word-compatible .txt)</label>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#1D4E89">Check record (.json) for verifying the fingerprint</label>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button type="button" style="font:inherit;font-weight:700;font-size:15px;padding:12px 20px;border-radius:6px;border:0;background:#1D4E89;color:#FFFFFF;min-height:44px">Approve &amp; download</button>
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 18px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:44px">Copy request text</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = '#A4231B', A = '#8A5300';
+    return {
+      flags: [
+        { n: 1, item: 'Bucket, plastic, 10 L', bid: 'R412.00', top: 'R54.91', total: 'R42,850.80', rating: 'Significant', color: R },
+        { n: 5, item: 'Hand sanitiser, 5 L', bid: 'R1,180.00', top: 'R398.50', total: 'R46,890.00', rating: 'Significant', color: R },
+        { n: 7, item: 'Safety goggles, anti-fog', bid: 'R486.00', top: 'R92.40', total: 'R35,424.00', rating: 'Significant', color: R },
+        { n: 3, item: 'Gloves, nitrile, box of 100', bid: 'R168.00', top: 'R152.30', total: 'R3,140.00', rating: 'Above', color: A },
+        { n: 4, item: 'Masks, 3-ply, box of 50', bid: 'R96.00', top: 'R88.20', total: 'R1,170.00', rating: 'Above', color: A }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

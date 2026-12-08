@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — AI model settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="Start.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="Start.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+<a href="Settings.dc.html" style="color:#16191D;background:#FFFFFF;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px;font-weight:600">AI model: site-paid</a>
+</div>
+</header>
+
+<main style="max-width:1200px;width:100%;margin:0 auto;box-sizing:border-box;padding:40px 32px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div>
+<h1 style="margin:0;font-size:32px">AI model settings</h1>
+<p style="margin:8px 0 0;font-size:16px;color:#4A5059">The agents run in your browser. Choose who pays for the AI model they use.</p>
+</div>
+
+<label style="background:#FFFFFF;border:2px solid #1D4E89;border-radius:8px;padding:20px;display:flex;gap:14px;cursor:pointer">
+<input type="radio" name="pay" checked style="width:20px;height:20px;margin:2px 0 0;accent-color:#1D4E89">
+<span style="flex:1">
+<span style="display:block;font-weight:700;font-size:17px">Site-paid (default)</span>
+<span style="display:block;font-size:14px;color:#4A5059;margin-top:4px;line-height:1.5">TenderLens pays for model use in this demo, up to a daily limit. No key needed.</span>
+<span style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:#4A5059"><span style="flex:1;max-width:280px;height:8px;background:#EEEEEA;border-radius:4px;overflow:hidden"><span style="display:block;width:38%;height:100%;background:#1D4E89"></span></span>38% of today's limit used</span>
+<span class="num" style="display:block;font-size:13px;color:#59606A;margin-top:8px">Router: https://api.tenderlens.example/v1 · model alibaba/qwen3.8-flash</span>
+</span>
+</label>
+
+<div style="background:#FFFFFF;border:1px solid #B9B6AC;border-radius:8px;padding:20px">
+<label style="display:flex;gap:14px;cursor:pointer">
+<input type="radio" name="pay" style="width:20px;height:20px;margin:2px 0 0;accent-color:#1D4E89">
+<span><span style="display:block;font-weight:700;font-size:17px">Use your own key</span><span style="display:block;font-size:14px;color:#4A5059;margin-top:4px">Any OpenAI-compatible router. Use a key with a low spending limit.</span></span>
+</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-left:34px">
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 16px;border-radius:6px;border:1px solid #16191D;background:#16191D;color:#FFFFFF;min-height:44px">Connect with Otari</button>
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 16px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:44px">Connect with OpenRouter</button>
+<span style="font-size:13px;color:#59606A;align-self:center">or enter it yourself:</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;padding-left:34px">
+<div style="grid-column:span 2"><label for="rb" style="display:block;font-size:14px;font-weight:600">Router base URL</label><input id="rb" class="num" type="url" value="https://api.otari.ai/api/v1" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:14px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"></div>
+<div><label for="md" style="display:block;font-size:14px;font-weight:600">Model</label><select id="md" class="num" style="width:100%;margin-top:6px;font-size:14px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px;background:#FFFFFF"><option>alibaba/qwen3.8-flash</option></select></div>
+<div><label for="ky" style="display:block;font-size:14px;font-weight:600">API key</label><input id="ky" type="password" placeholder="otk_…" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:14px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"></div>
+</div>
+<p style="margin:12px 0 0 34px;font-size:13px;color:#4A5059;line-height:1.5">Your key is stored in this browser only. It is never sent to market supplier sites and never appears in prompts, reports or logs.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-left:34px">
+<button type="button" style="font:inherit;font-weight:700;font-size:15px;padding:12px 20px;border-radius:6px;border:0;background:#1D4E89;color:#FFFFFF;min-height:44px">Save and start</button>
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 18px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;color:#A4231B;min-height:44px">Delete setup</button>
+</div>
+</div>
+</div>
+
+<aside aria-labelledby="act-h" style="flex:1 1 320px;max-width:420px;background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px;min-width:0">
+<h2 id="act-h" style="margin:0;font-size:17px">This session's activity</h2>
+<p style="margin:6px 0 0;font-size:13px;color:#59606A">What the agents contacted, and what you allowed.</p>
+<dl style="margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px">
+<dt style="color:#59606A">Model calls</dt><dd class="num" style="margin:0">11 · 9,840 tokens</dd>
+<dt style="color:#59606A">Partner calls</dt><dd class="num" style="margin:0">4 of 4 allowed</dd>
+</dl>
+<div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="4">
+<div style="border:1px solid #EEEEEA;border-radius:6px;padding:10px 12px;font-size:13px">
+<div style="display:flex;gap:8px"><span class="num" style="font-weight:600;flex:1">{{l.host}}</span><span style="color:#1F6B3F;font-weight:600">{{l.decision}}</span></div>
+<div style="color:#59606A;margin-top:2px">{{l.what}}</div>
+</div>
+</sc-for>
+</div>
+<button type="button" style="font:inherit;font-size:14px;font-weight:600;margin-top:14px;padding:10px 14px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:44px">Forget "always allow" choices</button>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const what = 'Sent 20 item descriptions, quantities, delivery town';
+    return {
+      log: [
+        { host: 'bulkline.example', decision: 'Allowed once', what },
+        { host: 'umzimvelo-hardware.example', decision: 'Allowed once', what },
+        { host: 'cartwheel.example', decision: 'Always allow', what },
+        { host: 'halo-hygiene.example', decision: 'Allowed once', what }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

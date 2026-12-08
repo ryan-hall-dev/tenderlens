@@ -1,0 +1,389 @@
+{
+  "supplier": {
+    "supplierId": "halo-hygiene",
+    "supplierName": "Halo Hygiene Distributors",
+    "agentName": "halo_hygiene_quotes",
+    "displayHost": "halo-hygiene.example",
+    "supplierKind": "Hygiene specialist · widest range"
+  },
+  "pricing": {
+    "currency": "ZAR",
+    "pricesIncludeVat": false,
+    "bulkMinimumQuantity": 50
+  },
+  "delivery": {
+    "chargeBasis": "per_order",
+    "fromTown": "Pietermaritzburg",
+    "townDistancesKm": {
+      "Umzimvelo": 75,
+      "Exampleton": 350
+    },
+    "distanceBands": [
+      {
+        "maxDistanceKm": null,
+        "deliveryCents": 65000
+      }
+    ],
+    "summary": "R650 delivery per order, anywhere we deliver."
+  },
+  "items": [
+    {
+      "sku": "HH-1100",
+      "productName": "Hygiene bucket 10 L, handle",
+      "spec": "Colour-coded plastic, metal handle",
+      "singleUnitPriceExclVatCents": 4370,
+      "bulkUnitPriceExclVatCents": 3900,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "10l"
+        ],
+        "specificationTerms": [
+          "plastic",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 1,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-1200",
+      "productName": "Cotton mop 400 g with handle",
+      "spec": "Twisted cotton, 1.2 m handle",
+      "singleUnitPriceExclVatCents": 8230,
+      "bulkUnitPriceExclVatCents": 7350,
+      "matchTerms": {
+        "requiredTerms": [
+          "mop",
+          "400g"
+        ],
+        "specificationTerms": [
+          "cotton",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 2,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-2100",
+      "productName": "Nitrile gloves, medium, box of 100",
+      "spec": "Powder-free, blue",
+      "singleUnitPriceExclVatCents": 13680,
+      "bulkUnitPriceExclVatCents": 12212,
+      "matchTerms": {
+        "requiredTerms": [
+          "gloves",
+          "nitrile"
+        ],
+        "specificationTerms": [
+          "medium",
+          "box",
+          "100"
+        ]
+      },
+      "intendedMatch": {
+        "line": 3,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-2200",
+      "productName": "Surgical masks 3-ply, box of 50",
+      "spec": "Type IIR, ear loops",
+      "singleUnitPriceExclVatCents": 7900,
+      "bulkUnitPriceExclVatCents": 7050,
+      "matchTerms": {
+        "requiredTerms": [
+          "masks",
+          "surgical"
+        ],
+        "specificationTerms": [
+          "3",
+          "ply",
+          "box",
+          "50"
+        ]
+      },
+      "intendedMatch": {
+        "line": 4,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-3100",
+      "productName": "Alcohol hand sanitiser 5 L",
+      "spec": "70% alcohol, gel",
+      "singleUnitPriceExclVatCents": 34050,
+      "bulkUnitPriceExclVatCents": 30400,
+      "matchTerms": {
+        "requiredTerms": [
+          "sanitiser",
+          "5l"
+        ],
+        "specificationTerms": [
+          "hand",
+          "70%",
+          "alcohol"
+        ]
+      },
+      "intendedMatch": {
+        "line": 5,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-4100",
+      "productName": "Refuse bags, black, 750×950 mm",
+      "spec": "Roll of 20, heavy duty",
+      "singleUnitPriceExclVatCents": 2860,
+      "bulkUnitPriceExclVatCents": 2550,
+      "matchTerms": {
+        "requiredTerms": [
+          "refuse",
+          "bags"
+        ],
+        "specificationTerms": [
+          "black",
+          "750x950mm",
+          "roll",
+          "20"
+        ]
+      },
+      "intendedMatch": {
+        "line": 6,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-2300",
+      "productName": "Safety goggles, clear, anti-fog",
+      "spec": "EN166, adjustable strap",
+      "singleUnitPriceExclVatCents": 4840,
+      "bulkUnitPriceExclVatCents": 4321,
+      "matchTerms": {
+        "requiredTerms": [
+          "goggles"
+        ],
+        "specificationTerms": [
+          "safety",
+          "clear",
+          "anti",
+          "fog"
+        ]
+      },
+      "intendedMatch": {
+        "line": 7,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-3200",
+      "productName": "Floor cleaner 5 L",
+      "spec": "Multi-surface, neutral pH",
+      "singleUnitPriceExclVatCents": 8920,
+      "bulkUnitPriceExclVatCents": 7960,
+      "matchTerms": {
+        "requiredTerms": [
+          "floor",
+          "cleaner"
+        ],
+        "specificationTerms": [
+          "multi",
+          "surface",
+          "5l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 8,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-3300",
+      "productName": "Bleach 5 L",
+      "spec": "3.5% sodium hypochlorite",
+      "singleUnitPriceExclVatCents": 8790,
+      "bulkUnitPriceExclVatCents": 7850,
+      "matchTerms": {
+        "requiredTerms": [
+          "bleach",
+          "5l"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": {
+        "line": 9,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-5100",
+      "productName": "Paper towel 2-ply",
+      "spec": "Case of 24, hospital grade",
+      "singleUnitPriceExclVatCents": 25060,
+      "bulkUnitPriceExclVatCents": 22375,
+      "matchTerms": {
+        "requiredTerms": [
+          "paper",
+          "towel"
+        ],
+        "specificationTerms": [
+          "2",
+          "ply",
+          "case",
+          "24"
+        ]
+      },
+      "intendedMatch": {
+        "line": 10,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-5200",
+      "productName": "Toilet paper 1-ply",
+      "spec": "Case of 48",
+      "singleUnitPriceExclVatCents": 23350,
+      "bulkUnitPriceExclVatCents": 20849,
+      "matchTerms": {
+        "requiredTerms": [
+          "toilet",
+          "paper"
+        ],
+        "specificationTerms": [
+          "1",
+          "ply",
+          "case",
+          "48"
+        ]
+      },
+      "intendedMatch": {
+        "line": 11,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-1300",
+      "productName": "Floor squeegee 550 mm",
+      "spec": "Twin rubber blade",
+      "singleUnitPriceExclVatCents": 11995,
+      "bulkUnitPriceExclVatCents": 10800,
+      "matchTerms": {
+        "requiredTerms": [
+          "squeegee"
+        ],
+        "specificationTerms": [
+          "floor"
+        ]
+      },
+      "intendedMatch": {
+        "line": 13,
+        "match": "close"
+      }
+    },
+    {
+      "sku": "HH-6100",
+      "productName": "Spray bottle 750 ml, trigger",
+      "spec": "Chemical-resistant",
+      "singleUnitPriceExclVatCents": 2240,
+      "bulkUnitPriceExclVatCents": 2000,
+      "matchTerms": {
+        "requiredTerms": [
+          "spray",
+          "bottle"
+        ],
+        "specificationTerms": [
+          "750ml",
+          "trigger"
+        ]
+      },
+      "intendedMatch": {
+        "line": 14,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-3400",
+      "productName": "Disinfectant wipes, canister of 200",
+      "spec": "Hospital grade",
+      "singleUnitPriceExclVatCents": 8060,
+      "bulkUnitPriceExclVatCents": 7197,
+      "matchTerms": {
+        "requiredTerms": [
+          "disinfectant",
+          "wipes"
+        ],
+        "specificationTerms": [
+          "canister",
+          "200"
+        ]
+      },
+      "intendedMatch": {
+        "line": 17,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-7100",
+      "productName": "Wet-floor sign, A-frame",
+      "spec": "Yellow, pictogram",
+      "singleUnitPriceExclVatCents": 12371,
+      "bulkUnitPriceExclVatCents": 11130,
+      "matchTerms": {
+        "requiredTerms": [
+          "wet",
+          "floor",
+          "sign"
+        ],
+        "specificationTerms": [
+          "frame"
+        ]
+      },
+      "intendedMatch": {
+        "line": 18,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-1400",
+      "productName": "Mop bucket with wringer 20 L",
+      "spec": "Colour-coded, castors",
+      "singleUnitPriceExclVatCents": 45572,
+      "bulkUnitPriceExclVatCents": 41010,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "wringer"
+        ],
+        "specificationTerms": [
+          "mop",
+          "20l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 20,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "HH-9100",
+      "productName": "Air freshener aerosol 300 ml",
+      "spec": "Fresh linen",
+      "singleUnitPriceExclVatCents": 3990,
+      "bulkUnitPriceExclVatCents": 3590,
+      "matchTerms": {
+        "requiredTerms": [
+          "air",
+          "freshener"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": null
+    }
+  ]
+}

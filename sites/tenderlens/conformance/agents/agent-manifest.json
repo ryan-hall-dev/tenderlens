@@ -1,0 +1,25 @@
+{
+  "brand": "TenderLens conformance hub (test only)",
+  "networks": [
+    {
+      "name": "conformance_hub",
+      "front_man": "hub",
+      "hocon": "./conformance_hub.network.json",
+      "description": "Test network for conformance.html: a front agent, an internal agent, two site actions and peer networks on a second origin. Driven by a scripted test model, never a real AI model."
+    }
+  ],
+  "llm_router": {
+    "base_url": "%%ORIGIN_TENDERLENS%%/conformance/scripted-router/default/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "%%ORIGIN_TENDERLENS%%/conformance/scripted-router/byok/v1"
+  },
+  "allowed_peers": ["%%ORIGIN_BULKLINE%%"],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Only the Bulkline conformance fixtures. Every other origin is denied." },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true },
+  "actions": {
+    "version": 1,
+    "module": "./conformance-actions.js",
+    "agentTools": ["lookup_reference", "record_note"]
+  }
+}

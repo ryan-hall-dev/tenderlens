@@ -1,0 +1,56 @@
+{
+  "brand": "TenderLens bid checker",
+  "networks": [
+    {
+      "name": "tender_lens",
+      "front_man": "bid_checker",
+      "hocon": "./tender_lens.network.json",
+      "description": "Checks a bidder's unit prices against delivered prices from four market supplier agentic sites (fictional) and drafts a neutral clarification request.",
+      "tags": ["agentified-website", "procurement", "price-check"],
+      "sample_queries": ["Start the price check.", "Draft the clarification request.", "Why is line 1 above the fair range?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "%%PROXY_URL%%/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "%%BYOK_ROUTER_BASE_URL%%"
+  },
+  "allowed_peers": [
+    "%%ORIGIN_BULKLINE%%",
+    "%%ORIGIN_UMZIMVELO_HARDWARE%%",
+    "%%ORIGIN_CARTWHEEL%%",
+    "%%ORIGIN_HALO_HYGIENE%%"
+  ],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Only the four market supplier sites." },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tender_lens",
+    "front_man": "bid_checker",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#1D4E89" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "tender_lens", "front_man": "bid_checker", "aliases": ["tender_lens", "bid_checker"], "url": "tender_lens" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["load_schedule", "get_supplier_request", "compute_fair_range", "get_results", "build_report", "export_files"]
+  }
+}

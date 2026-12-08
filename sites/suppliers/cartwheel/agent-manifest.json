@@ -1,0 +1,77 @@
+{
+  "brand": "Cartwheel Online quotes agent",
+  "networks": [
+    {
+      "name": "cartwheel_quotes",
+      "front_man": "quotes_agent",
+      "hocon": "./cartwheel_quotes.network.json",
+      "description": "Ask for delivered prices, excl. and incl. VAT, on cleaning, hygiene and PPE items from Cartwheel Online (fictional).",
+      "tags": [
+        "agentified-website",
+        "market-supplier",
+        "quotes"
+      ],
+      "sample_queries": [
+        "What would 120 plastic buckets 10 L with handle cost delivered to Umzimvelo?",
+        "Price 200 boxes of nitrile gloves, medium, box of 100, delivered to Exampleton.",
+        "Can you place an order for 50 refuse bag rolls?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "%%PROXY_URL%%/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "%%BYOK_ROUTER_BASE_URL%%"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cartwheel_quotes",
+    "front_man": "quotes_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3B4DA8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cartwheel_quotes",
+        "front_man": "quotes_agent",
+        "aliases": [
+          "cartwheel_quotes",
+          "quotes_agent"
+        ],
+        "url": "cartwheel_quotes"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "quote_items"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+# Umzimvelo Hardware headers (Cloudflare Pages syntax; scripts/serve-all.mjs applies them locally).
+# Strict CSP with Trusted Types. The chat calls the publisher-funded proxy and the BYOK routers
+# (the build's byok_router, i.e. Otari, and OpenRouter, which the runtime's settings also offer).
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' %%PROXY_URL%% %%BYOK_ROUTER_ORIGIN%% https://openrouter.ai; img-src 'self' data:; font-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types agentify-website
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+# TenderLens loads bridge/action-bridge.html in a hidden frame: only TenderLens may frame it.
+/bridge/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors %%ORIGIN_TENDERLENS%%; require-trusted-types-for 'script'; trusted-types agentify-website
+# Public agent files other sites read.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/umzimvelo_hardware_quotes.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *
+# The runtime's sandbox worker (references/bundle_and_hosting.md "Static hosting").
+/runtime/sandbox-worker.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

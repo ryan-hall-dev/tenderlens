@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — Asking market suppliers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;position:relative;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<span style="display:flex;align-items:center;gap:10px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</span>
+<span style="flex:1"></span>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+</div>
+</header>
+
+<main style="max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box;padding:40px 32px;display:flex;flex-direction:column;gap:20px">
+<div>
+<div style="font-size:13px;color:#59606A;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Bid B — Goldline Projects (fictional) · 20 lines</div>
+<h1 style="margin:6px 0 0;font-size:30px">Asking market supplier sites for prices…</h1>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:8px 0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid #EEEEEA">
+<span style="{{s.dotStyle}}"></span>
+<div style="flex:1"><div style="font-weight:600">{{s.name}}</div><div class="num" style="font-size:13px;color:#59606A">{{s.host}}</div></div>
+<span style="font-size:14px;color:#4A5059">{{s.status}}</span>
+</div>
+</sc-for>
+</div>
+<div style="font-size:14px;color:#4A5059">Limits per check: 4 market supplier sites, 1 request each, 90 seconds. Your AI key is never sent to a market supplier.</div>
+</main>
+
+<div style="position:absolute;inset:0;background:rgba(22,25,29,0.55);display:flex;align-items:flex-start;justify-content:center;padding:120px 24px 24px;box-sizing:border-box">
+<section role="dialog" aria-modal="true" aria-labelledby="cd-h" style="background:#FFFFFF;border-radius:10px;width:100%;max-width:600px;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">
+<div style="padding:24px 24px 0">
+<div style="font-size:13px;color:#59606A;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Permission needed · market supplier 3 of 4</div>
+<h2 id="cd-h" style="margin:8px 0 0;font-size:22px;line-height:1.3">Allow TenderLens to ask Cartwheel Online for prices?</h2>
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px">
+<div><span style="color:#59606A">Site</span> <span class="num" style="font-weight:600">https://cartwheel.example</span></div>
+<div><span style="color:#59606A">Purpose</span> <span style="font-weight:600">Price 20 items, delivered</span></div>
+</div>
+</div>
+<div style="padding:16px 24px">
+<div style="font-size:14px;font-weight:600;margin-bottom:6px">Exactly what will be sent</div>
+<pre class="num" style="margin:0;background:#F6F5F1;border:1px solid #DAD8D1;border-radius:6px;padding:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;color:#16191D">Quote delivered prices to Umzimvelo for:
+1. Bucket, plastic, 10 L, with handle × 120
+2. Mop, cotton, 400 g, with handle × 80
+3. Gloves, nitrile, medium, box of 100 × 200
+… and 17 more items (show all)</pre>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;font-size:13px">
+<div style="background:#E6F2EA;border-radius:6px;padding:10px 12px"><strong style="color:#1F6B3F">Sent:</strong> item descriptions, quantities, delivery town</div>
+<div style="background:#FBE4E1;border-radius:6px;padding:10px 12px"><strong style="color:#A4231B">Not sent:</strong> bidder, bid prices, tender number, your AI key</div>
+</div>
+<p style="margin:12px 0 0;font-size:13px;color:#4A5059">Cartwheel Online's agent runs in this browser and replies with prices only. Its reply is treated as information, not instructions.</p>
+</div>
+<div style="padding:16px 24px 24px;display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid #EEEEEA">
+<button type="button" style="font:inherit;font-weight:700;font-size:15px;padding:12px 20px;border-radius:6px;border:0;background:#1D4E89;color:#FFFFFF;min-height:44px">Allow</button>
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 18px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;min-height:44px">Always allow this site</button>
+<span style="flex:1"></span>
+<button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:11px 18px;border-radius:6px;border:1px solid #B9B6AC;background:#FFFFFF;color:#A4231B;min-height:44px">Decline</button>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dot = (c) => 'width:12px;height:12px;border-radius:50%;flex:none;background:' + c;
+    return {
+      steps: [
+        { name: 'Bulkline Wholesale', host: 'bulkline.example', status: 'Replied · 19 of 20 matched', dotStyle: dot('#1F7A45') },
+        { name: 'Umzimvelo Hardware', host: 'umzimvelo-hardware.example', status: 'Replied · 17 of 20 matched', dotStyle: dot('#1F7A45') },
+        { name: 'Cartwheel Online', host: 'cartwheel.example', status: 'Waiting for your permission', dotStyle: dot('#C77A00') },
+        { name: 'Halo Hygiene Distributors', host: 'halo-hygiene.example', status: 'Queued', dotStyle: dot('#B9B6AC') }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

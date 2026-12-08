@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bulkline Wholesale (fictional market supplier)</title>
+    <meta name="description" content="Bulkline Wholesale is a fictional market supplier for the TenderLens demo: cleaning, hygiene and PPE supplies with bulk prices and a quotes agent.">
+    <link rel="stylesheet" href="css/site.css">
+    <style>:root { --brand: #B23A0B; }</style>
+    <script type="module" src="js/catalogue-page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the catalogue</a>
+    <p class="demo-banner">Fictional demo supplier for TenderLens. Not a real business; prices are sample data.</p>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span class="brand-name">Bulkline Wholesale</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="#catalogue-heading">Catalogue</a>
+          <a href="#delivery-heading">Delivery</a>
+          <a href="#agents-heading">For agents</a>
+        </nav>
+        <label class="visually-hidden" for="catalogue-search">Search products</label>
+        <input id="catalogue-search" class="text-input search-input" type="search" placeholder="Search products" autocomplete="off">
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <h1 id="hero-heading">Cleaning &amp; hygiene supplies in bulk.</h1>
+          <p class="hero-subtitle">Lower prices from 50 units. Delivered from our Durban depot.</p>
+        </div>
+        <dl class="hero-facts">
+          <div class="hero-fact"><dt class="num">R450</dt><dd>flat delivery within 300 km</dd></div>
+          <div class="hero-fact"><dt class="num">3–5 days</dt><dd>typical delivery</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <main id="main" class="page-main">
+      <div class="content-column">
+        <section aria-labelledby="catalogue-heading">
+          <h2 id="catalogue-heading" class="section-title">Catalogue · cleaning &amp; PPE</h2>
+          <p id="catalogue-status" class="catalogue-status" role="status">Loading the catalogue…</p>
+          <ul id="catalogue-list" class="catalogue-list"></ul>
+        </section>
+
+        <section class="delivery-panel" aria-labelledby="delivery-heading">
+          <div class="delivery-copy">
+            <h2 id="delivery-heading" class="panel-title">Delivery to your town</h2>
+            <p id="delivery-summary"></p>
+          </div>
+          <div>
+            <label class="field-label" for="delivery-town">Town</label>
+            <input id="delivery-town" class="text-input delivery-town-input" type="text" value="Umzimvelo" autocomplete="address-level2">
+          </div>
+          <output id="delivery-result" class="delivery-result" for="delivery-town" aria-live="polite"></output>
+        </section>
+
+        <section class="agents-panel" aria-labelledby="agents-heading">
+          <h2 id="agents-heading" class="panel-title">For agents</h2>
+          <p>This is an open agentic website. Other agentic sites can ask our <span class="num">bulkline_quotes</span> agent for delivered quotes. We only ever receive item descriptions, quantities and a delivery town.</p>
+          <ul class="agent-files">
+            <li><a class="agent-file-link num" href="agent-manifest.json">agent-manifest.json</a></li>
+            <li><a class="agent-file-link num" href="bulkline_quotes.network.json">bulkline_quotes.network.json</a></li>
+            <li><span class="agent-file-note num">shared action: quote_items (read)</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="agent-aside" aria-labelledby="assistant-heading">
+        <div class="agent-aside-header">
+          <h2 id="assistant-heading">Ask our quotes agent</h2>
+          <p>Prices and delivery</p>
+        </div>
+        <section id="assistant" class="assistant" aria-label="Quotes agent chat">
+          <p class="assistant-note">Your messages and the quotes the agent reads go to an AI model: the one this site pays for, or your own if you add a key in AI model settings.</p>
+          <p id="assistant-status" class="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The catalogue and delivery prices on this page still work.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>Bulkline Wholesale is fictional, made for the TenderLens demo. Prices are sample data, excl. VAT unless marked otherwise.</p>
+    </footer>
+  </body>
+</html>

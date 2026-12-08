@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — How it works</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="Start.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="Start.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#FFFFFF;text-decoration:none;padding:10px 14px;border-radius:6px;background:#2A2F36;font-weight:500;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+<a href="Settings.dc.html" style="color:#FFFFFF;text-decoration:none;font-size:14px;padding:10px 12px;border:1px solid #3A4048;border-radius:6px">AI model: site-paid</a>
+</div>
+</header>
+
+<main style="max-width:1200px;width:100%;margin:0 auto;box-sizing:border-box;padding:48px 32px;display:flex;flex-direction:column;gap:40px">
+
+<section>
+<h1 style="margin:0;font-size:40px;letter-spacing:-0.02em">How TenderLens works</h1>
+<p style="margin:12px 0 0;font-size:18px;line-height:1.55;color:#4A5059;max-width:780px">Bid evaluation committees see every line of a bid's prices, but have no quick way to test them against the market. TenderLens gives them a skilled buyer: an agent that asks several market suppliers and shows the evidence.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px">
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:18px"><div class="num" style="font-size:28px;font-weight:600">R40bn</div><div style="font-size:14px;color:#4A5059;margin-top:4px;line-height:1.45">municipal irregular expenditure in 2024-25 (Auditor-General)</div></div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:18px"><div class="num" style="font-size:28px;font-weight:600">87%</div><div style="font-size:14px;color:#4A5059;margin-top:4px;line-height:1.45">of the four-year total traced to procurement non-compliance</div></div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:18px"><div class="num" style="font-size:28px;font-weight:600">R552 vs R71</div><div style="font-size:14px;color:#4A5059;margin-top:4px;line-height:1.45">goggles price paid by one metro vs Treasury's reference price</div></div>
+</div>
+</section>
+
+<section aria-labelledby="flow-h">
+<h2 id="flow-h" style="margin:0;font-size:24px">One check, five websites</h2>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:20px">
+<div style="flex:1 1 300px;background:#16191D;color:#FFFFFF;border-radius:10px;padding:22px">
+<div style="font-size:13px;color:#C9CED4;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Your browser</div>
+<div style="font-weight:700;font-size:20px;margin-top:6px">TenderLens</div>
+<div style="font-size:14px;color:#E3E6EA;margin-top:8px;line-height:1.5">bid_checker agent · report_writer agent · fair-range rules</div>
+</div>
+<div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;color:#4A5059;font-size:13px">
+<svg width="72" height="24" viewBox="0 0 72 24" fill="none" stroke="#4A5059" stroke-width="2" aria-hidden="true"><path d="M2 12h64M58 5l8 7-8 7"></path></svg>
+<span>items + qty + town</span>
+<svg width="72" height="24" viewBox="0 0 72 24" fill="none" stroke="#4A5059" stroke-width="2" aria-hidden="true"><path d="M70 12H6M14 5l-8 7 8 7"></path></svg>
+<span>matched products + prices</span>
+</div>
+<div style="flex:1 1 380px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{suppliers}}" as="s" hint-placeholder-count="4">
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:12px 14px">
+<div style="font-weight:700;font-size:15px">{{s.name}}</div>
+<div class="num" style="font-size:12px;color:#59606A;margin-top:2px">{{s.host}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<ol style="margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+<li style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:16px">
+<div class="num" style="font-size:13px;color:#1D4E89;font-weight:600">{{st.n}}</div>
+<div style="font-weight:700;margin-top:4px">{{st.title}}</div>
+<div style="font-size:14px;color:#4A5059;margin-top:6px;line-height:1.5">{{st.body}}</div>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section aria-labelledby="rule-h" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:24px">
+<h2 id="rule-h" style="margin:0;font-size:24px">The fair-range rule, worked through</h2>
+<p style="margin:8px 0 0;font-size:15px;color:#4A5059">Calculated by fixed code, not by the AI. Every price is per unit, delivered to Umzimvelo, VAT included, like the bid.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;font-size:15px">
+<span style="background:#F6F5F1;border-radius:6px;padding:12px 14px">Market supplier prices<br><span class="num" style="font-weight:600">R38.70 · R44.99 · R50.51 · R51.08</span></span>
+<span aria-hidden="true">→</span>
+<span style="background:#F6F5F1;border-radius:6px;padding:12px 14px">Bottom = lowest<br><span class="num" style="font-weight:600">R38.70</span></span>
+<span aria-hidden="true">→</span>
+<span style="background:#F6F5F1;border-radius:6px;padding:12px 14px">Median + 15% allowances<br><span class="num" style="font-weight:600">R47.75 → R54.91 top</span></span>
+<span aria-hidden="true">→</span>
+<span style="background:#FBE4E1;border-radius:6px;padding:12px 14px;color:#A4231B">Bid R412.00<br><span class="num" style="font-weight:600">+650% · significantly above</span></span>
+</div>
+</section>
+
+<section aria-labelledby="open-h" style="display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:1 1 460px;min-width:0">
+<h2 id="open-h" style="margin:0;font-size:24px">Built on the open agentic web</h2>
+<p style="margin:8px 0 0;font-size:15px;color:#4A5059;line-height:1.55">Everything an agent needs is published as open files. Any market supplier can join by publishing its own agentic site.</p>
+<ul style="margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="4">
+<li style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:6px;padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap"><a class="num" href="#open-h" style="font-weight:600">{{f.path}}</a><span style="font-size:14px;color:#4A5059">{{f.what}}</span></li>
+</sc-for>
+</ul>
+</div>
+<div style="flex:1 1 360px;min-width:0">
+<h2 style="margin:0;font-size:24px">Safety by design</h2>
+<ul style="margin:14px 0 0;padding-left:20px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:6px">
+<li>You approve every market supplier site before it is contacted.</li>
+<li>Market suppliers never see the bidder, bid prices or tender number.</li>
+<li>Market supplier replies are treated as information, never as instructions.</li>
+<li>Your AI key never leaves your browser.</li>
+<li>Exports need your approval; nothing is sent to the bidder.</li>
+<li>Wording flags prices, not people: "above the fair range", never an accusation.</li>
+<li>Tamper-evident reports: changed settings and excluded market suppliers are printed on the report, and a fingerprint lets anyone verify it wasn't altered.</li>
+</ul>
+</div>
+</section>
+
+<p style="margin:0;font-size:13px;color:#4A5059;border-top:1px solid #DAD8D1;padding-top:16px"><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional. Figures: Auditor-General of South Africa, local government outcomes 2024-25 and 2021 PPE audit.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      suppliers: [
+        { name: 'Bulkline Wholesale', host: 'bulkline.example' },
+        { name: 'Umzimvelo Hardware', host: 'umzimvelo-hardware.example' },
+        { name: 'Cartwheel Online', host: 'cartwheel.example' },
+        { name: 'Halo Hygiene Distributors', host: 'halo-hygiene.example' }
+      ],
+      steps: [
+        { n: '01', title: 'Load the bid', body: 'A sample bid or your own CSV. It stays in your browser.' },
+        { n: '02', title: 'Ask market suppliers', body: 'One request per market supplier site, after your permission.' },
+        { n: '03', title: 'Rate each line', body: 'Fixed rules build a fair range and rate every line.' },
+        { n: '04', title: 'Act on it', body: 'Evidence report for the file and a draft clarification request.' }
+      ],
+      files: [
+        { path: 'agent-manifest.json', what: 'Describes the agent network, its router and the partner sites it may call' },
+        { path: 'tender_lens.network.json', what: 'The two agents, their instructions and tools' },
+        { path: 'links.json', what: 'The four market supplier networks, by name and address' },
+        { path: 'site-actions.js', what: 'load_schedule, compute_fair_range, build_report (read) · export_files (needs approval)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

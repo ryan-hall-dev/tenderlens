@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Conformance checks · TenderLens</title>
+    <meta name="description" content="Live, in-browser demonstrations of the Worldwide Agentic Web MVP Profile 0.3 §6 interoperability checks, run by the same agent runtime TenderLens uses.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="conformance/conformance.css">
+    <script type="module" src="conformance/js/page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="app-header__logo" href="./">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+          <span>TenderLens</span>
+        </a>
+        <nav class="app-header__nav" aria-label="Main">
+          <a class="app-header__nav-link" href="./">Check a bid</a>
+          <a class="app-header__nav-link" href="verify.html">Verify a report</a>
+          <a class="app-header__nav-link" href="how-it-works.html">How it works</a>
+        </nav>
+        <span class="demo-badge">Demo · fictional data</span>
+        <a class="app-header__model-button" href="./#settings">AI model settings</a>
+      </div>
+    </header>
+
+    <main id="main-content" class="page-main page-main--medium" tabindex="-1">
+      <div class="page-intro">
+        <h1 class="page-title page-title--page">Conformance checks</h1>
+        <p class="page-lead page-lead--small">Live demonstrations of the nine interoperability checks in §6 of the Worldwide Agentic Web MVP Profile 0.3. Each one runs here, in your browser, with the same unmodified agent runtime that TenderLens uses, and shows PASS or FAIL with the evidence it recorded.</p>
+      </div>
+
+      <div class="notice notice--info conformance-model-notice">
+        <p><strong>No real AI model is used on this page.</strong> A scripted test model inside this page answers each model request with fixed tool calls, so the checks are repeatable and cost nothing. Everything else is real: the runtime loads the published manifests and networks, asks for approval, applies the peer policy, budgets and private-context rules, and fetches the second origin's files over the network. The real model path is used by <a href="./">Check a bid</a>.</p>
+      </div>
+      <p class="conformance-origins">Caller site: <span class="num">%%ORIGIN_TENDERLENS%%/conformance/agents/</span> (network <span class="num">conformance_hub</span>). Second origin: Bulkline Wholesale (fictional) test fixtures at <span class="num">%%ORIGIN_BULKLINE%%/conformance/</span>. The full map from each spec requirement to its evidence is <span class="num">docs/conformance.md</span> in the source repository.</p>
+      <p id="conformance-origin-notice" class="notice notice--error" role="alert" hidden></p>
+      <noscript><p class="notice notice--error">These checks need JavaScript: they run the agent runtime in your browser.</p></noscript>
+
+      <div class="conformance-toolbar">
+        <button id="conformance-run-all" class="button button--primary" type="button" disabled>Run all checks</button>
+        <p id="conformance-summary" class="conformance-summary" role="status" aria-live="polite"></p>
+      </div>
+
+      <ol id="conformance-check-list" class="conformance-check-list" aria-label="Conformance checks"></ol>
+    </main>
+
+    <footer class="app-footer">
+      <div class="app-footer__inner">
+        <p><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+        <a href="agent-manifest.json">agent-manifest.json</a>
+      </div>
+    </footer>
+  </body>
+</html>

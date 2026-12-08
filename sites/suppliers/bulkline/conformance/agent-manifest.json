@@ -1,0 +1,23 @@
+{
+  "brand": "Bulkline Wholesale conformance fixtures (test only, fictional)",
+  "networks": [
+    { "name": "peer_echo_1", "front_man": "echo_desk", "hocon": "./echo.network.json", "description": "Test fixture: answers with one fixed sentence. Five copies exist to exceed a caller's remote-call budget." },
+    { "name": "peer_echo_2", "front_man": "echo_desk", "hocon": "./echo.network.json", "description": "Test fixture: same as peer_echo_1." },
+    { "name": "peer_echo_3", "front_man": "echo_desk", "hocon": "./echo.network.json", "description": "Test fixture: same as peer_echo_1." },
+    { "name": "peer_echo_4", "front_man": "echo_desk", "hocon": "./echo.network.json", "description": "Test fixture: same as peer_echo_1." },
+    { "name": "peer_echo_5", "front_man": "echo_desk", "hocon": "./echo.network.json", "description": "Test fixture: same as peer_echo_1." },
+    { "name": "peer_quote", "front_man": "quote_desk", "hocon": "./peer_quote.network.json", "description": "Test fixture: a peer network a caller loads by its exact name and runs in its own browser." },
+    { "name": "cycle_back", "front_man": "cycle_desk", "hocon": "./cycle_back.network.json", "description": "Test fixture: calls the TenderLens conformance hub back, so a hub that calls it forms a composition cycle." },
+    { "name": "broken_reference", "front_man": "broken_desk", "hocon": "./broken_reference.network.json", "description": "Test fixture: an invalid network whose agent references a tool that does not exist." },
+    { "name": "malformed_network", "front_man": "malformed_desk", "hocon": "./malformed_network.network.json", "description": "Test fixture: a network definition that is not valid HOCON or JSON." }
+  ],
+  "llm_router": {
+    "base_url": "%%ORIGIN_BULKLINE%%/conformance/peer-router/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "%%ORIGIN_BULKLINE%%/conformance/peer-router/byok/v1"
+  },
+  "allowed_peers": ["%%ORIGIN_TENDERLENS%%"],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Test fixtures: may call the TenderLens conformance hub only (used by cycle_back)." },
+  "deployment": { "mode": "static", "self_contained_runtime": false, "browser_mock": false, "direct_byok": false }
+}

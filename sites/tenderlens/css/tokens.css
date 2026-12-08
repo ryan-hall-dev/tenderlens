@@ -1,0 +1,87 @@
+/* TenderLens design tokens (DESIGN.md "Color tokens", "Typography", "Spacing scale",
+   "Radii & shadows"). Shared by every TenderLens page; other stylesheets read these
+   custom properties and never redefine them. Fonts are self-hosted (fonts/README.md). */
+
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/PublicSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/PublicSans-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/PublicSans-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/PublicSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/SourceSerif4-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/SourceSerif4-Semibold.woff2") format("woff2"); }
+
+:root {
+  /* Colour */
+  --color-ink: #16191d;
+  --color-ink-muted: #4a5059;
+  --color-ink-subtle: #59606a;
+  --color-paper: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-surface-upload: #fafaf8;
+  --color-line: #dad8d1;
+  --color-line-strong: #b9b6ac;
+  --color-line-faint: #eeeeea;
+  --color-primary: #1d4e89;
+  --color-primary-hover: #123660;
+  --color-primary-tint: #eef3fa;
+  --color-primary-tint-border: #c9d7ea;
+  --color-header-chip: #2a2f36;
+  --color-header-border: #3a4048;
+  --color-header-link: #d5d9de;
+  --color-header-text-muted: #e3e6ea;
+  --color-demo-badge: #f2c14e;
+  --color-status-red-fg: #a4231b;
+  --color-status-red-bg: #fbe4e1;
+  --color-status-red-border: #f0c2bc;
+  --color-status-red-row: #fdf3f1;
+  --color-status-amber-fg: #8a5300;
+  --color-status-amber-bg: #fbefd9;
+  --color-status-amber-border: #eed6a6;
+  --color-status-amber-dot: #c77a00;
+  --color-status-green-fg: #1f6b3f;
+  --color-status-green-bg: #e6f2ea;
+  --color-status-green-border: #bedcc8;
+  --color-status-green-dot: #1f7a45;
+  --color-status-grey-fg: #4a5059;
+  --color-status-grey-bg: #eeeeea;
+  --color-status-grey-border: #d6d5cf;
+  --color-disabled-bg: #c9cdd2;
+  --color-disabled-fg: #4a5059;
+  --color-overlay: rgba(22, 25, 29, 0.55);
+
+  /* Typography */
+  --font-ui: "Public Sans", system-ui, sans-serif;
+  --font-number: "IBM Plex Mono", ui-monospace, monospace;
+  --font-letter: "Source Serif 4", Georgia, serif;
+  --line-height-display: 1.1;
+  --line-height-body: 1.5;
+
+  /* Spacing scale (px) */
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+
+  /* Radii and shadows */
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-pill: 999px;
+  --radius-document: 4px;
+  --shadow-document: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-dialog: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  /* Content widths */
+  --width-wide: 1440px;
+  --width-medium: 1200px;
+  --width-narrow: 1100px;
+}

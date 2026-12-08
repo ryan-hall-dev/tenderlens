@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — Verify a report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="Start.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="Start.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#FFFFFF;text-decoration:none;padding:10px 14px;border-radius:6px;background:#2A2F36;font-weight:500;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+</div>
+</header>
+
+<main style="max-width:960px;width:100%;margin:0 auto;box-sizing:border-box;padding:40px 32px;display:flex;flex-direction:column;gap:20px">
+<div>
+<h1 style="margin:0;font-size:32px">Verify a report</h1>
+<p style="margin:8px 0 0;font-size:16px;color:#4A5059;line-height:1.5">Received a TenderLens report? Check that it matches the check that was actually run. Nothing is uploaded; verification happens in your browser.</p>
+</div>
+
+<section aria-labelledby="v-in" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<h2 id="v-in" style="margin:0;font-size:18px">Report details</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div><label for="fp" style="display:block;font-size:14px;font-weight:600">Fingerprint on the report</label><input id="fp" class="num" type="text" value="TL-7F3A-92C1-B04E" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:15px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px;letter-spacing:0.04em"></div>
+<div><label for="rec" style="display:block;font-size:14px;font-weight:600">Check record (.json, exported with the report)</label><input id="rec" type="file" accept=".json" style="margin-top:10px;font:inherit;font-size:14px"></div>
+</div>
+<div><button type="button" style="font:inherit;font-weight:700;font-size:15px;padding:12px 20px;border-radius:6px;border:0;background:#1D4E89;color:#FFFFFF;min-height:44px">Verify</button></div>
+</section>
+
+<section aria-labelledby="ok-h" style="background:#E6F2EA;border:1px solid #BEDCC8;border-radius:8px;padding:20px 24px">
+<div style="display:flex;gap:12px;align-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F6B3F" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg><h2 id="ok-h" style="margin:0;font-size:20px;color:#1F6B3F">Matches: this report has not been changed</h2></div>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.5">Same bid file, settings and market supplier replies as the check run on 07 Dec 2026 at 10:42. Allowances at policy defaults; 4 of 4 market suppliers consulted.</p>
+</section>
+
+<section aria-labelledby="bad-h" style="background:#FFFFFF;border:2px solid #A4231B;border-radius:8px;padding:20px 24px">
+<div style="font-size:13px;color:#59606A;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Example · what a changed report looks like</div>
+<div style="display:flex;gap:12px;align-items:center;margin-top:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#A4231B" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"></path></svg><h2 id="bad-h" style="margin:0;font-size:20px;color:#A4231B">Does not match</h2></div>
+<ul style="margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.6">
+<li>The check record's bid file differs from the one checked: line 1 price changed from <span class="num">R412.00</span> to <span class="num">R52.00</span>.</li>
+<li>Payment-delay allowance was changed from the policy default <span class="num">10%</span> to <span class="num">60%</span>. Reason given: "Delivery site is remote".</li>
+<li>1 market supplier excluded: Bulkline Wholesale. Reason given: "Not used by municipality".</li>
+</ul>
+<p style="margin:12px 0 0;font-size:14px;color:#4A5059">Re-run the check from the original bid file to see the unaltered result.</p>
+</section>
+
+<p style="margin:0;font-size:13px;color:#4A5059"><strong>Decision support only; the committee decides.</strong> A fingerprint proves a report wasn't altered after the check, not that the bid itself is genuine.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

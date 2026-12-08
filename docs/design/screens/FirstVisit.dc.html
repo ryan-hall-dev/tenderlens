@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — First visit (empty)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+input::placeholder{color:#6B717A}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="FirstVisit.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="FirstVisit.dc.html" style="color:#FFFFFF;text-decoration:none;padding:10px 14px;border-radius:6px;background:#2A2F36;font-weight:500;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+<a href="Settings.dc.html" style="color:#FFFFFF;text-decoration:none;font-size:14px;padding:10px 12px;border:1px solid #3A4048;border-radius:6px">AI model: site-paid</a>
+</div>
+</header>
+
+<main style="max-width:1440px;width:100%;margin:0 auto;box-sizing:border-box;padding:40px 32px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-0.02em">Is every line priced fairly?</h1>
+<p style="margin:12px 0 0;font-size:18px;line-height:1.5;color:#4A5059;max-width:720px">Check a bid's unit prices against market suppliers before the committee decides.</p>
+</div>
+
+<section aria-labelledby="need-h" style="background:#EEF3FA;border:1px solid #C9D7EA;border-radius:8px;padding:20px 24px">
+<h2 id="need-h" style="margin:0;font-size:18px">Before you start, have these from the bid documents</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px;font-size:15px;line-height:1.45">
+<div style="display:flex;gap:10px"><span class="num" style="flex:none;width:26px;height:26px;border-radius:50%;background:#1D4E89;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px">1</span><span><strong>Tender number</strong> and the delivery town from the specification</span></div>
+<div style="display:flex;gap:10px"><span class="num" style="flex:none;width:26px;height:26px;border-radius:50%;background:#1D4E89;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px">2</span><span>The <strong>bidder's name</strong></span></div>
+<div style="display:flex;gap:10px"><span class="num" style="flex:none;width:26px;height:26px;border-radius:50%;background:#1D4E89;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px">3</span><span>The bidder's <strong>pricing schedule file</strong>, the electronic copy submitted with the bid</span></div>
+</div>
+<p style="margin:14px 0 0;font-size:14px">Issuing a new tender? <a href="#s2" style="font-weight:600">Get the pricing schedule template</a> for your tender documents, so bidders' prices can be uploaded directly.</p>
+<p style="margin:6px 0 0;font-size:14px">First time here? <a href="Start.dc.html" style="font-weight:600">Try it with a sample bid</a>. It takes about a minute.</p>
+</section>
+
+<section aria-labelledby="s1" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">1</span><h2 id="s1" style="margin:0;font-size:20px">Tender details</h2></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px">
+<div><label for="tn" style="display:block;font-size:14px;font-weight:600">Tender number <span style="color:#A4231B">*</span></label><input id="tn" class="num" type="text" placeholder="e.g. ABC/SCM/2026/012" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:15px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"><div style="font-size:12px;color:#59606A;margin-top:4px">Shown on the report only. Never sent to market suppliers.</div></div>
+<div><label for="mu" style="display:block;font-size:14px;font-weight:600">Municipality or department</label><input id="mu" type="text" placeholder="e.g. Your local municipality" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:15px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"></div>
+<div><label for="dt" style="display:block;font-size:14px;font-weight:600">Delivery town <span style="color:#A4231B">*</span></label><input id="dt" type="text" placeholder="e.g. the town in the specification" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:15px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"><div style="font-size:12px;color:#59606A;margin-top:4px">Market suppliers quote their delivery charge to this town.</div></div>
+<div><label for="bn" style="display:block;font-size:14px;font-weight:600">Bidder name <span style="color:#A4231B">*</span></label><input id="bn" type="text" placeholder="As on the bid" style="width:100%;box-sizing:border-box;margin-top:6px;font-size:15px;padding:11px 12px;border:1px solid #B9B6AC;border-radius:6px"><div style="font-size:12px;color:#59606A;margin-top:4px">Shown on the report only. Never sent to market suppliers.</div></div>
+</div>
+</section>
+
+<section aria-labelledby="s2" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">2</span><h2 id="s2" style="margin:0;font-size:20px">Bidder's pricing schedule</h2></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;align-items:stretch">
+<div style="flex:1 1 260px;border:2px dashed #B9B6AC;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;justify-content:center;background:#FAFAF8">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A5059" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+<label for="csv" style="font-weight:700;font-size:16px">Upload the bidder's pricing schedule (CSV)</label>
+<input id="csv" type="file" accept=".csv" style="font:inherit;font-size:14px">
+<span style="font-size:13px;color:#59606A">Stays in your browser. Never uploaded to a server.</span>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:4px"><input type="checkbox" style="width:18px;height:18px;margin:0;flex:none;accent-color:#1D4E89">I have checked that this file matches the bidder's signed pricing schedule <span style="color:#A4231B">*</span></label>
+</div>
+<div style="flex:2 1 420px;min-width:0">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-weight:700;font-size:15px;flex:1">Pricing schedule template, for your tender documents</span><a href="#s2" style="font-size:14px;font-weight:600;border:1px solid #B9B6AC;border-radius:6px;padding:9px 12px;text-decoration:none;color:#16191D">Download template</a></div>
+<div style="overflow-x:auto;margin-top:10px;border:1px solid #DAD8D1;border-radius:6px">
+<table class="num" style="width:100%;border-collapse:collapse;font-size:12px;min-width:460px">
+<tbody>
+<tr style="background:#F6F5F1"><td style="padding:6px 8px;font-weight:600">tender_number</td><td style="padding:6px 8px;color:#59606A" colspan="4">ABC/SCM/2026/012</td></tr>
+<tr style="background:#F6F5F1"><td style="padding:6px 8px;font-weight:600">bidder_name</td><td style="padding:6px 8px;color:#59606A" colspan="4">Example Supplies (Pty) Ltd</td></tr>
+<tr style="background:#F6F5F1;border-bottom:1px solid #DAD8D1"><td style="padding:6px 8px;font-weight:600">delivery_town</td><td style="padding:6px 8px;color:#59606A" colspan="4">Exampleton</td></tr>
+<tr style="border-bottom:1px solid #DAD8D1"><th scope="col" style="text-align:left;padding:6px 8px">line</th><th scope="col" style="text-align:left;padding:6px 8px">description</th><th scope="col" style="text-align:right;padding:6px 8px">quantity</th><th scope="col" style="text-align:left;padding:6px 8px">unit</th><th scope="col" style="text-align:right;padding:6px 8px">unit_price_incl_vat</th></tr>
+<sc-for list="{{example}}" as="r" hint-placeholder-count="2">
+<tr style="color:#59606A"><td style="padding:6px 8px">{{r.line}}</td><td style="padding:6px 8px">{{r.desc}}</td><td style="padding:6px 8px;text-align:right">{{r.qty}}</td><td style="padding:6px 8px">{{r.unit}}</td><td style="padding:6px 8px;text-align:right">{{r.price}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="font-size:13px;color:#4A5059;margin-top:8px;line-height:1.5">Put this in your tender documents with the items and quantities filled in and the price column blank. Bidders return it with their prices (per unit, VAT included, delivered) alongside the signed paper copy. The details at the top fill in step 1. No electronic copy? Copy the lines from the signed schedule into the template.</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="s3" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+<div style="display:flex;align-items:center;gap:12px;flex:1 1 300px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">3</span><div><h2 id="s3" style="margin:0;font-size:18px">Fair-range allowances</h2><div style="font-size:14px;color:#4A5059">Policy defaults: payment delay 10% · handling 5% · small orders +10% · significant from 25%</div></div></div>
+<a href="Start.dc.html" style="font-size:14px;font-weight:600">Change (printed on report)</a>
+</section>
+
+<section aria-labelledby="s4" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center">
+<div style="display:flex;align-items:center;gap:12px;flex:1 1 300px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">4</span><div><h2 id="s4" style="margin:0;font-size:18px">Market suppliers</h2><div style="font-size:14px;color:#4A5059">4 approved market supplier sites will be asked: Bulkline Wholesale, Umzimvelo Hardware, Cartwheel Online, Halo Hygiene Distributors</div></div></div>
+<a href="Start.dc.html" style="font-size:14px;font-weight:600">Review list</a>
+</section>
+
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center">
+<button type="button" disabled style="font:inherit;font-weight:700;font-size:17px;padding:14px 24px;border-radius:6px;border:0;background:#C9CDD2;color:#4A5059;min-height:48px;cursor:not-allowed">Start price check</button>
+<div style="flex:1 1 360px">
+<div style="font-size:14px;font-weight:600">To start, add:</div>
+<ul style="margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#4A5059">
+<li>○ Tender number</li><li>○ Delivery town</li><li>○ Bidder name</li><li>○ Pricing schedule file</li><li>○ Confirm it matches the signed schedule</li>
+</ul>
+</div>
+</div>
+</div>
+
+<aside style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="background:#16191D;color:#FFFFFF;border-radius:8px;padding:24px">
+<h2 style="margin:0;font-size:18px">What happens</h2>
+<ol style="margin:14px 0 0;padding-left:20px;font-size:15px;line-height:1.6;color:#E3E6EA;display:flex;flex-direction:column;gap:10px">
+<li>The bid checker agent asks each market supplier's agent for its price on every item.</li>
+<li>Each market supplier matches the descriptions to its catalogue and quotes delivery to your town.</li>
+<li>Fixed rules, not the AI, work out a fair range for each line and rate it.</li>
+<li>You get an evidence report and a draft clarification request.</li>
+</ol>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px">
+<h2 style="margin:0;font-size:16px">What market suppliers see</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;font-size:14px">
+<div><div style="font-weight:600;color:#1F6B3F">Shared</div><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Item descriptions</li><li>Quantities</li><li>Delivery town</li></ul></div>
+<div><div style="font-weight:600;color:#A4231B">Never shared</div><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Bidder name</li><li>Bid prices</li><li>Tender number</li></ul></div>
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#4A5059;line-height:1.5"><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      example: [
+        { line: 1, desc: 'Bucket, plastic, 10 L, with handle', qty: 120, unit: 'each', price: '0.00' },
+        { line: 2, desc: 'Mop, cotton, 400 g, with handle', qty: 80, unit: 'each', price: '0.00' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

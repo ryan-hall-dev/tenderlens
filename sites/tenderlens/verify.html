@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verify a report · TenderLens</title>
+    <meta name="description" content="Check that a TenderLens evidence report matches the check that was actually run: enter its fingerprint and load the check record. Verification happens in your browser.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <script type="module" src="js/ui/verify-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="app-header__logo" href="./">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+          <span>TenderLens</span>
+        </a>
+        <nav class="app-header__nav" aria-label="Main">
+          <a class="app-header__nav-link" href="./">Check a bid</a>
+          <a class="app-header__nav-link" href="verify.html" aria-current="page">Verify a report</a>
+          <a class="app-header__nav-link" href="how-it-works.html">How it works</a>
+        </nav>
+        <span class="demo-badge">Demo · fictional data</span>
+        <a class="app-header__model-button" href="./#settings">AI model settings</a>
+      </div>
+    </header>
+
+    <main id="main-content" class="page-main page-main--narrow" tabindex="-1">
+      <div class="page-intro">
+        <h1 class="page-title page-title--page">Verify a report</h1>
+        <p class="page-lead page-lead--small">Received a TenderLens report? Check that it matches the check that was actually run. Nothing is uploaded; verification happens in your browser.</p>
+      </div>
+      <noscript><p class="notice notice--error">Verifying needs JavaScript: the fingerprint is recomputed in your browser.</p></noscript>
+
+      <section class="card verify-form-card" aria-labelledby="verify-input-heading">
+        <h2 id="verify-input-heading" class="card__title">Report details</h2>
+        <form id="verify-form" class="verify-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="field-label" for="verify-fingerprint">Fingerprint on the report <span class="required-mark" aria-hidden="true">*</span></label>
+              <input class="text-input num verify-form__fingerprint" id="verify-fingerprint" name="fingerprint" type="text" autocomplete="off" spellcheck="false" required aria-describedby="verify-fingerprint-help" placeholder="TL-XXXX-XXXX-XXXX">
+              <p class="field-help" id="verify-fingerprint-help">The short code (TL-…) or, better, the full 64-character SHA-256 from Annex B.</p>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="verify-record-file">Check record (.json, exported with the report) <span class="required-mark" aria-hidden="true">*</span></label>
+              <input class="verify-form__file" id="verify-record-file" name="check-record" type="file" accept=".json,application/json" required aria-describedby="verify-record-help">
+              <p class="field-help" id="verify-record-help">check-record.json, up to 5 MB.</p>
+            </div>
+            <div class="form-field verify-form__wide">
+              <label class="field-label" for="verify-bid-file">Original bid file (CSV, optional)</label>
+              <input class="verify-form__file" id="verify-bid-file" name="bid-file" type="file" accept=".csv,text/csv" aria-describedby="verify-bid-help">
+              <p class="field-help" id="verify-bid-help">The bidder's pricing schedule as received, up to 2 MB. Add it to see which lines and prices differ.</p>
+            </div>
+          </div>
+          <p id="verify-form-error" class="notice notice--error" role="alert" hidden></p>
+          <div class="button-row">
+            <button id="verify-submit" class="button button--primary" type="submit">Verify</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="verify-result" class="verify-result"></div>
+
+      <p class="page-disclaimer"><strong>Decision support only; the committee decides.</strong> A fingerprint proves a report wasn't altered after the check, not that the bid itself is genuine.</p>
+    </main>
+
+    <footer class="app-footer">
+      <div class="app-footer__inner">
+        <p><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+        <a href="agent-manifest.json">agent-manifest.json</a>
+      </div>
+    </footer>
+  </body>
+</html>

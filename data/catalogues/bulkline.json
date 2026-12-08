@@ -1,0 +1,457 @@
+{
+  "supplier": {
+    "supplierId": "bulkline",
+    "supplierName": "Bulkline Wholesale",
+    "agentName": "bulkline_quotes",
+    "displayHost": "bulkline.example",
+    "supplierKind": "National wholesaler · cheap in bulk, charges delivery"
+  },
+  "pricing": {
+    "currency": "ZAR",
+    "pricesIncludeVat": false,
+    "bulkMinimumQuantity": 50
+  },
+  "delivery": {
+    "chargeBasis": "per_order",
+    "fromTown": "Durban",
+    "townDistancesKm": {
+      "Umzimvelo": 140,
+      "Exampleton": 420
+    },
+    "distanceBands": [
+      {
+        "maxDistanceKm": 300,
+        "deliveryCents": 45000
+      },
+      {
+        "maxDistanceKm": null,
+        "deliveryCents": 89000
+      }
+    ],
+    "summary": "Flat R450 per order within 300 km of our Durban depot; R890 beyond."
+  },
+  "items": [
+    {
+      "sku": "BL-1010",
+      "productName": "PP bucket 10 L, steel handle",
+      "spec": "Steel handle, food-safe polypropylene",
+      "singleUnitPriceExclVatCents": 3490,
+      "bulkUnitPriceExclVatCents": 2990,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "10l"
+        ],
+        "specificationTerms": [
+          "plastic",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 1,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-2040",
+      "productName": "Cotton mop 400 g",
+      "spec": "With 1.2 m wooden handle",
+      "singleUnitPriceExclVatCents": 6490,
+      "bulkUnitPriceExclVatCents": 5850,
+      "matchTerms": {
+        "requiredTerms": [
+          "mop",
+          "400g"
+        ],
+        "specificationTerms": [
+          "cotton",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 2,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-3100",
+      "productName": "Nitrile gloves, M",
+      "spec": "Powder-free, box of 100",
+      "singleUnitPriceExclVatCents": 11200,
+      "bulkUnitPriceExclVatCents": 10036,
+      "matchTerms": {
+        "requiredTerms": [
+          "gloves",
+          "nitrile"
+        ],
+        "specificationTerms": [
+          "medium",
+          "box",
+          "100"
+        ]
+      },
+      "intendedMatch": {
+        "line": 3,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-3350",
+      "productName": "Surgical masks, 3-ply",
+      "spec": "Box of 50, ear loops",
+      "singleUnitPriceExclVatCents": 5900,
+      "bulkUnitPriceExclVatCents": 5309,
+      "matchTerms": {
+        "requiredTerms": [
+          "masks",
+          "surgical"
+        ],
+        "specificationTerms": [
+          "3",
+          "ply",
+          "box",
+          "50"
+        ]
+      },
+      "intendedMatch": {
+        "line": 4,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-4500",
+      "productName": "Hand sanitiser 5 L",
+      "spec": "70% alcohol gel",
+      "singleUnitPriceExclVatCents": 26900,
+      "bulkUnitPriceExclVatCents": 24380,
+      "matchTerms": {
+        "requiredTerms": [
+          "sanitiser",
+          "5l"
+        ],
+        "specificationTerms": [
+          "hand",
+          "70%",
+          "alcohol"
+        ]
+      },
+      "intendedMatch": {
+        "line": 5,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-5200",
+      "productName": "Refuse bags 750×950 mm, black",
+      "spec": "Roll of 20, 30 micron",
+      "singleUnitPriceExclVatCents": 3460,
+      "bulkUnitPriceExclVatCents": 3090,
+      "matchTerms": {
+        "requiredTerms": [
+          "refuse",
+          "bags"
+        ],
+        "specificationTerms": [
+          "black",
+          "750x950mm",
+          "roll",
+          "20"
+        ]
+      },
+      "intendedMatch": {
+        "line": 6,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-3600",
+      "productName": "Safety goggles",
+      "spec": "Clear, anti-fog, EN166",
+      "singleUnitPriceExclVatCents": 5200,
+      "bulkUnitPriceExclVatCents": 4600,
+      "matchTerms": {
+        "requiredTerms": [
+          "goggles"
+        ],
+        "specificationTerms": [
+          "safety",
+          "clear",
+          "anti",
+          "fog"
+        ]
+      },
+      "intendedMatch": {
+        "line": 7,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-4610",
+      "productName": "Floor cleaner 5 L",
+      "spec": "Multi-surface, pine",
+      "singleUnitPriceExclVatCents": 10390,
+      "bulkUnitPriceExclVatCents": 9280,
+      "matchTerms": {
+        "requiredTerms": [
+          "floor",
+          "cleaner"
+        ],
+        "specificationTerms": [
+          "multi",
+          "surface",
+          "5l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 8,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-4620",
+      "productName": "Bleach 5 L",
+      "spec": "3.5% sodium hypochlorite",
+      "singleUnitPriceExclVatCents": 6770,
+      "bulkUnitPriceExclVatCents": 6048,
+      "matchTerms": {
+        "requiredTerms": [
+          "bleach",
+          "5l"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": {
+        "line": 9,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-5410",
+      "productName": "Paper towel 2-ply",
+      "spec": "Case of 24 rolls",
+      "singleUnitPriceExclVatCents": 25420,
+      "bulkUnitPriceExclVatCents": 22695,
+      "matchTerms": {
+        "requiredTerms": [
+          "paper",
+          "towel"
+        ],
+        "specificationTerms": [
+          "2",
+          "ply",
+          "case",
+          "24"
+        ]
+      },
+      "intendedMatch": {
+        "line": 10,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-5420",
+      "productName": "Toilet paper 1-ply",
+      "spec": "Case of 48 rolls",
+      "singleUnitPriceExclVatCents": 26510,
+      "bulkUnitPriceExclVatCents": 23670,
+      "matchTerms": {
+        "requiredTerms": [
+          "toilet",
+          "paper"
+        ],
+        "specificationTerms": [
+          "1",
+          "ply",
+          "case",
+          "48"
+        ]
+      },
+      "intendedMatch": {
+        "line": 11,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-2210",
+      "productName": "Dustpan and brush set",
+      "spec": "Plastic pan, stiff bristle brush",
+      "singleUnitPriceExclVatCents": 3214,
+      "bulkUnitPriceExclVatCents": 2890,
+      "matchTerms": {
+        "requiredTerms": [
+          "dustpan",
+          "brush"
+        ],
+        "specificationTerms": [
+          "set"
+        ]
+      },
+      "intendedMatch": {
+        "line": 12,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-2310",
+      "productName": "Floor squeegee 600 mm",
+      "spec": "Rubber blade, steel frame",
+      "singleUnitPriceExclVatCents": 9717,
+      "bulkUnitPriceExclVatCents": 8750,
+      "matchTerms": {
+        "requiredTerms": [
+          "squeegee"
+        ],
+        "specificationTerms": [
+          "floor",
+          "600mm"
+        ]
+      },
+      "intendedMatch": {
+        "line": 13,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-6110",
+      "productName": "Spray bottle 750 ml",
+      "spec": "Trigger sprayer, HDPE",
+      "singleUnitPriceExclVatCents": 1900,
+      "bulkUnitPriceExclVatCents": 1699,
+      "matchTerms": {
+        "requiredTerms": [
+          "spray",
+          "bottle"
+        ],
+        "specificationTerms": [
+          "750ml",
+          "trigger"
+        ]
+      },
+      "intendedMatch": {
+        "line": 14,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-7150",
+      "productName": "Overall two-piece, navy",
+      "spec": "Size L, polycotton",
+      "singleUnitPriceExclVatCents": 27310,
+      "bulkUnitPriceExclVatCents": 24380,
+      "matchTerms": {
+        "requiredTerms": [
+          "overall"
+        ],
+        "specificationTerms": [
+          "two",
+          "piece",
+          "navy",
+          "size",
+          "l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 15,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-7310",
+      "productName": "Gumboots PVC",
+      "spec": "Size 8, black",
+      "singleUnitPriceExclVatCents": 15230,
+      "bulkUnitPriceExclVatCents": 13598,
+      "matchTerms": {
+        "requiredTerms": [
+          "gumboots"
+        ],
+        "specificationTerms": [
+          "pvc",
+          "size",
+          "8"
+        ]
+      },
+      "intendedMatch": {
+        "line": 16,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-4710",
+      "productName": "Disinfectant wipes",
+      "spec": "Canister of 200",
+      "singleUnitPriceExclVatCents": 11270,
+      "bulkUnitPriceExclVatCents": 10060,
+      "matchTerms": {
+        "requiredTerms": [
+          "disinfectant",
+          "wipes"
+        ],
+        "specificationTerms": [
+          "canister",
+          "200"
+        ]
+      },
+      "intendedMatch": {
+        "line": 17,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-8100",
+      "productName": "Wet-floor sign",
+      "spec": "A-frame, yellow, bilingual",
+      "singleUnitPriceExclVatCents": 11156,
+      "bulkUnitPriceExclVatCents": 10040,
+      "matchTerms": {
+        "requiredTerms": [
+          "wet",
+          "floor",
+          "sign"
+        ],
+        "specificationTerms": [
+          "frame"
+        ]
+      },
+      "intendedMatch": {
+        "line": 18,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-2520",
+      "productName": "Mop bucket with wringer 20 L",
+      "spec": "Plastic, castor wheels",
+      "singleUnitPriceExclVatCents": 48880,
+      "bulkUnitPriceExclVatCents": 43990,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "wringer"
+        ],
+        "specificationTerms": [
+          "mop",
+          "20l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 20,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "BL-2900",
+      "productName": "Broom, soft bristle, 300 mm",
+      "spec": "Indoor broom with 1.2 m handle",
+      "singleUnitPriceExclVatCents": 8990,
+      "bulkUnitPriceExclVatCents": 8090,
+      "matchTerms": {
+        "requiredTerms": [
+          "broom"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": null
+    }
+  ]
+}

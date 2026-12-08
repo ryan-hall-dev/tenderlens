@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check a bid · TenderLens</title>
+    <meta name="description" content="TenderLens checks a bid's unit prices against market supplier agentic sites and flags lines above a fair range, with the evidence behind them.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/report.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/print.css" media="print">
+    <!-- site.js (agent layer) boots the runtime on #agent-app and calls mountTenderLensUi from js/ui/shell.js. -->
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="app-header__logo" id="app-logo-link" href="./">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+          <span>TenderLens</span>
+        </a>
+        <nav class="app-header__nav" aria-label="Main">
+          <a class="app-header__nav-link" id="nav-check-a-bid" href="./" aria-current="page">Check a bid</a>
+          <a class="app-header__nav-link" href="verify.html">Verify a report</a>
+          <a class="app-header__nav-link" href="how-it-works.html">How it works</a>
+        </nav>
+        <span class="demo-badge">Demo · fictional data</span>
+        <button class="app-header__model-button" id="ai-model-button" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+          <span>AI model: <span id="ai-model-label">site-paid</span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Runtime boot root. The runtime fills the [data-ns-slot] elements; everything else is ours. -->
+    <div id="agent-app" class="app-layout">
+      <main id="main-content" class="app-main" tabindex="-1">
+        <p id="app-loading" class="app-loading">Loading TenderLens…</p>
+        <noscript><p class="notice notice--error">TenderLens needs JavaScript: the price check runs in your browser.</p></noscript>
+        <p id="run-status-message" class="run-status" role="status" hidden></p>
+        <div id="view-first-visit" class="view" hidden></div>
+        <div id="view-check" class="view" hidden></div>
+        <div id="view-progress" class="view" hidden></div>
+        <div id="view-results" class="view" hidden></div>
+        <div id="view-report" class="view" hidden></div>
+        <div id="view-settings" class="view" hidden>
+          <div data-ns-slot="settings"></div>
+          <section class="activity" aria-labelledby="activity-heading">
+            <h2 id="activity-heading" class="card__title">Session activity</h2>
+            <ol id="activity-log" class="activity-log"></ol>
+          </section>
+        </div>
+      </main>
+
+      <aside id="agent-panel" class="agent-panel" aria-labelledby="agent-panel-title" hidden>
+        <div class="agent-panel__head">
+          <span class="status-dot" id="agent-panel-status-dot" data-tone="green" aria-hidden="true"></span>
+          <div class="agent-panel__titles">
+            <h2 id="agent-panel-title" class="agent-panel__title">Bid checker agent</h2>
+            <p id="agent-panel-subtitle" class="agent-panel__subtitle">Runs in your browser</p>
+          </div>
+          <p class="agent-panel__state" id="agent-panel-status" role="status">Ready</p>
+        </div>
+        <div id="agent-panel-actions" class="agent-panel__actions"></div>
+        <div data-ns-slot="header"></div>
+        <label class="agent-panel__chat-label" for="ns-input">Ask about this bid</label>
+        <div data-ns-slot="chat"></div>
+        <details class="agent-panel__agents">
+          <summary>Agents working for you</summary>
+          <div data-ns-slot="agents"></div>
+        </details>
+      </aside>
+    </div>
+
+    <footer class="app-footer">
+      <div class="app-footer__inner">
+        <p><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+        <a href="agent-manifest.json">agent-manifest.json</a>
+      </div>
+    </footer>
+
+    <div id="consent-root"></div>
+  </body>
+</html>

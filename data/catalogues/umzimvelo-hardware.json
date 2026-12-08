@@ -1,0 +1,408 @@
+{
+  "supplier": {
+    "supplierId": "umzimvelo-hardware",
+    "supplierName": "Umzimvelo Hardware",
+    "agentName": "umzimvelo_hardware_quotes",
+    "displayHost": "umzimvelo-hardware.example",
+    "supplierKind": "Local store · pricier, free local delivery"
+  },
+  "pricing": {
+    "currency": "ZAR",
+    "pricesIncludeVat": false,
+    "bulkMinimumQuantity": 50
+  },
+  "delivery": {
+    "chargeBasis": "per_order",
+    "fromTown": "Umzimvelo",
+    "townDistancesKm": {
+      "Umzimvelo": 0
+    },
+    "distanceBands": [
+      {
+        "maxDistanceKm": 30,
+        "deliveryCents": 0
+      }
+    ],
+    "summary": "Free delivery within Umzimvelo. We do not deliver to other towns."
+  },
+  "items": [
+    {
+      "sku": "UH-0110",
+      "productName": "Bucket 10 L with handle",
+      "spec": "Plastic, galvanised wire handle",
+      "singleUnitPriceExclVatCents": 4380,
+      "bulkUnitPriceExclVatCents": 3912,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "10l"
+        ],
+        "specificationTerms": [
+          "plastic",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 1,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0210",
+      "productName": "Cotton mop 400 g with handle",
+      "spec": "Cotton yarn, 1.2 m wooden handle",
+      "singleUnitPriceExclVatCents": 7050,
+      "bulkUnitPriceExclVatCents": 6296,
+      "matchTerms": {
+        "requiredTerms": [
+          "mop",
+          "400g"
+        ],
+        "specificationTerms": [
+          "cotton",
+          "handle"
+        ]
+      },
+      "intendedMatch": {
+        "line": 2,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0310",
+      "productName": "Nitrile gloves medium",
+      "spec": "Powder-free, box of 100",
+      "singleUnitPriceExclVatCents": 14450,
+      "bulkUnitPriceExclVatCents": 12899,
+      "matchTerms": {
+        "requiredTerms": [
+          "gloves",
+          "nitrile"
+        ],
+        "specificationTerms": [
+          "medium",
+          "box",
+          "100"
+        ]
+      },
+      "intendedMatch": {
+        "line": 3,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0320",
+      "productName": "Surgical face masks 3-ply",
+      "spec": "Box of 50",
+      "singleUnitPriceExclVatCents": 7220,
+      "bulkUnitPriceExclVatCents": 6450,
+      "matchTerms": {
+        "requiredTerms": [
+          "masks",
+          "surgical"
+        ],
+        "specificationTerms": [
+          "3",
+          "ply",
+          "box",
+          "50"
+        ]
+      },
+      "intendedMatch": {
+        "line": 4,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0410",
+      "productName": "Hand sanitiser 70% alcohol 5 L",
+      "spec": "Liquid refill",
+      "singleUnitPriceExclVatCents": 37800,
+      "bulkUnitPriceExclVatCents": 33750,
+      "matchTerms": {
+        "requiredTerms": [
+          "sanitiser",
+          "5l"
+        ],
+        "specificationTerms": [
+          "hand",
+          "70%",
+          "alcohol"
+        ]
+      },
+      "intendedMatch": {
+        "line": 5,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0510",
+      "productName": "Black refuse bags",
+      "spec": "750 × 950 mm, roll of 20",
+      "singleUnitPriceExclVatCents": 4360,
+      "bulkUnitPriceExclVatCents": 3890,
+      "matchTerms": {
+        "requiredTerms": [
+          "refuse",
+          "bags"
+        ],
+        "specificationTerms": [
+          "black",
+          "750x950mm",
+          "roll",
+          "20"
+        ]
+      },
+      "intendedMatch": {
+        "line": 6,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0330",
+      "productName": "Safety goggles, clear",
+      "spec": "Anti-fog lens, vented",
+      "singleUnitPriceExclVatCents": 9960,
+      "bulkUnitPriceExclVatCents": 8890,
+      "matchTerms": {
+        "requiredTerms": [
+          "goggles"
+        ],
+        "specificationTerms": [
+          "safety",
+          "clear",
+          "anti",
+          "fog"
+        ]
+      },
+      "intendedMatch": {
+        "line": 7,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0420",
+      "productName": "Multi-surface floor cleaner 5 L",
+      "spec": "Lemon",
+      "singleUnitPriceExclVatCents": 14170,
+      "bulkUnitPriceExclVatCents": 12650,
+      "matchTerms": {
+        "requiredTerms": [
+          "floor",
+          "cleaner"
+        ],
+        "specificationTerms": [
+          "multi",
+          "surface",
+          "5l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 8,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0430",
+      "productName": "Bleach 5 L",
+      "spec": "Thick, household strength",
+      "singleUnitPriceExclVatCents": 8160,
+      "bulkUnitPriceExclVatCents": 7290,
+      "matchTerms": {
+        "requiredTerms": [
+          "bleach",
+          "5l"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": {
+        "line": 9,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0610",
+      "productName": "Paper towel 2-ply",
+      "spec": "Case of 24",
+      "singleUnitPriceExclVatCents": 31620,
+      "bulkUnitPriceExclVatCents": 28230,
+      "matchTerms": {
+        "requiredTerms": [
+          "paper",
+          "towel"
+        ],
+        "specificationTerms": [
+          "2",
+          "ply",
+          "case",
+          "24"
+        ]
+      },
+      "intendedMatch": {
+        "line": 10,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0220",
+      "productName": "Dustpan and brush set",
+      "spec": "Long-life plastic",
+      "singleUnitPriceExclVatCents": 6750,
+      "bulkUnitPriceExclVatCents": 6080,
+      "matchTerms": {
+        "requiredTerms": [
+          "dustpan",
+          "brush"
+        ],
+        "specificationTerms": [
+          "set"
+        ]
+      },
+      "intendedMatch": {
+        "line": 12,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0230",
+      "productName": "Floor squeegee 600 mm",
+      "spec": "Foam rubber blade",
+      "singleUnitPriceExclVatCents": 15090,
+      "bulkUnitPriceExclVatCents": 13580,
+      "matchTerms": {
+        "requiredTerms": [
+          "squeegee"
+        ],
+        "specificationTerms": [
+          "floor",
+          "600mm"
+        ]
+      },
+      "intendedMatch": {
+        "line": 13,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0710",
+      "productName": "Trigger spray bottle 750 ml",
+      "spec": "Adjustable nozzle",
+      "singleUnitPriceExclVatCents": 1940,
+      "bulkUnitPriceExclVatCents": 1730,
+      "matchTerms": {
+        "requiredTerms": [
+          "spray",
+          "bottle"
+        ],
+        "specificationTerms": [
+          "750ml",
+          "trigger"
+        ]
+      },
+      "intendedMatch": {
+        "line": 14,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0810",
+      "productName": "Overall, two-piece, navy",
+      "spec": "Size L, 100% cotton",
+      "singleUnitPriceExclVatCents": 39080,
+      "bulkUnitPriceExclVatCents": 34890,
+      "matchTerms": {
+        "requiredTerms": [
+          "overall"
+        ],
+        "specificationTerms": [
+          "two",
+          "piece",
+          "navy",
+          "size",
+          "l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 15,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0820",
+      "productName": "PVC gumboots",
+      "spec": "Size 8, steel-free",
+      "singleUnitPriceExclVatCents": 22180,
+      "bulkUnitPriceExclVatCents": 19800,
+      "matchTerms": {
+        "requiredTerms": [
+          "gumboots"
+        ],
+        "specificationTerms": [
+          "pvc",
+          "size",
+          "8"
+        ]
+      },
+      "intendedMatch": {
+        "line": 16,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0910",
+      "productName": "Wet-floor sign, A-frame",
+      "spec": "Yellow, \"Caution\"",
+      "singleUnitPriceExclVatCents": 16750,
+      "bulkUnitPriceExclVatCents": 15080,
+      "matchTerms": {
+        "requiredTerms": [
+          "wet",
+          "floor",
+          "sign"
+        ],
+        "specificationTerms": [
+          "frame"
+        ]
+      },
+      "intendedMatch": {
+        "line": 18,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-0250",
+      "productName": "Mop bucket with wringer 20 L",
+      "spec": "Heavy-duty plastic",
+      "singleUnitPriceExclVatCents": 61750,
+      "bulkUnitPriceExclVatCents": 55580,
+      "matchTerms": {
+        "requiredTerms": [
+          "bucket",
+          "wringer"
+        ],
+        "specificationTerms": [
+          "mop",
+          "20l"
+        ]
+      },
+      "intendedMatch": {
+        "line": 20,
+        "match": "exact"
+      }
+    },
+    {
+      "sku": "UH-1010",
+      "productName": "Garden hose 20 m",
+      "spec": "12 mm, with fittings",
+      "singleUnitPriceExclVatCents": 24900,
+      "bulkUnitPriceExclVatCents": 22410,
+      "matchTerms": {
+        "requiredTerms": [
+          "hose"
+        ],
+        "specificationTerms": []
+      },
+      "intendedMatch": null
+    }
+  ]
+}

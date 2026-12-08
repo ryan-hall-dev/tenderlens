@@ -1,0 +1,14 @@
+node_modules/
+**/.dev.vars*
+**/.env*
+!**/.env.example
+!**/.dev.vars.example
+.wrangler/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+sites/**/runtime/
+sites/**/shared/
+sites/suppliers/*/data/catalogue.json
+sites/tenderlens/samples/

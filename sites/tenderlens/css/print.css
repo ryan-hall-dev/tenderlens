@@ -1,0 +1,29 @@
+/* Print stylesheet (linked with media="print"): "Evidence report with Annex A and B (PDF,
+   via print)" prints only the report document from screen 4, as a plain black-on-white
+   A4 document. Everything else on the page (header, agent panel, letter preview, approval
+   box, footer) is left out. */
+
+@page { size: A4; margin: 16mm 14mm; }
+
+html, body { background: #ffffff !important; }
+body { display: block; min-height: 0; font-size: 11pt; }
+
+.skip-link, .app-header, .app-footer, .agent-panel, #run-status-message, #consent-root,
+.report-toolbar, .report-column--letter, .report-column__header, .report-empty,
+#view-report > .notice { display: none !important; }
+
+.app-layout, .app-main, .view, .report-layout, .report-column { display: block; padding: 0; margin: 0; max-width: none; gap: 0; }
+
+.report-document {
+  border: 0; box-shadow: none; border-radius: 0; padding: 0;
+  font-size: 10pt; line-height: 1.45; color: #000000;
+}
+.report-document a { color: #000000; text-decoration: none; }
+.report-document__heading { break-after: avoid; }
+.report-document__heading--annex { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
+.report-table, .integrity-table, .annex-line { break-inside: avoid; }
+.report-table--annex { min-width: 0; }
+.table-scroll { overflow: visible !important; }
+.report-table thead { display: table-header-group; }
+.report-document__disclaimer { background: none; border: 1px solid #000000; color: #000000; }
+.report-document__list--changes li, .integrity-table td.is-changed { color: #000000; font-weight: 600; }

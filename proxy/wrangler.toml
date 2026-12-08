@@ -1,0 +1,111 @@
+# TenderLens publisher-funded model proxy (ADR 0002). See proxy/README.md.
+#
+# Top level       = LOCAL ONLY ("wrangler dev", Worker tenderlens-proxy-local). It points at
+#                   the loopback mock router, so a deploy without --env is harmless.
+# [env.staging]    = "wrangler deploy --env staging"    → Worker tenderlens-proxy-staging
+# [env.production] = "wrangler deploy --env production" → Worker tenderlens-proxy
+# Deploys go through scripts/deploy.mjs and need Ryan's explicit OK.
+#
+# Secrets (never in this file): OTARI_API_KEY and IP_HASH_SALT, per environment with
+# "wrangler secret put <NAME> --env <staging|production>" (Ryan's approval needed), or in the
+# gitignored proxy/.dev.vars locally.
+#
+# vars, durable_objects and migrations are repeated per environment on purpose: vars and
+# durable_objects are not inherited, and explicit migrations make each Worker's Durable
+# Object (its own budget) obvious. ALLOWED_ORIGINS must match config/environments.json
+# (proxy/test checks it).
+#
+# Money is integer micro-dollars (1 USD = 1,000,000). Model prices are micro-dollars per
+# million tokens: $0.13 in / $0.40 out, about 30% above Otari's list prices ($0.10 / $0.30) for
+# alibaba/qwen3-30b-a3b-instruct-2507 (confirmed 2026-12-08, see proxy/README.md). PRE-DEPLOY: re-check the
+# model ID and prices and keep these at or above them.
+
+name = "tenderlens-proxy-local"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[dev]
+ip = "127.0.0.1"
+port = 8787
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BudgetDurableObject"]
+
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetDurableObject"
+
+[vars]
+ALLOWED_ORIGINS = "http://127.0.0.1:8080,http://localhost:8081,http://localhost:8082,http://localhost:8083,http://localhost:8084"
+UPSTREAM_BASE_URL = "http://localhost:8790/v1"
+DEFAULT_MODEL = "alibaba/qwen3-30b-a3b-instruct-2507"
+ALLOWED_MODEL_PRICES = { "alibaba/qwen3-30b-a3b-instruct-2507" = { input_microdollars_per_million_tokens = 130000, output_microdollars_per_million_tokens = 400000 } }
+UPSTREAM_REASONING_CONTROL_FIELDS = ""
+MAX_TOKENS_CAP = 4096
+REQUEST_BODY_MAX_BYTES = 262144
+UPSTREAM_TIMEOUT_MS = 60000
+DAILY_SPEND_CAP_MICRODOLLARS = 5000000
+TOTAL_SPEND_CAP_MICRODOLLARS = 20000000
+PER_VISITOR_DAILY_SPEND_CAP_MICRODOLLARS = 500000
+PER_VISITOR_HOURLY_REQUEST_LIMIT = 200
+PER_VISITOR_DAILY_REQUEST_LIMIT = 600
+SPEND_ALERT_PERCENT = 80
+
+[env.staging]
+name = "tenderlens-proxy-staging"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["BudgetDurableObject"]
+
+[[env.staging.durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetDurableObject"
+
+[env.staging.vars]
+ALLOWED_ORIGINS = "https://staging.tenderlens-e9e.pages.dev,https://staging.bulkline-wholesale.pages.dev,https://staging.umzimvelo-hardware.pages.dev,https://staging.cartwheel-online.pages.dev,https://staging.halo-hygiene.pages.dev"
+UPSTREAM_BASE_URL = "https://api.otari.ai/api/v1"
+DEFAULT_MODEL = "alibaba/qwen3-30b-a3b-instruct-2507"
+ALLOWED_MODEL_PRICES = { "alibaba/qwen3-30b-a3b-instruct-2507" = { input_microdollars_per_million_tokens = 130000, output_microdollars_per_million_tokens = 400000 } }
+UPSTREAM_REASONING_CONTROL_FIELDS = ""
+MAX_TOKENS_CAP = 4096
+REQUEST_BODY_MAX_BYTES = 262144
+UPSTREAM_TIMEOUT_MS = 60000
+DAILY_SPEND_CAP_MICRODOLLARS = 5000000
+TOTAL_SPEND_CAP_MICRODOLLARS = 20000000
+PER_VISITOR_DAILY_SPEND_CAP_MICRODOLLARS = 500000
+PER_VISITOR_HOURLY_REQUEST_LIMIT = 200
+PER_VISITOR_DAILY_REQUEST_LIMIT = 600
+SPEND_ALERT_PERCENT = 80
+
+[env.production]
+name = "tenderlens-proxy"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["BudgetDurableObject"]
+
+[[env.production.durable_objects.bindings]]
+name = "BUDGET"
+class_name = "BudgetDurableObject"
+
+[env.production.vars]
+ALLOWED_ORIGINS = "https://tenderlens-e9e.pages.dev,https://bulkline-wholesale.pages.dev,https://umzimvelo-hardware.pages.dev,https://cartwheel-online.pages.dev,https://halo-hygiene.pages.dev"
+UPSTREAM_BASE_URL = "https://api.otari.ai/api/v1"
+DEFAULT_MODEL = "alibaba/qwen3-30b-a3b-instruct-2507"
+ALLOWED_MODEL_PRICES = { "alibaba/qwen3-30b-a3b-instruct-2507" = { input_microdollars_per_million_tokens = 130000, output_microdollars_per_million_tokens = 400000 } }
+UPSTREAM_REASONING_CONTROL_FIELDS = ""
+MAX_TOKENS_CAP = 4096
+REQUEST_BODY_MAX_BYTES = 262144
+UPSTREAM_TIMEOUT_MS = 60000
+DAILY_SPEND_CAP_MICRODOLLARS = 5000000
+TOTAL_SPEND_CAP_MICRODOLLARS = 20000000
+PER_VISITOR_DAILY_SPEND_CAP_MICRODOLLARS = 500000
+PER_VISITOR_HOURLY_REQUEST_LIMIT = 200
+PER_VISITOR_DAILY_REQUEST_LIMIT = 600
+SPEND_ALERT_PERCENT = 80

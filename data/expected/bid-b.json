@@ -1,0 +1,1018 @@
+{
+  "bidFileName": "bid_B_goldline.csv",
+  "tender": {
+    "tenderNumber": "UMZ/SCM/2026/041",
+    "municipality": "Umzimvelo Local Municipality",
+    "tenderDescription": "Cleaning, hygiene & protective supplies for clinics and depots",
+    "deliveryTown": "Umzimvelo",
+    "bidderName": "Goldline Projects"
+  },
+  "requestDeliveryTown": "Umzimvelo",
+  "settings": {
+    "paymentDelayAllowanceBp": 1000,
+    "handlingAllowanceBp": 500,
+    "smallOrderAllowanceBp": 1000,
+    "smallOrderBelowQuantity": 20,
+    "significantlyAboveThresholdBp": 2500
+  },
+  "supplierMatchCounts": {
+    "bulkline": 19,
+    "umzimvelo-hardware": 17,
+    "cartwheel": 18,
+    "halo-hygiene": 16
+  },
+  "lines": [
+    {
+      "line": 1,
+      "description": "Bucket, plastic, 10 L, with handle",
+      "unit": "each",
+      "qty": 120,
+      "bidUnitCents": 41200,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-1010",
+          "productName": "PP bucket 10 L, steel handle",
+          "match": "exact",
+          "unitPriceExclVatCents": 2990,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 3870
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0110",
+          "productName": "Bucket 10 L with handle",
+          "match": "exact",
+          "unitPriceExclVatCents": 3912,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 4499
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-10010",
+          "productName": "Utility bucket 10 L",
+          "match": "close",
+          "unitPriceExclVatCents": 3650,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 5051
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-1100",
+          "productName": "Hygiene bucket 10 L, handle",
+          "match": "exact",
+          "unitPriceExclVatCents": 3900,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 5108
+        }
+      ],
+      "bottomCents": 3870,
+      "topCents": 5491,
+      "rating": "significantly_above",
+      "percentAbove": 650,
+      "amountAboveCents": 4285080
+    },
+    {
+      "line": 2,
+      "description": "Mop, cotton, 400 g, with handle",
+      "unit": "each",
+      "qty": 80,
+      "bidUnitCents": 8950,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-2040",
+          "productName": "Cotton mop 400 g",
+          "match": "exact",
+          "unitPriceExclVatCents": 5850,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 563,
+          "deliveredInclVatCents": 7375
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0210",
+          "productName": "Cotton mop 400 g with handle",
+          "match": "exact",
+          "unitPriceExclVatCents": 6296,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7240
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-10020",
+          "productName": "Cotton mop 400 g, handle included",
+          "match": "exact",
+          "unitPriceExclVatCents": 7007,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1113,
+          "deliveredInclVatCents": 9338
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-1200",
+          "productName": "Cotton mop 400 g with handle",
+          "match": "exact",
+          "unitPriceExclVatCents": 7350,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 813,
+          "deliveredInclVatCents": 9387
+        }
+      ],
+      "bottomCents": 7240,
+      "topCents": 9610,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 3,
+      "description": "Gloves, nitrile, medium, box of 100",
+      "unit": "box",
+      "qty": 200,
+      "bidUnitCents": 16800,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-3100",
+          "productName": "Nitrile gloves, M",
+          "match": "exact",
+          "unitPriceExclVatCents": 10036,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 225,
+          "deliveredInclVatCents": 11800
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0310",
+          "productName": "Nitrile gloves medium",
+          "match": "exact",
+          "unitPriceExclVatCents": 12899,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 14834
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-20010",
+          "productName": "Nitrile exam gloves, medium",
+          "match": "exact",
+          "unitPriceExclVatCents": 10050,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 445,
+          "deliveredInclVatCents": 12069
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-2100",
+          "productName": "Nitrile gloves, medium, box of 100",
+          "match": "exact",
+          "unitPriceExclVatCents": 12212,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 325,
+          "deliveredInclVatCents": 14418
+        }
+      ],
+      "bottomCents": 11800,
+      "topCents": 15230,
+      "rating": "above_range",
+      "percentAbove": 10,
+      "amountAboveCents": 314000
+    },
+    {
+      "line": 4,
+      "description": "Masks, surgical, 3-ply, box of 50",
+      "unit": "box",
+      "qty": 150,
+      "bidUnitCents": 9600,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-3350",
+          "productName": "Surgical masks, 3-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 5309,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 300,
+          "deliveredInclVatCents": 6450
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0320",
+          "productName": "Surgical face masks 3-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 6450,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7418
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-20020",
+          "productName": "3-ply surgical masks",
+          "match": "exact",
+          "unitPriceExclVatCents": 6295,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 593,
+          "deliveredInclVatCents": 7921
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-2200",
+          "productName": "Surgical masks 3-ply, box of 50",
+          "match": "exact",
+          "unitPriceExclVatCents": 7050,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 433,
+          "deliveredInclVatCents": 8605
+        }
+      ],
+      "bottomCents": 6450,
+      "topCents": 8820,
+      "rating": "above_range",
+      "percentAbove": 9,
+      "amountAboveCents": 117000
+    },
+    {
+      "line": 5,
+      "description": "Hand sanitiser, 70% alcohol, 5 L",
+      "unit": "each",
+      "qty": 60,
+      "bidUnitCents": 118000,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-4500",
+          "productName": "Hand sanitiser 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 24380,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 28900
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0410",
+          "productName": "Hand sanitiser 70% alcohol 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 33750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 38813
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-20030",
+          "productName": "Hand sanitiser gel 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 27300,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 33100
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-3100",
+          "productName": "Alcohol hand sanitiser 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 30400,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1083,
+          "deliveredInclVatCents": 36205
+        }
+      ],
+      "bottomCents": 28900,
+      "topCents": 39850,
+      "rating": "significantly_above",
+      "percentAbove": 196,
+      "amountAboveCents": 4689000
+    },
+    {
+      "line": 6,
+      "description": "Refuse bags, black, 750×950 mm, roll of 20",
+      "unit": "roll",
+      "qty": 400,
+      "bidUnitCents": 4280,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-5200",
+          "productName": "Refuse bags 750×950 mm, black",
+          "match": "exact",
+          "unitPriceExclVatCents": 3090,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 113,
+          "deliveredInclVatCents": 3683
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0510",
+          "productName": "Black refuse bags",
+          "match": "exact",
+          "unitPriceExclVatCents": 3890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 4474
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-30010",
+          "productName": "Refuse bags, black, 750×950 mm",
+          "match": "exact",
+          "unitPriceExclVatCents": 3750,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 223,
+          "deliveredInclVatCents": 4569
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-4100",
+          "productName": "Refuse bags, black, 750×950 mm",
+          "match": "exact",
+          "unitPriceExclVatCents": 2550,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 163,
+          "deliveredInclVatCents": 3120
+        }
+      ],
+      "bottomCents": 3120,
+      "topCents": 4690,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 7,
+      "description": "Safety goggles, clear, anti-fog",
+      "unit": "each",
+      "qty": 90,
+      "bidUnitCents": 48600,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-3600",
+          "productName": "Safety goggles",
+          "match": "exact",
+          "unitPriceExclVatCents": 4600,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 500,
+          "deliveredInclVatCents": 5865
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0330",
+          "productName": "Safety goggles, clear",
+          "match": "exact",
+          "unitPriceExclVatCents": 8890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 10224
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-20040",
+          "productName": "Anti-fog safety goggles",
+          "match": "exact",
+          "unitPriceExclVatCents": 7885,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 989,
+          "deliveredInclVatCents": 10205
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-2300",
+          "productName": "Safety goggles, clear, anti-fog",
+          "match": "exact",
+          "unitPriceExclVatCents": 4321,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 722,
+          "deliveredInclVatCents": 5799
+        }
+      ],
+      "bottomCents": 5799,
+      "topCents": 9240,
+      "rating": "significantly_above",
+      "percentAbove": 426,
+      "amountAboveCents": 3542400
+    },
+    {
+      "line": 8,
+      "description": "Floor cleaner, multi-surface, 5 L",
+      "unit": "each",
+      "qty": 60,
+      "bidUnitCents": 13800,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-4610",
+          "productName": "Floor cleaner 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 9280,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 11535
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0420",
+          "productName": "Multi-surface floor cleaner 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 12650,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 14548
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-30020",
+          "productName": "Floor cleaner, multi-surface, 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 11095,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 14465
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-3200",
+          "productName": "Floor cleaner 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 7960,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1083,
+          "deliveredInclVatCents": 10399
+        }
+      ],
+      "bottomCents": 10399,
+      "topCents": 14950,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 9,
+      "description": "Bleach, 5 L",
+      "unit": "each",
+      "qty": 50,
+      "bidUnitCents": 9400,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-4620",
+          "productName": "Bleach 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 6048,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 900,
+          "deliveredInclVatCents": 7990
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0430",
+          "productName": "Bleach 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 7290,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 8384
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-30030",
+          "productName": "Bleach 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 7263,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1780,
+          "deliveredInclVatCents": 10399
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-3300",
+          "productName": "Bleach 5 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 7850,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 1300,
+          "deliveredInclVatCents": 10523
+        }
+      ],
+      "bottomCents": 7990,
+      "topCents": 10800,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 10,
+      "description": "Paper towel, 2-ply, case of 24",
+      "unit": "case",
+      "qty": 70,
+      "bidUnitCents": 31200,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-5410",
+          "productName": "Paper towel 2-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 22695,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 643,
+          "deliveredInclVatCents": 26839
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0610",
+          "productName": "Paper towel 2-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 28230,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 32465
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-40010",
+          "productName": "Paper towel 2-ply, case of 24",
+          "match": "exact",
+          "unitPriceExclVatCents": 27600,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1271,
+          "deliveredInclVatCents": 33202
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-5100",
+          "productName": "Paper towel 2-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 22375,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 929,
+          "deliveredInclVatCents": 26800
+        }
+      ],
+      "bottomCents": 26800,
+      "topCents": 34100,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 11,
+      "description": "Toilet paper, 1-ply, case of 48",
+      "unit": "case",
+      "qty": 120,
+      "bidUnitCents": 28900,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-5420",
+          "productName": "Toilet paper 1-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 23670,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 27652
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-40020",
+          "productName": "Toilet paper 1-ply, case of 48",
+          "match": "exact",
+          "unitPriceExclVatCents": 26190,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 30972
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-5200",
+          "productName": "Toilet paper 1-ply",
+          "match": "exact",
+          "unitPriceExclVatCents": 20849,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 24600
+        }
+      ],
+      "bottomCents": 24600,
+      "topCents": 31800,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 12,
+      "description": "Dustpan and brush set",
+      "unit": "set",
+      "qty": 40,
+      "bidUnitCents": 7400,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-2210",
+          "productName": "Dustpan and brush set",
+          "match": "exact",
+          "unitPriceExclVatCents": 3214,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1125,
+          "deliveredInclVatCents": 4990
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0220",
+          "productName": "Dustpan and brush set",
+          "match": "exact",
+          "unitPriceExclVatCents": 6750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 7763
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-10030",
+          "productName": "Dustpan and brush set",
+          "match": "exact",
+          "unitPriceExclVatCents": 3786,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2225,
+          "deliveredInclVatCents": 6913
+        }
+      ],
+      "bottomCents": 4990,
+      "topCents": 7950,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 13,
+      "description": "Squeegee, floor, 600 mm",
+      "unit": "each",
+      "qty": 30,
+      "bidUnitCents": 16800,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-2310",
+          "productName": "Floor squeegee 600 mm",
+          "match": "exact",
+          "unitPriceExclVatCents": 9717,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1500,
+          "deliveredInclVatCents": 12900
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0230",
+          "productName": "Floor squeegee 600 mm",
+          "match": "exact",
+          "unitPriceExclVatCents": 15090,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 17354
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-10040",
+          "productName": "Floor squeegee 600 mm",
+          "match": "exact",
+          "unitPriceExclVatCents": 9790,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2967,
+          "deliveredInclVatCents": 14671
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-1300",
+          "productName": "Floor squeegee 550 mm",
+          "match": "close",
+          "unitPriceExclVatCents": 11995,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2167,
+          "deliveredInclVatCents": 16286
+        }
+      ],
+      "bottomCents": 12900,
+      "topCents": 17800,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 14,
+      "description": "Spray bottle, 750 ml, trigger",
+      "unit": "each",
+      "qty": 100,
+      "bidUnitCents": 2850,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-6110",
+          "productName": "Spray bottle 750 ml",
+          "match": "exact",
+          "unitPriceExclVatCents": 1699,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 450,
+          "deliveredInclVatCents": 2471
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0710",
+          "productName": "Trigger spray bottle 750 ml",
+          "match": "exact",
+          "unitPriceExclVatCents": 1730,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 1990
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-50010",
+          "productName": "Spray bottle 750 ml with trigger",
+          "match": "exact",
+          "unitPriceExclVatCents": 1710,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 890,
+          "deliveredInclVatCents": 2990
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-6100",
+          "productName": "Spray bottle 750 ml, trigger",
+          "match": "exact",
+          "unitPriceExclVatCents": 2000,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 650,
+          "deliveredInclVatCents": 3048
+        }
+      ],
+      "bottomCents": 1990,
+      "topCents": 3140,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 15,
+      "description": "Overall, two-piece, navy, size L",
+      "unit": "each",
+      "qty": 60,
+      "bidUnitCents": 39500,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-7150",
+          "productName": "Overall two-piece, navy",
+          "match": "exact",
+          "unitPriceExclVatCents": 24380,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 28900
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0810",
+          "productName": "Overall, two-piece, navy",
+          "match": "exact",
+          "unitPriceExclVatCents": 34890,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 40124
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-60010",
+          "productName": "Two-piece overall, navy",
+          "match": "exact",
+          "unitPriceExclVatCents": 29670,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 35826
+        }
+      ],
+      "bottomCents": 28900,
+      "topCents": 41200,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 16,
+      "description": "Gumboots, PVC, size 8",
+      "unit": "pair",
+      "qty": 60,
+      "bidUnitCents": 21900,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-7310",
+          "productName": "Gumboots PVC",
+          "match": "exact",
+          "unitPriceExclVatCents": 13598,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 750,
+          "deliveredInclVatCents": 16500
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0820",
+          "productName": "PVC gumboots",
+          "match": "exact",
+          "unitPriceExclVatCents": 19800,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 22770
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-60020",
+          "productName": "Gumboots, PVC",
+          "match": "exact",
+          "unitPriceExclVatCents": 16211,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 1483,
+          "deliveredInclVatCents": 20348
+        }
+      ],
+      "bottomCents": 16500,
+      "topCents": 23400,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 17,
+      "description": "Disinfectant wipes, canister of 200",
+      "unit": "each",
+      "qty": 120,
+      "bidUnitCents": 12900,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-4710",
+          "productName": "Disinfectant wipes",
+          "match": "exact",
+          "unitPriceExclVatCents": 10060,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 375,
+          "deliveredInclVatCents": 12000
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-30040",
+          "productName": "Disinfectant wipes, canister of 200",
+          "match": "exact",
+          "unitPriceExclVatCents": 10950,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 742,
+          "deliveredInclVatCents": 13446
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-3400",
+          "productName": "Disinfectant wipes, canister of 200",
+          "match": "exact",
+          "unitPriceExclVatCents": 7197,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 542,
+          "deliveredInclVatCents": 8900
+        }
+      ],
+      "bottomCents": 8900,
+      "topCents": 13800,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 18,
+      "description": "Wet-floor sign, A-frame",
+      "unit": "each",
+      "qty": 25,
+      "bidUnitCents": 18900,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-8100",
+          "productName": "Wet-floor sign",
+          "match": "exact",
+          "unitPriceExclVatCents": 11156,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1800,
+          "deliveredInclVatCents": 14899
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0910",
+          "productName": "Wet-floor sign, A-frame",
+          "match": "exact",
+          "unitPriceExclVatCents": 16750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 19263
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-7100",
+          "productName": "Wet-floor sign, A-frame",
+          "match": "exact",
+          "unitPriceExclVatCents": 12371,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2600,
+          "deliveredInclVatCents": 17217
+        }
+      ],
+      "bottomCents": 14899,
+      "topCents": 19800,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    },
+    {
+      "line": 19,
+      "description": "Sharps container, 5 L, SANS-compliant",
+      "unit": "each",
+      "qty": 80,
+      "bidUnitCents": 7200,
+      "comparables": [],
+      "bottomCents": null,
+      "topCents": null,
+      "rating": "not_checked",
+      "percentAbove": null,
+      "amountAboveCents": null
+    },
+    {
+      "line": 20,
+      "description": "Mop bucket with wringer, 20 L",
+      "unit": "each",
+      "qty": 30,
+      "bidUnitCents": 69800,
+      "comparables": [
+        {
+          "supplierId": "bulkline",
+          "sku": "BL-2520",
+          "productName": "Mop bucket with wringer 20 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 48880,
+          "deliveryCents": 45000,
+          "deliveryPerUnitCents": 1500,
+          "deliveredInclVatCents": 57937
+        },
+        {
+          "supplierId": "umzimvelo-hardware",
+          "sku": "UH-0250",
+          "productName": "Mop bucket with wringer 20 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 61750,
+          "deliveryCents": 0,
+          "deliveryPerUnitCents": 0,
+          "deliveredInclVatCents": 71013
+        },
+        {
+          "supplierId": "cartwheel",
+          "sku": "CW-10050",
+          "productName": "Mop bucket with wringer 20 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 56899,
+          "deliveryCents": 89000,
+          "deliveryPerUnitCents": 2967,
+          "deliveredInclVatCents": 68846
+        },
+        {
+          "supplierId": "halo-hygiene",
+          "sku": "HH-1400",
+          "productName": "Mop bucket with wringer 20 L",
+          "match": "exact",
+          "unitPriceExclVatCents": 45572,
+          "deliveryCents": 65000,
+          "deliveryPerUnitCents": 2167,
+          "deliveredInclVatCents": 54900
+        }
+      ],
+      "bottomCents": 54900,
+      "topCents": 72900,
+      "rating": "within_range",
+      "percentAbove": null,
+      "amountAboveCents": 0
+    }
+  ],
+  "totals": {
+    "bidTotalCents": 40035500,
+    "amountAboveCents": 12947480,
+    "amountAbovePercentOfBidTotal": 32,
+    "linesAboveRange": 5,
+    "ratingCounts": {
+      "significantly_above": 3,
+      "above_range": 2,
+      "within_range": 14,
+      "not_checked": 1
+    },
+    "closeMatchCount": 2
+  }
+}

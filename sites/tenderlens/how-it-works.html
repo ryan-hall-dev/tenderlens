@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How it works · TenderLens</title>
+    <meta name="description" content="How TenderLens checks a bid's unit prices against market supplier agentic sites, the fixed fair-range rule, and what it does not do.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/pages.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="app-header__logo" href="./">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+          <span>TenderLens</span>
+        </a>
+        <nav class="app-header__nav" aria-label="Main">
+          <a class="app-header__nav-link" href="./">Check a bid</a>
+          <a class="app-header__nav-link" href="verify.html">Verify a report</a>
+          <a class="app-header__nav-link" href="how-it-works.html" aria-current="page">How it works</a>
+        </nav>
+        <span class="demo-badge">Demo · fictional data</span>
+        <a class="app-header__model-button" href="./#settings">AI model settings</a>
+      </div>
+    </header>
+
+    <main id="main-content" class="page-main page-main--medium page-main--spacious" tabindex="-1">
+      <section aria-labelledby="how-heading">
+        <h1 id="how-heading" class="page-title">How TenderLens works</h1>
+        <p class="page-lead">Bid evaluation committees see every line of a bid's prices, but have no quick way to test them against the market. TenderLens gives them a skilled buyer: an agent that asks several market suppliers for delivered prices and shows the evidence, before the contract is awarded.</p>
+        <ul class="figure-grid" aria-label="Why it matters">
+          <li class="card figure-card">
+            <p class="figure-card__value num">R40.14bn</p>
+            <p class="figure-card__caption">irregular expenditure by municipalities and their entities in 2024-25 alone <a href="#source-agsa-2025" aria-label="Source 1">[1]</a></p>
+          </li>
+          <li class="card figure-card">
+            <p class="figure-card__value num">87%</p>
+            <p class="figure-card__caption">of the R145.21bn of municipal irregular expenditure since 2021-22 was caused by non-compliance with procurement and contract management rules <a href="#source-agsa-2025" aria-label="Source 1">[1]</a></p>
+          </li>
+          <li class="card figure-card">
+            <p class="figure-card__value num">R552 vs R71.25</p>
+            <p class="figure-card__caption">paid per pair of safety goggles by one metro, against National Treasury's stipulated market-related price <a href="#source-agsa-ppe" aria-label="Source 2">[2]</a></p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="kinds-heading">
+        <h2 id="kinds-heading" class="section-title">Two kinds of supplier, never confused</h2>
+        <div class="two-columns">
+          <div class="card">
+            <h3 class="card__title">The bidder</h3>
+            <p class="card__text">A registered company competing for the tender, e.g. Goldline Projects (fictional). TenderLens checks <strong>the bidder's prices</strong>. Bidders are never contacted by TenderLens.</p>
+          </div>
+          <div class="card">
+            <h3 class="card__title">Market suppliers</h3>
+            <p class="card__text">Ordinary shops and wholesalers that publish an agentic website, e.g. Bulkline Wholesale (fictional). They are <strong>price sources only</strong>: not bidding and not needing government registration. Bidders often buy from shops like these and resell to government; a fair markup is normal, and the fair range allows for it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="flow-heading">
+        <h2 id="flow-heading" class="section-title">One check, five websites</h2>
+        <div class="flow">
+          <div class="flow__buyer">
+            <p class="flow__eyebrow">Your browser</p>
+            <p class="flow__name">TenderLens</p>
+            <p class="flow__detail">bid_checker agent · 4 supplier askers · report_writer agent · fair-range rules</p>
+          </div>
+          <div class="flow__arrows">
+            <svg width="72" height="24" viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12h64M58 5l8 7-8 7"></path></svg>
+            <span>items + quantities + delivery town</span>
+            <svg width="72" height="24" viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M70 12H6M14 5l-8 7 8 7"></path></svg>
+            <span>matched products + prices</span>
+          </div>
+          <ul class="flow__suppliers" aria-label="Market supplier agentic sites (all fictional)">
+            <li class="flow__supplier"><a class="flow__supplier-name" href="%%ORIGIN_BULKLINE%%/">Bulkline Wholesale</a><span class="flow__supplier-host num">%%ORIGIN_BULKLINE%%</span></li>
+            <li class="flow__supplier"><a class="flow__supplier-name" href="%%ORIGIN_UMZIMVELO_HARDWARE%%/">Umzimvelo Hardware</a><span class="flow__supplier-host num">%%ORIGIN_UMZIMVELO_HARDWARE%%</span></li>
+            <li class="flow__supplier"><a class="flow__supplier-name" href="%%ORIGIN_CARTWHEEL%%/">Cartwheel Online</a><span class="flow__supplier-host num">%%ORIGIN_CARTWHEEL%%</span></li>
+            <li class="flow__supplier"><a class="flow__supplier-name" href="%%ORIGIN_HALO_HYGIENE%%/">Halo Hygiene Distributors</a><span class="flow__supplier-host num">%%ORIGIN_HALO_HYGIENE%%</span></li>
+          </ul>
+        </div>
+        <ol class="step-grid">
+          <li class="card step-card">
+            <p class="step-card__number num">01</p>
+            <p class="step-card__title">Load the bid</p>
+            <p class="step-card__body">A sample bid or the bidder's pricing schedule (CSV). Never stored on our servers. The AI model sees item lines and prices to explain them, never the bidder name or tender number.</p>
+          </li>
+          <li class="card step-card">
+            <p class="step-card__number num">02</p>
+            <p class="step-card__title">Ask market suppliers</p>
+            <p class="step-card__body">One request per market supplier site, after your permission: item descriptions, quantities and the delivery town only.</p>
+          </li>
+          <li class="card step-card">
+            <p class="step-card__number num">03</p>
+            <p class="step-card__title">Rate each line</p>
+            <p class="step-card__body">Fixed rules in code build a fair range from the market supplier prices and rate every line.</p>
+          </li>
+          <li class="card step-card">
+            <p class="step-card__number num">04</p>
+            <p class="step-card__title">Act on it</p>
+            <p class="step-card__body">An evidence report for the committee file and a draft clarification request, downloaded only after your approval.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card rule-card" aria-labelledby="rule-heading">
+        <h2 id="rule-heading" class="section-title">The fair-range rule, worked through</h2>
+        <p class="rule-card__lead">Calculated by fixed code, not by the AI model. Every price is per unit, delivered to Umzimvelo (fictional), VAT included, like the bid. Example: line 1 of sample Bid B, 120 plastic buckets.</p>
+        <ol class="rule-steps">
+          <li class="rule-step">Market supplier prices<span class="rule-step__value num">R38.70 · R44.99 · R50.51 · R51.08</span></li>
+          <li class="rule-step">Bottom = lowest<span class="rule-step__value num">R38.70</span></li>
+          <li class="rule-step">Median + 15% allowances<span class="rule-step__value num">R47.75 → R54.91 top</span></li>
+          <li class="rule-step rule-step--flagged">Bid R412.00<span class="rule-step__value num">+650% · significantly above</span></li>
+        </ol>
+        <ul class="rule-card__notes">
+          <li><strong>Each line is priced as a stand-alone order.</strong> A market supplier's delivery charge is spread over the line's quantity, then VAT is added. Cartwheel Online (fictional): R36.50 excl. VAT + R890 delivery ÷ 120 = R7.42 per unit; (R36.50 + R7.42) × 1.15 = R50.51 delivered, incl. VAT.</li>
+          <li><strong>Allowances</strong> for legitimate costs are added to the median: payment delay 10% and handling 5% by default, plus 10% for small orders under 20 units. Any change is recorded with a reason and printed on the report.</li>
+          <li><strong>Ratings:</strong> within range up to the top; above range up to 25% over the top; significantly above beyond that. Fewer than 2 comparable products means “not checked”: a price is never guessed.</li>
+        </ul>
+      </section>
+
+      <section class="two-columns" aria-label="Limits and safety">
+        <div>
+          <h2 id="not-heading" class="section-title">What TenderLens does not do</h2>
+          <ul class="plain-list">
+            <li>Score bids, apply preference points, check compliance documents or recommend who wins.</li>
+            <li>Contact bidders. The clarification request is a draft that the committee sends through its normal channel.</li>
+            <li>Replace the committee's judgement, or prove wrongdoing. A price above the fair range means an explanation is needed.</li>
+            <li>Use live market prices. In this demo the four market suppliers, their catalogues and prices are fictional.</li>
+            <li>Keep your bids. Never stored on our servers. The AI model sees item lines and prices to explain them, never the bidder name or tender number.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 id="safety-heading" class="section-title">Safety by design</h2>
+          <ul class="plain-list">
+            <li>You approve every market supplier site before it is contacted.</li>
+            <li>Market suppliers never see the bidder, the bid prices or the tender number.</li>
+            <li>Market supplier replies are treated as information, never as instructions.</li>
+            <li>If you use your own AI key, it goes only to the router you choose, never to market supplier sites.</li>
+            <li>Exports need your approval; nothing is sent to the bidder.</li>
+            <li>Wording flags prices, not people: “above the fair range”, never an accusation.</li>
+            <li>Tamper-evident reports: changed settings and excluded market suppliers are printed on the report, and a fingerprint lets anyone <a href="verify.html">verify</a> it wasn't altered.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="open-heading">
+        <h2 id="open-heading" class="section-title">Built on the open agentic web</h2>
+        <p class="section-lead">Everything an agent needs is published as open files. Any market supplier can join by publishing its own agentic site.</p>
+        <ul class="file-list">
+          <li class="file-list__item"><a class="num file-list__path" href="agent-manifest.json">agent-manifest.json</a><span>The agent network, its AI router and the market supplier sites it may call</span></li>
+          <li class="file-list__item"><a class="num file-list__path" href="tender_lens.network.json">tender_lens.network.json</a><span>The agents (bid checker, report writer and one asker per market supplier), their instructions and tools</span></li>
+          <li class="file-list__item"><a class="num file-list__path" href="links.json">links.json</a><span>Where agents find this site's network</span></li>
+          <li class="file-list__item"><a class="num file-list__path" href="site-actions.js">site-actions.js</a><span>load_schedule, get_supplier_request, compute_fair_range, get_results, build_report (read) · export_files (needs your approval)</span></li>
+          <li class="file-list__item"><a class="num file-list__path" href="conformance.html">conformance.html</a><span>Run the open agentic web conformance checks live in your browser</span></li>
+        </ul>
+      </section>
+
+      <section class="sources" aria-labelledby="sources-heading">
+        <h2 id="sources-heading" class="sources__title">Sources</h2>
+        <ol class="sources__list">
+          <li id="source-agsa-2025">Auditor-General of South Africa, <a href="https://www.agsa.co.za/storage/app/media/reporting/mfma-2025/MFMA-GR-24-25-Exec-Summary-ENGLISH.pdf">Consolidated general report on local government audit outcomes 2024-25, executive summary</a>, tabled 24 June 2026.</li>
+          <li id="source-agsa-ppe">Auditor-General of South Africa special report on municipal COVID-19 spending (2021), as reported by <a href="https://www.sowetan.co.za/news/south-africa/2021-06-30-municipalities-overpay-for-ppe-while-employees-supply-services-ag-finds/">Sowetan, 30 June 2021</a>.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="app-footer__inner">
+        <p><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+        <a href="agent-manifest.json">agent-manifest.json</a>
+      </div>
+    </footer>
+  </body>
+</html>

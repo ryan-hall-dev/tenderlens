@@ -1,0 +1,6 @@
+/* Spike only: just enough layout to click things. Real styling follows DESIGN.md. */
+body { font: 15px/1.4 system-ui, sans-serif; margin: 16px; }
+#supplier-list label { display: block; }
+.consent-card { border: 1px solid #999; border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.consent-request { white-space: pre-wrap; background: #f4f4f4; padding: 8px; }
+#agent-app { min-height: 480px; }

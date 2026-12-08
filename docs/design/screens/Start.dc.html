@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenderLens — Check a bid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#1D4E89}a:hover{color:#123660}
+.num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Public Sans',system-ui,sans-serif;color:#16191D;min-height:100vh;display:flex;flex-direction:column">
+
+<header style="background:#16191D;color:#FFFFFF;padding:0 32px">
+<div style="max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:24px;min-height:64px">
+<a href="Start.dc.html" style="display:flex;align-items:center;gap:10px;color:#FFFFFF;text-decoration:none">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path><path d="M7.5 10.5l2 2 3.5-3.5"></path></svg>
+<span style="font-weight:700;font-size:20px;letter-spacing:-0.01em">TenderLens</span>
+</a>
+<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px;flex:1">
+<a href="Start.dc.html" style="color:#FFFFFF;text-decoration:none;padding:10px 14px;border-radius:6px;background:#2A2F36;font-weight:500;font-size:15px">Check a bid</a>
+<a href="Verify.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">Verify a report</a>
+<a href="HowItWorks.dc.html" style="color:#D5D9DE;text-decoration:none;padding:10px 14px;font-size:15px">How it works</a>
+</nav>
+<span style="font-size:13px;color:#16191D;background:#F2C14E;padding:4px 10px;border-radius:999px;font-weight:600">Demo · fictional data</span>
+<a href="Settings.dc.html" style="color:#FFFFFF;text-decoration:none;font-size:14px;padding:10px 12px;border:1px solid #3A4048;border-radius:6px">AI model: site-paid</a>
+</div>
+</header>
+
+<main style="max-width:1440px;width:100%;margin:0 auto;box-sizing:border-box;padding:40px 32px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:40px;line-height:1.1;letter-spacing:-0.02em">Is every line priced fairly?</h1>
+<p style="margin:12px 0 0;font-size:18px;line-height:1.5;color:#4A5059;max-width:720px">Check a bid's unit prices against four market supplier agents before the committee decides. Lines priced above a fair range are flagged, with the evidence behind them.</p>
+</div>
+
+<section aria-labelledby="s1" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">1</span><h2 id="s1" style="margin:0;font-size:20px">Tender</h2></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px;font-size:14px">
+<div><div style="color:#59606A">Tender number</div><div class="num" style="font-weight:600;margin-top:2px">UMZ/SCM/2026/041</div></div>
+<div><div style="color:#59606A">Municipality</div><div style="font-weight:600;margin-top:2px">Umzimvelo Local Municipality (fictional)</div></div>
+<div><div style="color:#59606A">Goods</div><div style="font-weight:600;margin-top:2px">Cleaning, hygiene &amp; protective supplies · 20 lines</div></div>
+<div><div style="color:#59606A">Delivery to</div><div style="font-weight:600;margin-top:2px">Umzimvelo clinics &amp; depots</div></div>
+</div>
+</section>
+
+<section aria-labelledby="s2" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">2</span><h2 id="s2" style="margin:0;font-size:20px">Choose a bid</h2></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px">
+<label style="border:1px solid #B9B6AC;border-radius:8px;padding:16px;display:flex;gap:12px;cursor:pointer">
+<input type="radio" name="bid" style="width:20px;height:20px;margin:2px 0 0;accent-color:#1D4E89">
+<span><span style="display:block;font-weight:700">Bid A — Thandeka Supply Co.</span><span style="display:block;font-size:13px;color:#59606A;margin-top:2px">Sample · fictional</span><span class="num" style="display:block;font-size:18px;font-weight:600;margin-top:10px">R331,870.00</span><span style="display:block;font-size:13px;color:#59606A">20 lines · incl. VAT, delivered</span></span>
+</label>
+<label style="border:2px solid #1D4E89;background:#EEF3FA;border-radius:8px;padding:15px;display:flex;gap:12px;cursor:pointer">
+<input type="radio" name="bid" checked style="width:20px;height:20px;margin:2px 0 0;accent-color:#1D4E89">
+<span><span style="display:block;font-weight:700">Bid B — Goldline Projects</span><span style="display:block;font-size:13px;color:#59606A;margin-top:2px">Sample · fictional</span><span class="num" style="display:block;font-size:18px;font-weight:600;margin-top:10px">R400,355.00</span><span style="display:block;font-size:13px;color:#59606A">20 lines · incl. VAT, delivered</span></span>
+</label>
+<div style="border:2px dashed #B9B6AC;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;justify-content:center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A5059" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+<label for="csv" style="font-weight:700">Upload a bidder's pricing schedule (CSV)</label>
+<input id="csv" type="file" accept=".csv" style="font:inherit;font-size:13px">
+<a href="#template" style="font-size:13px">Download the CSV template</a>
+</div>
+</div>
+<p id="template" style="margin:12px 0 0;font-size:13px;color:#59606A">The CSV template has fields for <strong>tender number, bidder name and delivery town</strong> (they fill in step 1 automatically), then one row per line: <span class="num">line, description, quantity, unit, unit_price_incl_vat</span>. The file stays in your browser and is never uploaded to a server.</p>
+</section>
+
+<section aria-labelledby="s3" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">3</span><h2 id="s3" style="margin:0;font-size:20px">Fair-range allowances</h2><span style="font-size:13px;color:#59606A">Policy defaults, generous to bidders.</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px">
+<div><label for="a1" style="display:block;font-size:14px;font-weight:600">Payment-delay allowance</label><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><input id="a1" class="num" type="number" value="10" style="width:80px;font-size:15px;padding:10px;border:1px solid #B9B6AC;border-radius:6px"><span>%</span></div><div style="font-size:12px;color:#59606A;margin-top:4px">Covers late government payment</div></div>
+<div><label for="a2" style="display:block;font-size:14px;font-weight:600">Handling &amp; admin</label><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><input id="a2" class="num" type="number" value="5" style="width:80px;font-size:15px;padding:10px;border:1px solid #B9B6AC;border-radius:6px"><span>%</span></div><div style="font-size:12px;color:#59606A;margin-top:4px">Packing, paperwork, compliance</div></div>
+<div><label for="a3" style="display:block;font-size:14px;font-weight:600">Small-order uplift</label><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><input id="a3" class="num" type="number" value="10" style="width:80px;font-size:15px;padding:10px;border:1px solid #B9B6AC;border-radius:6px"><span>% under 20 units</span></div><div style="font-size:12px;color:#59606A;margin-top:4px">Small quantities cost more</div></div>
+<div><label for="a4" style="display:block;font-size:14px;font-weight:600">"Significantly above" from</label><div style="display:flex;align-items:center;gap:6px;margin-top:6px"><input id="a4" class="num" type="number" value="25" style="width:80px;font-size:15px;padding:10px;border:1px solid #B9B6AC;border-radius:6px"><span>% over top</span></div><div style="font-size:12px;color:#59606A;margin-top:4px">Below this: "above range"</div></div>
+</div>
+<p style="margin:14px 0 0;font-size:13px;color:#4A5059;background:#F6F5F1;padding:10px 12px;border-radius:6px">Delivery is not estimated: each market supplier quotes its real delivery charge to Umzimvelo, and every price is compared delivered and VAT-inclusive, like the bid.</p>
+<div style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:13px;color:#16191D;background:#EEF3FA;border:1px solid #C9D7EA;padding:10px 12px;border-radius:6px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+<span><strong>Tamper-evident:</strong> any change from the policy defaults is printed on the report, with the reason you give.</span>
+</div>
+</section>
+
+<section aria-labelledby="s4" style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px 24px">
+<div style="display:flex;align-items:center;gap:12px"><span class="num" style="width:28px;height:28px;border-radius:50%;background:#16191D;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:14px">4</span><h2 id="s4" style="margin:0;font-size:20px">Market supplier sites to ask</h2></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px">
+<sc-for list="{{suppliers}}" as="s" hint-placeholder-count="4">
+<div style="border:1px solid #DAD8D1;border-radius:8px;padding:14px">
+<div style="display:flex;align-items:center;gap:8px"><input type="checkbox" checked aria-label="Include market supplier" style="width:18px;height:18px;margin:0;accent-color:#1D4E89"><span style="font-weight:700;font-size:15px">{{s.name}}</span></div>
+<div class="num" style="font-size:12px;color:#59606A;margin-top:6px">{{s.host}}</div>
+<div style="font-size:13px;margin-top:8px;color:#4A5059">{{s.kind}}</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:20px">
+<a href="Consent.dc.html" style="background:#1D4E89;color:#FFFFFF;text-decoration:none;padding:14px 24px;border-radius:6px;font-weight:700;font-size:17px">Start price check</a>
+<span style="font-size:14px;color:#4A5059">You'll approve each market supplier site before anything is sent. Leaving a market supplier out needs a reason, shown on the report.</span>
+</div>
+</section>
+</div>
+
+<aside style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="background:#16191D;color:#FFFFFF;border-radius:8px;padding:24px">
+<h2 style="margin:0;font-size:18px">What happens</h2>
+<ol style="margin:14px 0 0;padding-left:20px;font-size:15px;line-height:1.6;color:#E3E6EA;display:flex;flex-direction:column;gap:10px">
+<li>The bid checker agent asks each market supplier site's agent for its price on every item.</li>
+<li>Each market supplier agent matches the descriptions to its own catalogue and quotes delivery.</li>
+<li>Fixed rules, not the AI, work out a fair range for each line and rate it.</li>
+<li>You get an evidence report and a draft clarification request. Nothing is sent without your approval.</li>
+</ol>
+</div>
+<div style="background:#FFFFFF;border:1px solid #DAD8D1;border-radius:8px;padding:20px">
+<h2 style="margin:0;font-size:16px">What market suppliers see</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px;font-size:14px">
+<div><div style="font-weight:600;color:#1F6B3F">Shared</div><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Item descriptions</li><li>Quantities</li><li>Delivery town</li></ul></div>
+<div><div style="font-weight:600;color:#A4231B">Never shared</div><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Bidder name</li><li>Bid prices</li><li>Tender number</li></ul></div>
+</div>
+</div>
+<p style="margin:0;font-size:13px;color:#4A5059;line-height:1.5"><strong>Decision support only; the committee decides.</strong> Prices come from sample market suppliers in this demo. All organisations are fictional.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      suppliers: [
+        { name: 'Bulkline Wholesale', host: 'bulkline.example', kind: 'National wholesaler · cheap in bulk, charges delivery' },
+        { name: 'Umzimvelo Hardware', host: 'umzimvelo-hardware.example', kind: 'Local store · pricier, free local delivery' },
+        { name: 'Cartwheel Online', host: 'cartwheel.example', kind: 'Online retailer · mid price, delivery fees' },
+        { name: 'Halo Hygiene Distributors', host: 'halo-hygiene.example', kind: 'Hygiene specialist · widest range' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

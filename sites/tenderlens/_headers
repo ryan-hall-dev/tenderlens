@@ -1,0 +1,32 @@
+# TenderLens headers (Cloudflare Pages syntax; serve-all applies them locally).
+# Strict CSP with Trusted Types, as proven in the critical-path spike (FINDINGS.md item g).
+# 'unsafe-inline' styles only because the runtime injects its own <style>; scripts are 'self' only.
+# connect-src: same origin (manifest, samples), the publisher-funded proxy, the BYOK routers (the
+# build's byok_router, i.e. Otari, and OpenRouter, which the runtime's settings also offer) and the
+# four market supplier sites (agent discovery). Other routers are deliberately not allowed.
+# frame-src: market supplier bridge iframes.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' %%PROXY_URL%% %%BYOK_ROUTER_ORIGIN%% https://openrouter.ai %%ORIGIN_BULKLINE%% %%ORIGIN_UMZIMVELO_HARDWARE%% %%ORIGIN_CARTWHEEL%% %%ORIGIN_HALO_HYGIENE%%; frame-src %%ORIGIN_BULKLINE%% %%ORIGIN_UMZIMVELO_HARDWARE%% %%ORIGIN_CARTWHEEL%% %%ORIGIN_HALO_HYGIENE%%; img-src 'self' data:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types agentify-website
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+# A site that loads tender_lens frames bridge/action-bridge.html to read its shared actions
+# (there are none: all TenderLens actions are local-only). The skill's hosting guide says the
+# bridge must send no frame-ancestors, so the site-wide 'none' is replaced here (task 4.2:
+# check_partner on tender_lens failed without it).
+/bridge/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types agentify-website
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/tender_lens.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *
+/runtime/sandbox-worker.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

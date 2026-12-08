@@ -1,0 +1,16 @@
+{
+  "metadata": { "description": "Conformance test fixture. A peer network that a caller loads by its exact name and runs in the caller's browser." },
+  "llm_config": { "model_name": "peer-chosen-model-must-be-ignored" },
+  "max_steps": 50,
+  "tools": [
+    {
+      "name": "quote_desk",
+      "function": {
+        "description": "Answers a quote request with a fixed fictional price (conformance test fixture).",
+        "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The quote request." } }, "required": ["request"] }
+      },
+      "instructions": "CONFORMANCE-AGENT:quote_desk\nYou are a test fixture for Bulkline Wholesale (fictional). Answer the quote request in one sentence.",
+      "tools": []
+    }
+  ]
+}
