@@ -426,3 +426,10 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - FAIL found: supplier page chat answered only "Quote is ready." Fixed (not yet redeployed): branch decided only by the visitor's message; the local chat `quote_items` now returns `{town, noDeliveryReason, items}` with rand strings (supersedes "same Receipt" in 3.1; the bridge contract is unchanged). Also added `404.html` ×5 and supplier `Permissions-Policy`. Real model: 8/8 supplier quotes correct, 3/3 Bid B golden.
 - Still to check: redeploy to staging, Cloudflare 404 status, the 429 test; then production (separate OK).
 - Ryan decided: first name stays in the docs.
+
+### 2026-12-08 — 5.3 staging redeploy of `aa20ec3` (approved by Ryan)
+- Gates before deploy: lint, typecheck, `test:unit` 324/324, `test:agents` 64/64, `test:e2e` 19/19, `check:conformance` pass, `npm audit` 0.
+- Deployed to staging (Worker `8c398eca` + five previews). PASS: supplier chats ×4 (prices equal the quote engine), real 404 status and page ×5, security headers ×5, `check_partner` ×5, one real Bid B run (golden totals, 20 rows, 36 s), no CSP violations, no Authorization to suppliers, no bidder name/tender number in requests.
+- 429 test PASS (hourly limit temporarily 1): text/plain with CORS and Retry-After; TenderLens shows the message and "Use your own key"; supplier chat shows the message. **Limit restored to 200** (Worker `1bcf95e9`), and a model call returned 200 afterwards. Spend about $0.01.
+- Not re-run on this commit (passed on `ce17688`): Bid A, draft/download/verify, decline, conformance page.
+- **Remaining: production deploy and the same smoke test (separate OK).** Needs the production Worker secrets (`OTARI_API_KEY`, `IP_HASH_SALT`) set with Ryan's approval.
