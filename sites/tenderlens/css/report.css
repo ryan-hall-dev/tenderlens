@@ -89,9 +89,11 @@
 .approval-box { background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-card); padding: 18px var(--space-20); }
 .approval-box__title { font-size: 16px; }
 .approval-box__text { margin-top: var(--space-6); font-size: 14px; color: var(--color-ink-muted); }
-.approval-box__choices { border: 0; margin: var(--space-12) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
-.approval-box__choice { font-size: 14px; align-items: center; min-height: 32px; }
-.approval-box__choice.is-disabled { color: var(--color-ink-muted); cursor: not-allowed; }
+.approval-box__downloads { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-12); }
+.approval-box__download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); }
+.approval-box__file-notes { flex: 1 1 200px; min-width: 0; }
+.approval-box__file-notes .field-help:first-child { margin-top: 0; }
+.approval-box__file-blocker { color: var(--color-ink-muted); }
 .approval-box__actions { margin-top: var(--space-14); }
 .approval-box__message { margin-top: var(--space-8); font-size: 14px; }
 .approval-box__message:empty { display: none; }

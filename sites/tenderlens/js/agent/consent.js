@@ -232,7 +232,7 @@ function showActionConfirmDialog(items) {
     heading.textContent = "Approve this download?";
     heading.tabIndex = -1;
     const explanation = document.createElement("p");
-    explanation.textContent = "The files contain bid prices. They are saved to this device only; TenderLens sends nothing to the bidder.";
+    explanation.textContent = "This file contains bid prices. It is saved to this device only; TenderLens sends nothing to the bidder.";
     dialog.append(heading, explanation);
     for (const item of items) {
       const summary = document.createElement("p");

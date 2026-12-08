@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 
 import { MAXIMUM_ACTIVITY_LOG_ENTRIES, mountActivityLog } from "../../sites/tenderlens/js/agent/activity.js";
 import { describeMarketSupplierStatus } from "../../sites/tenderlens/js/ui/progress.js";
-import { asText, describeRecordedData } from "../../sites/tenderlens/js/ui/verify-page.js";
+import { asText, describeRecordedData, findCheckRecordFileProblem } from "../../sites/tenderlens/js/ui/verify-page.js";
+import { savedFileNameFor } from "../../sites/tenderlens/js/agent/export.js";
 
 test("a failed run shows market suppliers as not completed, not as no reply in time", () => {
   const supplier = { id: "bulkline", name: "Bulkline Wholesale", origin: "http://localhost:8081", agentName: "bulkline_quotes", included: true, excludeReason: null };
@@ -25,6 +26,24 @@ test("the verify page never prints 'undefined' for a missing record field", () =
   const statements = describeRecordedData(/** @type {any} */ ({ recordedChanges: [{}], recordedExclusions: { declinedSuppliers: [{}] } }));
   assert.ok(statements.length === 2);
   for (const statement of statements) assert.doesNotMatch(statement, /undefined/);
+});
+
+test("verify: a PDF chosen as the check record gets a plain message, never the JSON parser's text", () => {
+  const pdfMessage = findCheckRecordFileProblem({ fileName: "TenderLens report.pdf", recordText: "%PDF-1.7\n%âãÏÓ\n1 0 obj" });
+  assert.equal(pdfMessage, "That file is the PDF report, not the check record. Choose the check-record-….json file that was downloaded with the report.");
+  // Recognised by its content even when renamed, and by its name even when the content differs.
+  assert.equal(findCheckRecordFileProblem({ fileName: "check-record.json", recordText: "%PDF-1.4" }), pdfMessage);
+  assert.equal(findCheckRecordFileProblem({ fileName: "REPORT.PDF", recordText: "" }), pdfMessage);
+  const notJsonMessage = findCheckRecordFileProblem({ fileName: "notes.json", recordText: "not json at all" });
+  assert.equal(notJsonMessage, "That file isn't a check record (it isn't JSON). Choose the check-record-….json file that was downloaded with the report.");
+  assert.doesNotMatch(notJsonMessage, /Unexpected token|position/);
+  assert.equal(findCheckRecordFileProblem({ fileName: "check-record-2026-12-07-TL-1A2B-3C4D-5E6F.json", recordText: '{"recordVersion":"x"}' }), null);
+});
+
+test("the check record is saved under its check's date and short code; the request keeps its name", () => {
+  const state = /** @type {any} */ ({ checkRecord: { createdAt: "2026-12-07T23:59:59.000Z" }, fingerprint: { shortCode: "TL-1A2B-3C4D-5E6F", fullHash: "x" } });
+  assert.equal(savedFileNameFor(state, "check-record.json"), "check-record-2026-12-07-TL-1A2B-3C4D-5E6F.json");
+  assert.equal(savedFileNameFor(state, "clarification-request.txt"), "clarification-request.txt");
 });
 
 test("the activity log keeps only the newest entries", () => {

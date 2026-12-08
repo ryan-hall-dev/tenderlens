@@ -10,6 +10,8 @@
  * - "Does not match": the record's own claims are shown only as unverified
  *   (`untrustedRecordedData`), plus the line differences against the bid file if given.
  * - A short code always shows the 48-bit limitation message.
+ * - A PDF (the printed report) or other non-JSON file chosen as the check record gets a
+ *   plain message, never the JSON parser's own text.
  *
  * Built with DOM APIs only (Trusted Types safe under verify.html's strict CSP).
  */
@@ -30,6 +32,9 @@ export const MAXIMUM_CHECK_RECORD_FILE_BYTES = 5 * 1024 * 1024;
 /** Same cap as the bid file upload on "Check a bid". */
 export const MAXIMUM_BID_FILE_BYTES = 2 * 1024 * 1024;
 
+/** Every PDF file starts with these characters. */
+const PDF_FILE_SIGNATURE = "%PDF-";
+
 const LINE_FIELD_LABELS = /** @type {Record<string, string>} */ ({
   quantity: "quantity",
   unitPriceInclVatCents: "price (incl. VAT, delivered)",
@@ -48,6 +53,24 @@ export function createBidFileParser(fileName) {
     if (!parsed.ok) throw new Error(parsed.errors.map((scheduleError) => scheduleError.message).join(" "));
     return { lines: parsed.lines };
   };
+}
+
+/**
+ * A plain message when the chosen check record file can't be one, or null when it is JSON.
+ * The usual mix-up is choosing the PDF report, so that gets its own message.
+ * @param {{ fileName: string, recordText: string }} recordFile
+ * @returns {string | null}
+ */
+export function findCheckRecordFileProblem({ fileName, recordText }) {
+  if (recordText.startsWith(PDF_FILE_SIGNATURE) || fileName.toLowerCase().endsWith(".pdf")) {
+    return "That file is the PDF report, not the check record. Choose the check-record-….json file that was downloaded with the report.";
+  }
+  try {
+    JSON.parse(recordText);
+  } catch {
+    return "That file isn't a check record (it isn't JSON). Choose the check-record-….json file that was downloaded with the report.";
+  }
+  return null;
 }
 
 /**
@@ -222,6 +245,8 @@ async function readVerifyInputs({ fingerprintInput, recordInput, bidInput }) {
     return { problem: `The bid file is larger than ${MAXIMUM_BID_FILE_BYTES / (1024 * 1024)} MB. Choose the original pricing schedule CSV.`, invalidInput: bidInput };
   }
   const recordJsonText = await recordFile.text();
+  const recordFileProblem = findCheckRecordFileProblem({ fileName: recordFile.name, recordText: recordJsonText });
+  if (recordFileProblem !== null) return { problem: recordFileProblem, invalidInput: recordInput };
   /** @type {Parameters<typeof verify>[0]} */
   const verifyInputs = { fingerprintInput: fingerprintText, recordJsonText };
   if (bidFile) {

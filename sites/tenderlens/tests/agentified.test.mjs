@@ -672,43 +672,77 @@ test("report_writer: build_report refuses banned words and prices, then stores t
   for (const call of model.calls) assertModelSafe(call.messages, "model messages");
 });
 
-test("export_files needs approval; a decline saves nothing; approval saves the letter and the check record", async () => {
+test("export_files needs approval per file; a decline saves nothing; each approval saves exactly one file", async () => {
   const check = await finishedBidBCheck();
   const { store, runId, requestText, registry } = check;
   const savedFiles = [];
   bindSiteActionsToPage({ store, suppliersToAskThisTurn: () => [], requestTextForRun: () => requestText, saveFile: (fileName, content, mimeType) => savedFiles.push({ fileName, content, mimeType }) });
   await computeAndRecordResults({ store, runId, expectedRequestText: requestText, clock: FIXED_CLOCK });
   const loaded = await loadNetwork();
-  const exportCall = { tool: "website_export_files", arguments: { file_names: [...EXPORT_FILE_NAMES] } };
+  const requestExportCall = { tool: "website_export_files", arguments: { file_names: ["clarification-request.txt"] } };
+  const recordExportCall = { tool: "website_export_files", arguments: { file_names: ["check-record.json"] } };
+  const { createdAt } = store.getState().checkRecord;
+  const savedRecordFileName = `check-record-${createdAt.slice(0, 10)}-${store.getState().fingerprint.shortCode}.json`;
+  assert.match(savedRecordFileName, /^check-record-2026-12-07-TL-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\.json$/);
 
-  const declinedModel = new ScriptedModel([exportCall, { text: "Cancelled." }]);
+  const declinedModel = new ScriptedModel([requestExportCall, { text: "Cancelled." }]);
   const confirmations = [];
   await runAgent(runnerContext(loaded, registry, declinedModel, async (items) => (confirmations.push(items), false)), "bid_checker", "Download the files.", null, []);
   assert.equal(declinedModel.toolResults(1)[0].status, "cancelled");
   assert.equal(confirmations[0][0].action, "export_files");
   assert.equal(confirmations[0][0].origin, BASE);
-  assert.deepEqual(confirmations[0][0].arguments, { file_names: [...EXPORT_FILE_NAMES] });
+  assert.deepEqual(confirmations[0][0].arguments, { file_names: ["clarification-request.txt"] });
   assert.deepEqual(savedFiles, []);
 
+  // Regression: two files in one call would be two downloads from one approval (Chrome
+  // blocks the second). The schema rejects it before any confirmation; nothing is saved.
+  const bothFilesModel = new ScriptedModel([{ tool: "website_export_files", arguments: { file_names: [...EXPORT_FILE_NAMES] } }, { text: "Refused." }]);
+  const bothFilesConfirmations = [];
+  await runAgent(runnerContext(loaded, registry, bothFilesModel, async (items) => (bothFilesConfirmations.push(items), true)), "bid_checker", "Download the files.", null, []);
+  assert.deepEqual(bothFilesConfirmations, []);
+  assert.deepEqual(savedFiles, []);
+  const bothFilesToolMessage = bothFilesModel.calls[1].messages.find((message) => message.role === "tool");
+  assert.equal(bothFilesToolMessage.content, "Error from tool 'website_export_files': Invalid arguments.file_names.");
+
   // No draft yet: refused by the action itself, nothing saved.
-  const refusedModel = new ScriptedModel([exportCall, { text: "Not yet." }]);
+  const refusedModel = new ScriptedModel([requestExportCall, { text: "Not yet." }]);
   await runAgent(runnerContext(loaded, registry, refusedModel, async () => true), "bid_checker", "Download the files.", null, []);
   assert.match(refusedModel.toolResults(1)[0].result.reason, /no clarification request draft/);
   assert.deepEqual(savedFiles, []);
 
+  // "Export the files": one call per file, each confirmed on its own, each saving one file.
   store.setReportDraft(runId, { letterProseParagraphs: [NEUTRAL_OPENING, NEUTRAL_CLOSING] });
-  const approvedModel = new ScriptedModel([exportCall, { text: "Downloaded." }]);
-  await runAgent(runnerContext(loaded, registry, approvedModel, async () => true), "bid_checker", "Download the files.", null, []);
-  assert.deepEqual(approvedModel.toolResults(1)[0].result, { ok: true, downloaded: [...EXPORT_FILE_NAMES] });
-  assert.deepEqual(savedFiles.map((file) => file.fileName), [...EXPORT_FILE_NAMES]);
+  const approvedConfirmations = [];
+  const savedCountAtEachConfirmation = [];
+  const approvedModel = new ScriptedModel([requestExportCall, recordExportCall, { text: "Downloaded." }]);
+  const approve = async (items) => (approvedConfirmations.push(items), savedCountAtEachConfirmation.push(savedFiles.length), true);
+  await runAgent(runnerContext(loaded, registry, approvedModel, approve), "bid_checker", "Download the files.", null, []);
+  assert.deepEqual(
+    approvedConfirmations.map((items) => items.map((item) => item.arguments)),
+    [[{ file_names: ["clarification-request.txt"] }], [{ file_names: ["check-record.json"] }]],
+  );
+  assert.deepEqual(savedCountAtEachConfirmation, [0, 1], "each approval is followed by exactly one saved file");
+  assert.deepEqual(approvedModel.toolResults(1)[0].result, { ok: true, downloadStarted: "clarification-request.txt" });
+  assert.deepEqual(approvedModel.toolResults(2)[1].result, { ok: true, downloadStarted: savedRecordFileName });
+  assert.deepEqual(savedFiles.map((file) => file.fileName), ["clarification-request.txt", savedRecordFileName]);
   assert.match(savedFiles[0].content, /^To: Goldline Projects\nRe: Tender UMZ\/SCM\/2026\/041\n/);
   assert.deepEqual(JSON.parse(savedFiles[1].content), store.getState().checkRecord);
 
-  // The report screen's direct "Approve & download" uses the same code.
+  // The report screen's per-file buttons use the same code, one file per call.
   const direct = [];
-  assert.deepEqual(exportReportFiles({ store, fileNames: ["check-record.json"], saveFile: (fileName) => direct.push(fileName) }), { ok: true, downloaded: ["check-record.json"] });
-  assert.deepEqual(direct, ["check-record.json"]);
+  assert.deepEqual(exportReportFiles({ store, fileNames: ["check-record.json"], saveFile: (fileName) => direct.push(fileName) }), { ok: true, downloadStarted: savedRecordFileName });
+  assert.deepEqual(direct, [savedRecordFileName]);
   assert.equal(exportReportFiles({ store, fileNames: ["secrets.txt"], saveFile: () => assert.fail("saved") }).ok, false);
+  const bothFiles = exportReportFiles({ store, fileNames: [...EXPORT_FILE_NAMES], saveFile: () => assert.fail("saved") });
+  assert.equal(bothFiles.ok, false);
+  assert.match(bothFiles.reason, /one file per download/);
+});
+
+test("the bid checker is told to export one file per call", async () => {
+  const { network } = await loadNetwork();
+  const instructions = network.getAgentSpec("bid_checker").instructions;
+  assert.ok(instructions.includes("exactly one file per call"));
+  assert.ok(instructions.includes("Never put two files in one call or make two calls in one reply."));
 });
 
 test("the export confirmation: other origins get the runtime dialog; a call the site refuses opens none", async () => {

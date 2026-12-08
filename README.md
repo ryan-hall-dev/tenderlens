@@ -21,8 +21,8 @@ Until then, [run it locally](#run-it-locally).
 1. Choose "Try it with a sample bid" (this loads Bid B), then "Start price check".
 2. Read each permission card and allow the four market suppliers.
 3. With a real AI model a check takes about 30 seconds. Bid B shows a bid total of R400,355.00, with R129,474.80 (32%) above the top of the fair range.
-4. Select "Draft clarification request", review it, then "Approve & download".
-5. Open "Verify a report" and load the downloaded `check-record.json` with the fingerprint.
+4. Select "Draft clarification request" and review it. Then use one button per file: "Save report (PDF)", "Download clarification request" and "Download check record".
+5. Open "Verify a report", type the fingerprint from the report, and load the downloaded `check-record-YYYY-MM-DD-TL-….json` (not the PDF).
 
 ## Features
 
@@ -50,7 +50,7 @@ Built to the [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) MVP
 - **Five sites, five origins.** One buyer site and four market supplier sites. Each publishes an `agent-manifest.json` and a `<network>.network.json` built from HOCON.
 - **Agents run in the visitor's browser.** TenderLens has six: `bid_checker`, four asker agents (one per market supplier) and `report_writer`. Each market supplier has one quotes agent.
 - **Bridge action.** Each market supplier shares one read-only action, `quote_items`, and only with the TenderLens origin. It runs on the market supplier's own origin with its own catalogue.
-- **Site actions.** `load_schedule`, `get_supplier_request`, `compute_fair_range`, `get_results` and `build_report` are `read`. `export_files` is `irreversible` and asks for confirmation with its full arguments.
+- **Site actions.** `load_schedule`, `get_supplier_request`, `compute_fair_range`, `get_results` and `build_report` are `read`. `export_files` is `irreversible`, takes exactly one file per call and asks for confirmation with its full arguments each time.
 - **Consent.** A permission card shows the destination and the exact request text before each market supplier is contacted: item lines, quantities and delivery town only. "Always allow this site" skips the card for the rest of the session.
 - **Closed peer policy.** `allowed_peers` lists only the four market supplier origins, with `peer_policy.mode: "closed"`. A strict Content Security Policy limits connections too.
 - **Prices bypass the model's text.** Page code reads each `quote_items` result directly ([ADR 0001](docs/decisions/0001-capture-supplier-replies-via-action-tap.md)), so the model never retypes a price into the calculation.

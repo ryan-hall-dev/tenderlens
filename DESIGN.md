@@ -87,7 +87,7 @@ Source: [TenderLens design canvas](https://claude.ai/artifact/LsmfapFvdvvrDU6o93
 | **Fingerprint** | `TL-XXXX-XXXX-XXXX` in mono 600 | Shown on the results header, the report and the verify screen |
 | **Form field** | Label above (14/600), input with 1px `line-strong`, radius 6, padding 11×12, help text 12 `ink-subtle`; required fields marked with a red `*` | Focus outline `primary`; error text in `status-red-fg` under the field |
 | **Upload box** | 2px dashed `line-strong`, `#FAFAF8` background, upload icon, label, file input, privacy line, plus the "matches signed schedule" tick-box | Loaded state shows the file name and line count |
-| **Approval box** | 2px `primary` border; explains what the files contain and where they go; tick-boxes per file; "Approve & download" | Nothing downloads before the click |
+| **Approval box** | 2px `primary` border; explains what the files contain and where they go; one primary button per file: "Save report (PDF)" (print dialog), "Download clarification request", "Download check record" (notes that Verify needs this .json, not the PDF); "Copy request text" | Nothing downloads before a click; each click starts at most one download (browsers may block a second one from the same click). A disabled button shows its reason. After a click: "Download started: {file name}. Check your Downloads folder." |
 | **Footer disclaimer** | "**Decision support only; the committee decides.** Prices come from sample market suppliers in this demo. All organisations are fictional." | On every TenderLens screen and in every report |
 
 ## Patterns
@@ -125,7 +125,7 @@ All screens are on the [design canvas](https://claude.ai/artifact/LsmfapFvdvvrDU
 | 1 | Check a bid (sample loaded) | `Start.dc.html` | Bid A / Bid B / upload. Allowances at policy defaults with a tamper-evident note. 4 market supplier tick-boxes (excluding one needs a reason). "Start price check" |
 | 2 | Permission card and progress | `Consent.dc.html` | Exactly what is sent; never the bidder, prices or tender number |
 | 3 | Results (Bid B) | `Main.dc.html` | Summary cards, amount above range, filter pills, 20-line table, evidence panel (bucket), agent panel, fingerprint in the header |
-| 4 | Evidence report and clarification request | `Report.dc.html` | Report with an Integrity section. Neutral draft letter. Approval box (report PDF via print, request text, check record .json) |
+| 4 | Evidence report and clarification request | `Report.dc.html` | Report with an Integrity section. Neutral draft letter. Approval box with one button per file (report PDF via print, request text, check record `check-record-YYYY-MM-DD-TL-….json`) |
 | 5 | AI model settings | `Settings.dc.html` | Site-paid default with a usage bar. Own key via Connect with Otari/OpenRouter or manual entry. Delete setup. Session activity log |
 | 6 | How it works | `HowItWorks.dc.html` | Verified AGSA figures, five-website flow, worked fair-range example, open files, safety by design |
 | 7 | Market supplier site (Bulkline Wholesale) | `Supplier.dc.html` | Template reused by all 4 suppliers with their own brand colour and catalogue |

@@ -8,14 +8,17 @@
  *   supplier evidence per line) and Annex B (full SHA-256 hashes). print.css prints it.
  * - The clarification request preview: code renders addressee, line list and prices
  *   (letter.js); the model wrote only the neutral prose paragraphs in `state.reportDraft`.
- * - The approval box: "Approve & download" is a direct user action that calls the injected
- *   `exportReportFiles` (no model involved). Nothing downloads before the click, and the
- *   button is disabled while results are stale or the fingerprint isn't ready.
+ * - The approval box: one button per file, each a direct user action (no model involved):
+ *   "Save report (PDF)" opens the print dialog; "Download clarification request" and
+ *   "Download check record" call the injected `exportReportFiles` for exactly one file. One
+ *   click starts at most one download, because browsers may block a second download from
+ *   the same click. Nothing downloads before a click, and every button is disabled, with
+ *   the reason shown, while results are stale or the fingerprint isn't ready.
  *
  * Built with DOM APIs only (Trusted Types safe). Every number comes from the store.
  */
 
-import { findExportRefusal } from "../agent/export.js";
+import { findExportRefusal, savedFileNameFor } from "../agent/export.js";
 import { formatClarificationLetterText, renderClarificationLetter, selectLinesNeedingExplanation } from "../agent/letter.js";
 import { SAMPLE_BIDS, SETTING_LABELS, hostOf } from "./check.js";
 import { RATING_PRESENTATION } from "./results.js";
@@ -33,8 +36,8 @@ import { UI_EVENT_NAMES, createElement, dispatchUiEvent, formatPercentFromBasisP
  * The export function from js/agent/export.js, injected so this view never decides what a
  * file contains. Returns (or resolves to) the outcome; a refusal saves nothing.
  * @typedef {(request: { store: TenderLensStore, fileNames: string[] }) =>
- *   ({ ok: true, downloaded: string[] } | { ok: false, reason: string }) |
- *   Promise<{ ok: true, downloaded: string[] } | { ok: false, reason: string }>} ExportReportFiles
+ *   ({ ok: true, downloadStarted: string } | { ok: false, reason: string }) |
+ *   Promise<{ ok: true, downloadStarted: string } | { ok: false, reason: string }>} ExportReportFiles
  */
 
 /** Export file names understood by exportReportFiles (js/agent/export.js EXPORT_FILE_NAMES). */
@@ -205,30 +208,34 @@ export function mountReportView({ store, exportReportFiles }) {
     dispatchUiEvent(UI_EVENT_NAMES.draftRequest, { runId: state.run.id });
   });
 
-  approval.approveButton.addEventListener("click", async () => {
-    const state = latestState;
-    const blocker = findApprovalBlocker(state, approval.selectedFiles());
-    if (blocker !== null) return;
-    const { printReport, fileNames } = approval.selectedFiles();
-    approval.approveButton.disabled = true;
+  approval.reportButton.addEventListener("click", () => {
+    if (findSharedDownloadBlocker(latestState) !== null) return;
+    approval.showMessage("Print dialog opened. Choose “Save as PDF” there to save the evidence report.", "success");
+    window.print();
+  });
+
+  /**
+   * Starts the download of one file; the page can't see whether the browser kept it.
+   * @param {HTMLButtonElement} button
+   * @param {string} fileName an export file name (js/agent/export.js EXPORT_FILE_NAMES)
+   */
+  const downloadOneFile = async (button, fileName) => {
+    if (findSharedDownloadBlocker(latestState) !== null || findFileBlocker(latestState, fileName) !== null) return;
+    button.disabled = true;
     try {
-      if (fileNames.length > 0) {
-        const outcome = await exportReportFiles({ store, fileNames });
-        if (!outcome.ok) {
-          approval.showMessage(`Nothing was downloaded: ${outcome.reason}`, "error");
-          return;
-        }
-        approval.showMessage(`Saved to this device: ${outcome.downloaded.join(", ")}.${printReport ? " Choose “Save as PDF” in the print dialog for the report." : ""}`, "success");
-      } else {
-        approval.showMessage("Choose “Save as PDF” in the print dialog to save the evidence report.", "success");
-      }
-      if (printReport) window.print();
+      const outcome = await exportReportFiles({ store, fileNames: [fileName] });
+      approval.showMessage(
+        outcome.ok ? `Download started: ${outcome.downloadStarted}. Check your Downloads folder.` : `Nothing was downloaded: ${outcome.reason}`,
+        outcome.ok ? "success" : "error",
+      );
     } catch (error) {
       approval.showMessage(`Nothing was downloaded: ${error instanceof Error ? error.message : String(error)}`, "error");
     } finally {
       updateApproval(latestState);
     }
-  });
+  };
+  approval.requestButton.addEventListener("click", () => downloadOneFile(approval.requestButton, CLARIFICATION_REQUEST_FILE_NAME));
+  approval.recordButton.addEventListener("click", () => downloadOneFile(approval.recordButton, CHECK_RECORD_FILE_NAME));
 
   approval.copyButton.addEventListener("click", async () => {
     if (latestState.resultsAreStale) return;
@@ -238,19 +245,24 @@ export function mountReportView({ store, exportReportFiles }) {
       await navigator.clipboard.writeText(formatClarificationLetterText(preview.letter));
       approval.showMessage("Request text copied. Paste it into your normal letter or email.", "success");
     } catch {
-      approval.showMessage("Couldn't copy to the clipboard in this browser. Tick the clarification request and download it instead.", "error");
+      approval.showMessage("Couldn't copy to the clipboard in this browser. Use “Download clarification request” instead.", "error");
     }
   });
-  approval.onSelectionChange(() => updateApproval(latestState));
 
   /** @param {TenderLensState} state */
   function updateApproval(state) {
     const preview = buildLetterPreview(state);
     const letterAvailable = preview !== null && "letter" in preview;
-    approval.setLetterAvailable(letterAvailable);
-    const blocker = findApprovalBlocker(state, approval.selectedFiles());
-    approval.approveButton.disabled = blocker !== null;
-    approval.setBlocker(blocker);
+    const sharedBlocker = findSharedDownloadBlocker(state);
+    approval.setSharedBlocker(sharedBlocker);
+    approval.reportButton.disabled = sharedBlocker !== null;
+    const requestBlocker = sharedBlocker === null ? findFileBlocker(state, CLARIFICATION_REQUEST_FILE_NAME) : null;
+    approval.requestButton.disabled = sharedBlocker !== null || requestBlocker !== null;
+    approval.setFileBlocker(approval.requestButton, requestBlocker);
+    const recordBlocker = sharedBlocker === null ? findFileBlocker(state, CHECK_RECORD_FILE_NAME) : null;
+    approval.recordButton.disabled = sharedBlocker !== null || recordBlocker !== null;
+    approval.setFileBlocker(approval.recordButton, recordBlocker);
+    approval.setRecordFileName(sharedBlocker === null && recordBlocker === null ? savedFileNameFor(state, CHECK_RECORD_FILE_NAME) : null);
     approval.copyButton.disabled = !letterAvailable || state.resultsAreStale;
   }
 
@@ -312,17 +324,34 @@ function canDraft(state) {
 }
 
 /**
- * Why "Approve & download" can't run now, or null when it can.
+ * Why no file can be saved now (shown once for all download buttons), or null when the
+ * check is finished and up to date.
  * @param {TenderLensState} state
- * @param {{ printReport: boolean, fileNames: string[] }} selection
  * @returns {string | null}
  */
-function findApprovalBlocker(state, selection) {
+function findSharedDownloadBlocker(state) {
   if (state.results === null) return "There is no finished check yet.";
   if (state.resultsAreStale) return "Waiting for the fair ranges to be recalculated.";
   if (state.checkRecord === null || state.fingerprint === null) return "Waiting for the fingerprint to be computed.";
-  if (selection.fileNames.length === 0) return selection.printReport ? null : "Tick at least one file.";
-  return findExportRefusal({ store: { getState: () => state }, fileNames: selection.fileNames });
+  return null;
+}
+
+/**
+ * Why this one file can't be downloaded although the check is ready, or null when it can.
+ * @param {TenderLensState} state
+ * @param {string} fileName
+ * @returns {string | null}
+ */
+function findFileBlocker(state, fileName) {
+  if (fileName === CLARIFICATION_REQUEST_FILE_NAME) {
+    if (state.results !== null && selectLinesNeedingExplanation(state.results).length === 0) {
+      return "No line is above the fair range, so there is no request to download.";
+    }
+    const preview = buildLetterPreview(state);
+    if (preview === null) return "Draft the clarification request first.";
+    if ("problem" in preview) return "The draft can't be shown, so it can't be downloaded.";
+  }
+  return findExportRefusal({ store: { getState: () => state }, fileNames: [fileName] });
 }
 
 // ---------------------------------------------------------------------------
@@ -331,67 +360,70 @@ function findApprovalBlocker(state, selection) {
 
 function createApprovalBox() {
   /**
+   * One file's button, what the file is, and why it can't be saved yet (hidden when it can).
    * @param {string} id
-   * @param {string} labelText
+   * @param {string} buttonText
+   * @param {string} descriptionText
    */
-  const createFileCheckbox = (id, labelText) => {
-    const input = createElement("input", { attributes: { type: "checkbox", id, checked: true } });
-    const label = createElement("label", { className: "checkbox-row approval-box__choice", attributes: { for: id } }, [input, createElement("span", { text: labelText })]);
-    return { input: /** @type {HTMLInputElement} */ (input), label };
+  const createDownloadRow = (id, buttonText, descriptionText) => {
+    const description = createElement("p", { className: "field-help approval-box__file-description", text: descriptionText, attributes: { id: `${id}-description` } });
+    const blocker = createElement("p", { className: "field-help approval-box__file-blocker", attributes: { id: `${id}-blocker` } });
+    blocker.hidden = true;
+    const button = /** @type {HTMLButtonElement} */ (
+      createElement("button", {
+        className: "button button--primary",
+        text: buttonText,
+        attributes: { type: "button", id, "aria-describedby": `${id}-description ${id}-blocker report-approval-blocker` },
+      })
+    );
+    const row = createElement("li", { className: "approval-box__download" }, [button, createElement("div", { className: "approval-box__file-notes" }, [description, blocker])]);
+    return { button, description, blocker, row };
   };
-  const reportChoice = createFileCheckbox("report-export-report", "Evidence report with Annex A and B (PDF, via print)");
-  const letterChoice = createFileCheckbox("report-export-request", "Clarification request (Word-compatible .txt)");
-  const recordChoice = createFileCheckbox("report-export-record", "Check record (.json) for verifying the fingerprint");
-  const approveButton = /** @type {HTMLButtonElement} */ (
-    createElement("button", { className: "button button--primary", text: "Approve & download", attributes: { type: "button", "aria-describedby": "report-approval-blocker" } })
-  );
+  const reportRow = createDownloadRow("report-save-report", "Save report (PDF)", "Evidence report with Annex A and B. Opens the print dialog; choose “Save as PDF”.");
+  const requestRow = createDownloadRow("report-download-request", "Download clarification request", "Word-compatible .txt to send through your normal channel.");
+  const recordRow = createDownloadRow("report-download-record", "Download check record", "");
+  const recordDescriptionSuffix = "Verify a report needs this check record (.json), not the PDF.";
   const copyButton = /** @type {HTMLButtonElement} */ (createElement("button", { className: "button button--secondary", text: "Copy request text", attributes: { type: "button" } }));
-  const blockerText = createElement("p", { className: "field-help", attributes: { id: "report-approval-blocker" } });
+  const sharedBlockerText = createElement("p", { className: "field-help", attributes: { id: "report-approval-blocker" } });
   const message = createElement("p", { className: "approval-box__message", attributes: { role: "status" } });
 
   const element = createElement("div", { className: "approval-box", attributes: { role: "region", "aria-labelledby": "report-approval-heading" } }, [
     createElement("h3", { className: "approval-box__title", text: "Approve before export", attributes: { id: "report-approval-heading" } }),
     createElement("p", {
       className: "approval-box__text",
-      text: "The files contain bid prices. They are saved to this device only. TenderLens never sends anything to the bidder; you send the request through your normal channel.",
+      text: "The files contain bid prices. They are saved to this device only. TenderLens never sends anything to the bidder; you send the request through your normal channel. Each button saves one file.",
     }),
-    createElement("fieldset", { className: "approval-box__choices" }, [
-      createElement("legend", { className: "visually-hidden", text: "Files to save" }),
-      reportChoice.label,
-      letterChoice.label,
-      recordChoice.label,
-    ]),
-    createElement("div", { className: "button-row approval-box__actions" }, [approveButton, copyButton]),
-    blockerText,
+    createElement("ul", { className: "approval-box__downloads", attributes: { "aria-label": "Files to save" } }, [reportRow.row, requestRow.row, recordRow.row]),
+    sharedBlockerText,
+    createElement("div", { className: "button-row approval-box__actions" }, [copyButton]),
     message,
   ]);
 
-  let letterAvailable = false;
+  /** @type {Map<HTMLButtonElement, HTMLElement>} */
+  const blockerByButton = new Map([reportRow, requestRow, recordRow].map((downloadRow) => [downloadRow.button, downloadRow.blocker]));
   return {
     element,
-    approveButton,
+    reportButton: reportRow.button,
+    requestButton: requestRow.button,
+    recordButton: recordRow.button,
     copyButton,
-    selectedFiles() {
-      /** @type {string[]} */
-      const fileNames = [];
-      if (letterChoice.input.checked && letterAvailable) fileNames.push(CLARIFICATION_REQUEST_FILE_NAME);
-      if (recordChoice.input.checked) fileNames.push(CHECK_RECORD_FILE_NAME);
-      return { printReport: reportChoice.input.checked, fileNames };
-    },
-    /** @param {() => void} listener */
-    onSelectionChange(listener) {
-      for (const choice of [reportChoice, letterChoice, recordChoice]) choice.input.addEventListener("change", listener);
-    },
-    /** @param {boolean} available */
-    setLetterAvailable(available) {
-      letterAvailable = available;
-      letterChoice.input.disabled = !available;
-      letterChoice.label.classList.toggle("is-disabled", !available);
-    },
     /** @param {string | null} blocker */
-    setBlocker(blocker) {
+    setSharedBlocker(blocker) {
+      sharedBlockerText.textContent = blocker ?? "";
+      sharedBlockerText.hidden = blocker === null;
+    },
+    /**
+     * @param {HTMLButtonElement} button
+     * @param {string | null} blocker
+     */
+    setFileBlocker(button, blocker) {
+      const blockerText = /** @type {HTMLElement} */ (blockerByButton.get(button));
       blockerText.textContent = blocker ?? "";
       blockerText.hidden = blocker === null;
+    },
+    /** @param {string | null} savedFileName the name the check record will be saved under, when known */
+    setRecordFileName(savedFileName) {
+      recordRow.description.textContent = savedFileName === null ? recordDescriptionSuffix : `Saved as ${savedFileName}. ${recordDescriptionSuffix}`;
     },
     /**
      * @param {string} text

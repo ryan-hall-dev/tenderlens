@@ -2,7 +2,7 @@
 /* global window, document -- used inside page.evaluate / addInitScript callbacks, which run in the browser */
 /**
  * Accessibility: the main flow works with the keyboard alone (sample bid → permission cards
- * → results → draft → approve & download), and axe finds no serious or critical issue on
+ * → results → draft → download each file), and axe finds no serious or critical issue on
  * any screen.
  */
 
@@ -72,17 +72,23 @@ test("keyboard only: sample bid, permission cards, results, draft and download",
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /** @type {any} */ (window).__tenderLens.store.getState().reportDraft !== null, null, { timeout: 120_000 });
 
-  await tabTo(page, "#report-export-report");
-  await page.keyboard.press("Space");
-  await expect(page.locator("#report-export-report")).not.toBeChecked();
-  await tabTo(page, ".approval-box__actions .button--primary");
   /** @type {string[]} */
   const downloadedFileNames = [];
   page.on("download", (download) => downloadedFileNames.push(download.suggestedFilename()));
-  const firstDownload = page.waitForEvent("download");
+  const approvalMessage = page.locator(".approval-box__message");
+  await tabTo(page, "#report-download-request:not([disabled])");
+  const requestDownload = page.waitForEvent("download");
   await page.keyboard.press("Enter");
-  await firstDownload;
-  await expect.poll(() => [...downloadedFileNames].sort()).toEqual(["check-record.json", "clarification-request.txt"]);
+  await requestDownload;
+  await expect(approvalMessage).toHaveText("Download started: clarification-request.txt. Check your Downloads folder.");
+  await tabTo(page, "#report-download-record:not([disabled])");
+  const recordDownload = page.waitForEvent("download");
+  await page.keyboard.press("Enter");
+  await recordDownload;
+  await expect(approvalMessage).toContainText("Download started: check-record-");
+  expect(downloadedFileNames).toHaveLength(2);
+  expect(downloadedFileNames[0]).toBe("clarification-request.txt");
+  expect(downloadedFileNames[1]).toMatch(/^check-record-\d{4}-\d{2}-\d{2}-TL-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\.json$/);
 });
 
 test("axe: no serious or critical issues on any screen", async ({ page }) => {

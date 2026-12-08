@@ -53,7 +53,7 @@ PDF/.xlsx upload, comparing several bids, other agents calling TenderLens, live 
 - `load_schedule` read · `get_supplier_request` read · `compute_fair_range` read · `get_results` read · `build_report` **read** (builds the draft in page state).
 - `export_files` **irreversible**, with a custom `onActionConfirm` showing origin, action and **full arguments**.
 - **No `write` actions:** the runtime doesn't confirm writes.
-- The report screen's "Approve & download" approval box is a direct user action, calling the same export code without the model.
+- The report screen's approval box has one button per file ("Save report (PDF)", "Download clarification request", "Download check record"), each a direct user action calling the same export code without the model. One click or approval starts at most one download, because Chrome blocks a second download from the same click (seen on staging); `export_files` takes exactly one file per call.
 
 **Privacy (Ryan's decision)**
 - Bidder name and tender number **never enter model context**. Code inserts them into the letter and report.
@@ -433,3 +433,9 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - 429 test PASS (hourly limit temporarily 1): text/plain with CORS and Retry-After; TenderLens shows the message and "Use your own key"; supplier chat shows the message. **Limit restored to 200** (Worker `1bcf95e9`), and a model call returned 200 afterwards. Spend about $0.01.
 - Not re-run on this commit (passed on `ce17688`): Bid A, draft/download/verify, decline, conformance page.
 - **Remaining: production deploy and the same smoke test (separate OK).** Needs the production Worker secrets (`OTARI_API_KEY`, `IP_HASH_SALT`) set with Ryan's approval.
+
+### 2026-12-08 — Export fix (found by Ryan on staging; not yet redeployed)
+- In real Chrome, "Approve & download" did not save `check-record.json` (most likely the multiple-download block, the open item from 1.3), yet the page said it was saved.
+- Now one button per file and one file per `export_files` call; record saved as `check-record-<date>-<short code>.json`; Verify explains when the PDF is chosen.
+- Gates: lint, typecheck, `test:unit` 326/326, `test:agents` 65/65, `test:e2e` 20/20, `check:conformance` pass, `npm audit` 0.
+- **To check after the staging redeploy:** downloads in real Chrome; the real model exporting both files by chat (only scripted so far).

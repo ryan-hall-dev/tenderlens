@@ -10,7 +10,7 @@ Target length **1:55**, so it stays under 2:00. Narration is about 240 words, an
 - Do one full practice run. Have a second tab open on `verify.html`.
 - Record the whole flow in one take, then cut the waiting. A check takes about 30 seconds (up to about 40); drafting takes about 10.
 - The fingerprint is different on every run. Copy it from your own report.
-- Each file must be downloaded from this run. Delete older `check-record.json` files first.
+- Each file must be downloaded from this run. Delete older `check-record-*.json` files first; the file name carries the check's date and short code.
 
 ## Beats
 
@@ -22,8 +22,8 @@ Target length **1:55**, so it stays under 2:00. Narration is about 240 words, an
 | 0:46–0:51 | Progress list. **CUT** here to the results. Caption: "About 30 seconds later" | "Each market supplier's own agent quotes from its own catalogue, in my browser." |
 | 0:51–1:05 | Results: the four summary cards (3, 2, 14, 1), then **R129,474.80** and **32%** | "Fixed rules, not the AI, rate every line. Three lines are significantly above, two above. 129 thousand rand sits above the fair range: 32 percent of the bid." |
 | 1:05–1:19 | Evidence panel for line 1 (already open below the table): four market suppliers, the calculation tiles, R412.00, +650% | "This bucket is bid at 412 rand. Delivered prices start at 38 rand 70, and the top of the fair range, with allowances, is 54 rand 91. The bidder is asked to explain." |
-| 1:19–1:35 | Click "Draft clarification request". **CUT** the wait. Show the letter, then tick-boxes and "Approve & download". Save the PDF in the print dialog | "The agent drafts a neutral request. Code adds the names and prices, so the AI never sees the bidder's name. Nothing downloads until I approve, and nothing is sent to the bidder." |
-| 1:35–1:44 | Verify tab: paste the fingerprint, choose `check-record.json`, click Verify, show "Matches the fingerprint you entered" | "A fingerprint and check record let an auditor confirm what this report was based on." |
+| 1:19–1:35 | Click "Draft clarification request". **CUT** the wait. Show the letter, then the approval box: "Save report (PDF)" (save the PDF in the print dialog), then "Download check record" | "The agent drafts a neutral request. Code adds the names and prices, so the AI never sees the bidder's name. Nothing downloads until I approve, and nothing is sent to the bidder." |
+| 1:35–1:44 | Verify tab: paste the fingerprint, choose the `check-record-….json` (not the PDF), click Verify, show "Matches the fingerprint you entered" | "A fingerprint and check record let an auditor confirm what this report was based on." |
 | 1:44–1:55 | `conformance.html` with results passing (click "Run all checks" beforehand and approve when asked), then the footer disclaimer | "Five open agentic websites, a closed list of approved partners, and a conformance page you can run yourself. Everything here is fictional demo data. TenderLens supports the decision; the committee makes it." |
 
 ## Wording on camera

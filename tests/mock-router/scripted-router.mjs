@@ -20,8 +20,9 @@
  *   `request` = request_text verbatim if that supplier is listed (else "Skipped"), then one sentence.
  * - bid_checker "Draft the clarification request.": `report_writer`, then one sentence.
  * - report_writer: `website_get_results`, then `website_build_report` with neutral prose, then one sentence.
- * - bid_checker message containing "export": `website_export_files` with both files, then
- *   a sentence naming the receipt status.
+ * - bid_checker message containing "export": `website_export_files` once per file, one call
+ *   per reply (the action takes exactly one file), stopping after a receipt that isn't
+ *   "succeeded"; then a sentence naming the receipt statuses.
  *
  * Control endpoints (tests only):
  * - `GET  /mock-router/records`  every chat request: role, model, Authorization class, body, reply.
@@ -133,15 +134,18 @@ export function decideScriptedReply({ messages, tools }) {
         : { role: "bid_checker", text: "The draft clarification request is on the page for review." };
     }
     if (/export/i.test(userText)) {
-      if (toolResults.length === 0) return { role: "bid_checker", toolCalls: [{ name: EXPORT_FILES_TOOL, args: { file_names: EXPORT_FILE_NAMES } }] };
-      const status = (() => {
+      const statuses = toolResults.map((toolResult) => {
         try {
-          return String(JSON.parse(toolResults[0])?.status);
+          return String(JSON.parse(toolResult)?.status);
         } catch {
           return "unknown";
         }
-      })();
-      return { role: "bid_checker", text: `Export finished with status ${status}.` };
+      });
+      const nextFileName = EXPORT_FILE_NAMES[statuses.length];
+      if (statuses.every((status) => status === "succeeded") && nextFileName !== undefined) {
+        return { role: "bid_checker", toolCalls: [{ name: EXPORT_FILES_TOOL, args: { file_names: [nextFileName] } }] };
+      }
+      return { role: "bid_checker", text: `Export finished with status ${statuses.join(", ")}.` };
     }
     if (toolResults.length === 0) {
       const askerToolNames = toolNames.filter((name) => name.startsWith(SUPPLIER_ASKER_TOOL_PREFIX));

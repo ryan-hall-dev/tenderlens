@@ -1,5 +1,5 @@
-/* Print stylesheet (linked with media="print"): "Evidence report with Annex A and B (PDF,
-   via print)" prints only the report document from screen 4, as a plain black-on-white
+/* Print stylesheet (linked with media="print"): "Save report (PDF)" prints only the
+   report document from screen 4 (with Annex A and B), as a plain black-on-white
    A4 document. Everything else on the page (header, agent panel, letter preview, approval
    box, footer) is left out. */
 

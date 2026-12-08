@@ -8,7 +8,8 @@
  *   prose paragraphs as a draft in page state for the committee to review; nothing leaves
  *   the browser and the runtime would not confirm a write anyway.
  * - export_files: irreversible; site.js's onActionConfirm shows origin, action and the full
- *   arguments first. The report view's "Approve & download" calls the same js/agent/export.js.
+ *   arguments first. Exactly one file per call, so each approval starts at most one
+ *   download. The report view's per-file download buttons call the same js/agent/export.js.
  *
  * Privacy: every model-visible result is built from selectModelSafeView or from the
  * request text, so the bidder name and tender number never reach the AI model. Prices come
@@ -301,7 +302,7 @@ export function registerActions(actions) {
   actions.register({
     name: "export_files",
     description:
-      "Download report files to this device only when the visitor asks: the clarification request (.txt) and the check record (.json) for verifying the fingerprint. The browser asks the visitor to approve first.",
+      "Download ONE report file to this device, only when the visitor asks: the clarification request (.txt) or the check record (.json) for verifying the fingerprint. Exactly one file per call; for both files, call it once per file, one after the other. The browser asks the visitor to approve each call first. Returns downloadStarted, the name the file is saved under.",
     effect: "irreversible",
     inputSchema: {
       type: "object",
@@ -310,9 +311,9 @@ export function registerActions(actions) {
       properties: {
         file_names: {
           type: "array",
-          description: "Files to download.",
+          description: "The one file to download.",
           minItems: 1,
-          maxItems: EXPORT_FILE_NAMES.length,
+          maxItems: 1,
           items: { type: "string", enum: [...EXPORT_FILE_NAMES] },
         },
       },
