@@ -20,9 +20,10 @@
  *   `request` = request_text verbatim if that supplier is listed (else "Skipped"), then one sentence.
  * - bid_checker "Draft the clarification request.": `report_writer`, then one sentence.
  * - report_writer: `website_get_results`, then `website_build_report` with neutral prose, then one sentence.
- * - bid_checker message containing "export": `website_export_files` once per file, one call
- *   per reply (the action takes exactly one file), stopping after a receipt that isn't
- *   "succeeded"; then a sentence naming the receipt statuses.
+ * - bid_checker message containing "export" or "download": ONE `website_export_files` call
+ *   (one file per visitor request): the clarification request if the message names it or
+ *   "letter", else the check record; then "Export finished with status <status>." plus the
+ *   result's reply_to_visitor when there is one.
  *
  * Control endpoints (tests only):
  * - `GET  /mock-router/records`  every chat request: role, model, Authorization class, body, reply.
@@ -52,7 +53,8 @@ const COMPUTE_FAIR_RANGE_TOOL = "website_compute_fair_range";
 const EXPORT_FILES_TOOL = "website_export_files";
 const SUPPLIER_ASKER_TOOL_PREFIX = "ask_";
 const MARKET_SUPPLIER_TOOL_SUFFIX = "_quotes";
-const EXPORT_FILE_NAMES = ["clarification-request.txt", "check-record.json"];
+const CLARIFICATION_REQUEST_FILE_NAME = "clarification-request.txt";
+const CHECK_RECORD_FILE_NAME = "check-record.json";
 const INJECTABLE_FAILURE_STATUSES = new Set([429, 502]);
 const CHARACTERS_PER_ESTIMATED_TOKEN = 4;
 
@@ -133,19 +135,17 @@ export function decideScriptedReply({ messages, tools }) {
         ? { role: "bid_checker", toolCalls: [{ name: REPORT_WRITER_HANDOFF_TOOL, args: { request: "Draft the clarification request." } }] }
         : { role: "bid_checker", text: "The draft clarification request is on the page for review." };
     }
-    if (/export/i.test(userText)) {
-      const statuses = toolResults.map((toolResult) => {
-        try {
-          return String(JSON.parse(toolResult)?.status);
-        } catch {
-          return "unknown";
-        }
-      });
-      const nextFileName = EXPORT_FILE_NAMES[statuses.length];
-      if (statuses.every((status) => status === "succeeded") && nextFileName !== undefined) {
-        return { role: "bid_checker", toolCalls: [{ name: EXPORT_FILES_TOOL, args: { file_names: [nextFileName] } }] };
+    if (/export|download/i.test(userText)) {
+      if (toolResults.length === 0) {
+        const fileName = /clarification|letter/i.test(userText) ? CLARIFICATION_REQUEST_FILE_NAME : CHECK_RECORD_FILE_NAME;
+        return { role: "bid_checker", toolCalls: [{ name: EXPORT_FILES_TOOL, args: { file_names: [fileName] } }] };
       }
-      return { role: "bid_checker", text: `Export finished with status ${statuses.join(", ")}.` };
+      let status = "unknown";
+      try {
+        status = String(JSON.parse(toolResults[0])?.status);
+      } catch { /* stays "unknown" */ }
+      const replyToVisitor = receiptResult(toolResults[0])?.reply_to_visitor;
+      return { role: "bid_checker", text: `Export finished with status ${status}.${typeof replyToVisitor === "string" ? ` ${replyToVisitor}` : ""}` };
     }
     if (toolResults.length === 0) {
       const askerToolNames = toolNames.filter((name) => name.startsWith(SUPPLIER_ASKER_TOOL_PREFIX));

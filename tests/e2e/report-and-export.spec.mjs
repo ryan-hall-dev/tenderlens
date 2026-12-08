@@ -8,7 +8,8 @@
  *   blocks a second download from one click); "Save report (PDF)" only opens the print dialog;
  * - the check record is saved as check-record-<date>-<short code>.json and gives the same
  *   fingerprint in Node as in the browser;
- * - chat "export the files" asks once per file; Cancel downloads nothing, each Approve one file;
+ * - chat exports one file per request ("export the files" = the check record): Cancel downloads
+ *   nothing, an Approve one file, and the reply names it and points to the report buttons;
  * - verify.html: matches, does not match, the bid-file diff, and the PDF chosen by mistake.
  */
 
@@ -164,7 +165,7 @@ test("changed settings, an excluded supplier and an excluded match are on the re
   expect(letterText).toContain(EXPECTED_BID_B.tender.tenderNumber);
 });
 
-test("chat 'export the files' asks once per file: Cancel downloads nothing, each Approve downloads one file", async ({ page }) => {
+test("chat exports one file per request: Cancel downloads nothing, each Approve downloads one file", async ({ page }) => {
   await openTenderLens(page);
   await chooseSampleBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
@@ -185,31 +186,40 @@ test("chat 'export the files' asks once per file: Cancel downloads nothing, each
   const dialog = page.locator("#action-confirm");
   await expect(dialog).toBeVisible();
   await expect(dialog.locator(".action-confirm__summary")).toHaveText(`export_files on ${TENDERLENS_ORIGIN} (irreversible)`);
-  expect(JSON.parse(await dialog.locator(".action-confirm__arguments").innerText())).toEqual({ file_names: ["clarification-request.txt"] });
+  expect(JSON.parse(await dialog.locator(".action-confirm__arguments").innerText())).toEqual({ file_names: ["check-record.json"] });
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toHaveCount(0);
   await waitForAgentIdle(page);
-  await expect(page.locator('[data-ns-slot="chat"]')).toContainText("Export finished with status cancelled.");
+  await expect(page.locator('[data-ns-slot="chat"] .ns-msg.bot').last()).toHaveText("Export finished with status cancelled.");
   expect(downloadedFileNames).toEqual([]);
 
+  // "The files": one file per request (the check record), and the reply points to the
+  // report screen's buttons for the others.
   await sendChat("export the files");
   await expect(dialog).toBeVisible();
-  expect(JSON.parse(await dialog.locator(".action-confirm__arguments").innerText())).toEqual({ file_names: ["clarification-request.txt"] });
-  const firstDownload = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Approve & download" }).click();
-  await firstDownload;
-  // The second file needs its own approval; until then only the first was downloaded.
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".action-confirm__arguments")).toHaveText(/check-record\.json/);
   expect(JSON.parse(await dialog.locator(".action-confirm__arguments").innerText())).toEqual({ file_names: ["check-record.json"] });
-  expect(downloadedFileNames).toEqual(["clarification-request.txt"]);
-  const secondDownload = page.waitForEvent("download");
+  const recordDownload = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Approve & download" }).click();
-  await secondDownload;
+  await recordDownload;
   await waitForAgentIdle(page);
+  await expect(dialog).toHaveCount(0);
+  expect(downloadedFileNames).toHaveLength(1);
+  expect(downloadedFileNames[0]).toMatch(SAVED_CHECK_RECORD_NAME_PATTERN);
+  await expect(page.locator('[data-ns-slot="chat"] .ns-msg.bot').last()).toHaveText(
+    `Export finished with status succeeded. Your download of ${downloadedFileNames[0]} has started; you'll find it in your Downloads folder. To get the clarification request or the report too, use the “Download clarification request” or “Save report (PDF)” button on the Evidence report & clarification screen.`,
+  );
+
+  await sendChat("download the clarification request");
+  await expect(dialog).toBeVisible();
+  expect(JSON.parse(await dialog.locator(".action-confirm__arguments").innerText())).toEqual({ file_names: ["clarification-request.txt"] });
+  const letterDownload = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Approve & download" }).click();
+  await letterDownload;
+  await waitForAgentIdle(page);
+  await expect(dialog).toHaveCount(0);
   expect(downloadedFileNames).toHaveLength(2);
-  expect(downloadedFileNames[1]).toMatch(SAVED_CHECK_RECORD_NAME_PATTERN);
-  await expect(page.locator('[data-ns-slot="chat"]')).toContainText("Export finished with status succeeded, succeeded.");
+  expect(downloadedFileNames[1]).toBe("clarification-request.txt");
+  await expect(page.locator('[data-ns-slot="chat"] .ns-msg.bot').last()).toContainText("Your download of clarification-request.txt has started");
 });
 
 test("verify.html: matches (full and short code), does not match, and the bid-file diff", async ({ page, context }, testInfo) => {

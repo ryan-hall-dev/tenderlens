@@ -51,7 +51,7 @@ PDF/.xlsx upload, comparing several bids, other agents calling TenderLens, live 
 
 **Site actions (spec §3.1)**
 - `load_schedule` read · `get_supplier_request` read · `compute_fair_range` read · `get_results` read · `build_report` **read** (builds the draft in page state).
-- `export_files` **irreversible**, with a custom `onActionConfirm` showing origin, action and **full arguments**.
+- `export_files` **irreversible**, with a custom `onActionConfirm` showing origin, action and **full arguments**. One file per call; chat exports one file per request.
 - **No `write` actions:** the runtime doesn't confirm writes.
 - The report screen's approval box has one button per file ("Save report (PDF)", "Download clarification request", "Download check record"), each a direct user action calling the same export code without the model. One click or approval starts at most one download, because Chrome blocks a second download from the same click (seen on staging); `export_files` takes exactly one file per call.
 
@@ -443,3 +443,9 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 ### 2026-12-08 — Staging redeploy of `5c38a12` (approved by Ryan)
 - Worker `834295ea` + five previews. PASS: Bid B total, one download per button (headless; real Chrome still to be checked by Ryan), Verify matches, PDF message, no CSP violations.
 - **FAIL, blocks production:** real model, chat "Export the files" ×3 in one chat. 1st: one dialog, only the letter downloaded. 2nd and 3rd: **no dialog and no download, but the reply claimed a download started.** Not yet fixed. The scripted tests cannot catch this.
+
+### 2026-12-08 — Chat export: one file per request (approved by Ryan; not yet redeployed)
+- Chat now exports one file per request (check record unless the letter is named) and points to the report buttons for the rest.
+- Real model, local, 43 turns: **1 false "download started" claim** and 1 missed export (same turn: the 3rd identical request in one chat), down from 2 false claims in 9 turns before. Not zero. Details: `spikes/model-runs/RESULTS.md`. Spend $0.145.
+- Gates: lint, typecheck, `test:unit` 326/326, `test:agents` 65/65, `test:e2e` 20/20, `check:conformance` pass.
+- **Open (Ryan's decision):** a code check that flags a download claim when no export ran. Production stays blocked until decided.

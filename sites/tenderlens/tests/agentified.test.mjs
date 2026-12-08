@@ -710,23 +710,34 @@ test("export_files needs approval per file; a decline saves nothing; each approv
   assert.match(refusedModel.toolResults(1)[0].result.reason, /no clarification request draft/);
   assert.deepEqual(savedFiles, []);
 
-  // "Export the files": one call per file, each confirmed on its own, each saving one file.
+  // One file per visitor request, each confirmed on its own and saving one file. The result
+  // names the saved file and tells the visitor where the other files are.
   store.setReportDraft(runId, { letterProseParagraphs: [NEUTRAL_OPENING, NEUTRAL_CLOSING] });
   const approvedConfirmations = [];
   const savedCountAtEachConfirmation = [];
-  const approvedModel = new ScriptedModel([requestExportCall, recordExportCall, { text: "Downloaded." }]);
   const approve = async (items) => (approvedConfirmations.push(items), savedCountAtEachConfirmation.push(savedFiles.length), true);
-  await runAgent(runnerContext(loaded, registry, approvedModel, approve), "bid_checker", "Download the files.", null, []);
+  const recordModel = new ScriptedModel([recordExportCall, { text: "Downloaded." }]);
+  await runAgent(runnerContext(loaded, registry, recordModel, approve), "bid_checker", "Export the files.", null, []);
+  const requestModel = new ScriptedModel([requestExportCall, { text: "Downloaded." }]);
+  await runAgent(runnerContext(loaded, registry, requestModel, approve), "bid_checker", "Download the clarification request.", null, []);
   assert.deepEqual(
     approvedConfirmations.map((items) => items.map((item) => item.arguments)),
-    [[{ file_names: ["clarification-request.txt"] }], [{ file_names: ["check-record.json"] }]],
+    [[{ file_names: ["check-record.json"] }], [{ file_names: ["clarification-request.txt"] }]],
   );
   assert.deepEqual(savedCountAtEachConfirmation, [0, 1], "each approval is followed by exactly one saved file");
-  assert.deepEqual(approvedModel.toolResults(1)[0].result, { ok: true, downloadStarted: "clarification-request.txt" });
-  assert.deepEqual(approvedModel.toolResults(2)[1].result, { ok: true, downloadStarted: savedRecordFileName });
-  assert.deepEqual(savedFiles.map((file) => file.fileName), ["clarification-request.txt", savedRecordFileName]);
-  assert.match(savedFiles[0].content, /^To: Goldline Projects\nRe: Tender UMZ\/SCM\/2026\/041\n/);
-  assert.deepEqual(JSON.parse(savedFiles[1].content), store.getState().checkRecord);
+  assert.deepEqual(recordModel.toolResults(1)[0].result, {
+    ok: true,
+    downloadStarted: savedRecordFileName,
+    reply_to_visitor: `Your download of ${savedRecordFileName} has started; you'll find it in your Downloads folder. To get the clarification request or the report too, use the “Download clarification request” or “Save report (PDF)” button on the Evidence report & clarification screen.`,
+  });
+  assert.deepEqual(requestModel.toolResults(1)[0].result, {
+    ok: true,
+    downloadStarted: "clarification-request.txt",
+    reply_to_visitor: "Your download of clarification-request.txt has started; you'll find it in your Downloads folder. To get the check record or the report too, use the “Download check record” or “Save report (PDF)” button on the Evidence report & clarification screen.",
+  });
+  assert.deepEqual(savedFiles.map((file) => file.fileName), [savedRecordFileName, "clarification-request.txt"]);
+  assert.deepEqual(JSON.parse(savedFiles[0].content), store.getState().checkRecord);
+  assert.match(savedFiles[1].content, /^To: Goldline Projects\nRe: Tender UMZ\/SCM\/2026\/041\n/);
 
   // The report screen's per-file buttons use the same code, one file per call.
   const direct = [];
@@ -738,11 +749,13 @@ test("export_files needs approval per file; a decline saves nothing; each approv
   assert.match(bothFiles.reason, /one file per download/);
 });
 
-test("the bid checker is told to export one file per call", async () => {
+test("the bid checker exports one file per request and never claims a download without a result", async () => {
   const { network } = await loadNetwork();
   const instructions = network.getAgentSpec("bid_checker").instructions;
-  assert.ok(instructions.includes("exactly one file per call"));
-  assert.ok(instructions.includes("Never put two files in one call or make two calls in one reply."));
+  assert.ok(instructions.includes("Your first reply in this turn must be exactly one website_export_files call"));
+  assert.ok(instructions.includes('file_names always holds exactly one name: ["check-record.json"] for the check record, for "the files", for both files or when no file is named'));
+  assert.ok(instructions.includes("Make only this one call in this turn."));
+  assert.ok(instructions.includes("Without a website_export_files result in this turn, nothing was downloaded: never say a download started."));
 });
 
 test("the export confirmation: other origins get the runtime dialog; a call the site refuses opens none", async () => {
