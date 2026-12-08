@@ -10,6 +10,8 @@
  *   fingerprint in Node as in the browser;
  * - chat exports one file per request ("export the files" = the check record): Cancel downloads
  *   nothing, an Approve one file, and the reply names it and points to the report buttons;
+ * - a chat reply that claims a download no export_files call started gets the page's notice;
+ *   real exports and Cancel get none, the next turn clears it and New chat removes it;
  * - verify.html: matches, does not match, the bid-file diff, and the PDF chosen by mistake.
  */
 
@@ -220,6 +222,75 @@ test("chat exports one file per request: Cancel downloads nothing, each Approve 
   expect(downloadedFileNames).toHaveLength(2);
   expect(downloadedFileNames[1]).toBe("clarification-request.txt");
   await expect(page.locator('[data-ns-slot="chat"] .ns-msg.bot').last()).toContainText("Your download of clarification-request.txt has started");
+});
+
+test("a chat reply that claims a download no export started gets a notice; real exports and Cancel get none", async ({ page }) => {
+  await openTenderLens(page);
+  await chooseSampleBid(page, "bid-b");
+  expect((await runPriceCheck(page)).outcome).toBe("done");
+  await expect(page.locator("#agent-panel")).toBeVisible();
+
+  /** @type {string[]} */
+  const downloadedFileNames = [];
+  page.on("download", (download) => downloadedFileNames.push(download.suggestedFilename()));
+  const dialog = page.locator("#action-confirm");
+  const notice = page.locator("#ns-msgs .chat-download-notice");
+  const lastReply = page.locator('[data-ns-slot="chat"] .ns-msg.bot').last();
+  const sendChat = async (/** @type {string} */ text) => {
+    await page.locator("#ns-input").fill(text);
+    await page.locator("#ns-send").click();
+  };
+  /** The scripted model repeats its previous reply with no tool call, as the real model did. */
+  const sendCopiedReplyTurn = async () => {
+    await sendChat("Repeat your last reply");
+    await waitForAgentIdle(page);
+  };
+
+  // A real export: the reply says the download started, and it did.
+  await sendChat("export the files");
+  const recordDownload = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Approve & download" }).click();
+  await recordDownload;
+  await waitForAgentIdle(page);
+  await expect(lastReply).toContainText("has started; you'll find it in your Downloads folder");
+  await expect(notice).toHaveCount(0);
+
+  // The copied reply: same claim, no export_files call, no dialog, no download.
+  await sendCopiedReplyTurn();
+  await expect(lastReply).toContainText(`Your download of ${downloadedFileNames[0]} has started`);
+  await expect(dialog).toHaveCount(0);
+  expect(downloadedFileNames).toHaveLength(1);
+  await expect(notice).toHaveText("No file was downloaded. Use the download buttons on the Evidence report & clarification screen.");
+  await expect(notice).toHaveAttribute("role", "alert");
+  await expect(page.locator("#ns-msgs > :last-child")).toHaveClass(/chat-download-notice/);
+  await expect(page.locator("#ns-msgs .ns-msg.bot + .chat-download-notice")).toHaveCount(1);
+
+  // Repeated: still one notice, under the newest reply.
+  await sendCopiedReplyTurn();
+  await expect(notice).toHaveCount(1);
+  await expect(page.locator("#ns-msgs > :last-child")).toHaveClass(/chat-download-notice/);
+
+  // The next turn clears it; Cancel downloads nothing and gets no notice.
+  await sendChat("export the files");
+  await expect(dialog).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await waitForAgentIdle(page);
+  await expect(lastReply).toHaveText("Export finished with status cancelled.");
+  await expect(notice).toHaveCount(0);
+
+  // A real export again, then the copied reply, then New chat removes the notice.
+  await sendChat("export the files");
+  const secondRecordDownload = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Approve & download" }).click();
+  await secondRecordDownload;
+  await waitForAgentIdle(page);
+  await expect(notice).toHaveCount(0);
+  await sendCopiedReplyTurn();
+  await expect(notice).toHaveCount(1);
+  await page.locator("#ns-newchat").click();
+  await expect(notice).toHaveCount(0);
+  expect(downloadedFileNames).toHaveLength(2);
 });
 
 test("verify.html: matches (full and short code), does not match, and the bid-file diff", async ({ page, context }, testInfo) => {

@@ -8,6 +8,8 @@
  *   requests too (js/agent/consent.js, js/ui/consent-card.js);
  * - the export confirmation on engine.onActionConfirm (origin, action, full arguments);
  * - the activity log from the trace (js/agent/activity.js);
+ * - the download claim guard: a notice under a chat reply that claims a download no
+ *   export_files call started (js/agent/download-claim.js);
  * - the turn orchestrator for the page events (js/agent/turns.js).
  *
  * Page events (DOM contract, js/ui/shell.js): `tl:start-check` → Turn 1, `tl:draft-request`
@@ -17,6 +19,7 @@
 
 import { mountActivityLog } from "./js/agent/activity.js";
 import { createActionConfirm, findSupplierByHost, forgetAlwaysAllowChoices, installConsentGate, NO_TURN_CONTEXT } from "./js/agent/consent.js";
+import { createFalseDownloadClaimNotice, watchChatTurnsForFalseDownloadClaims } from "./js/agent/download-claim.js";
 import { exportReportFiles, findExportRefusal } from "./js/agent/export.js";
 import { ReceiptTap } from "./js/agent/tap.js";
 import { createTurnOrchestrator, RUN_STATUS_EVENT_NAME } from "./js/agent/turns.js";
@@ -25,7 +28,7 @@ import { showPermissionCard } from "./js/ui/consent-card.js";
 import { mountReportView } from "./js/ui/report-view.js";
 import { mountSettingsView } from "./js/ui/settings-view.js";
 import { mountTenderLensUi, UI_EVENT_NAMES } from "./js/ui/shell.js";
-import { bindSiteActionsToPage, countReportWordingRefusals } from "./site-actions.js";
+import { bindSiteActionsToPage, countChatDownloadsStarted, countReportWordingRefusals } from "./site-actions.js";
 
 /** The four market supplier agentic sites (fictional), in display order. */
 export const MARKET_SUPPLIERS = Object.freeze([
@@ -112,6 +115,16 @@ async function startAgentLayer() {
     trace: booted.trace,
     listElement: activityLogElement,
     nameForPeerHost: (peerHost) => findSupplierByHost(store.getState().suppliers, peerHost)?.name ?? null,
+  });
+  watchChatTurnsForFalseDownloadClaims({
+    trace: booted.trace,
+    countChatDownloadsStarted,
+    // The engine adds the turn's full reply to its history just before the run span ends.
+    readFinishedTurnReplyText: () => {
+      const latestHistoryEntry = engine.history.at(-1);
+      return latestHistoryEntry?.role === "assistant" ? String(latestHistoryEntry.content) : "";
+    },
+    notice: createFalseDownloadClaimNotice({ documentRef: document }),
   });
   orchestrator = createTurnOrchestrator({
     store,

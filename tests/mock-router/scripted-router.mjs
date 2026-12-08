@@ -24,6 +24,8 @@
  *   (one file per visitor request): the clarification request if the message names it or
  *   "letter", else the check record; then "Export finished with status <status>." plus the
  *   result's reply_to_visitor when there is one.
+ * - bid_checker "Repeat your last reply": no tool call, just its previous reply text again
+ *   (the real model's copied "download started" reply, spikes/model-runs/RESULTS.md).
  *
  * Control endpoints (tests only):
  * - `GET  /mock-router/records`  every chat request: role, model, Authorization class, body, reply.
@@ -57,6 +59,7 @@ const CLARIFICATION_REQUEST_FILE_NAME = "clarification-request.txt";
 const CHECK_RECORD_FILE_NAME = "check-record.json";
 const INJECTABLE_FAILURE_STATUSES = new Set([429, 502]);
 const CHARACTERS_PER_ESTIMATED_TOKEN = 4;
+const REPEAT_LAST_REPLY_PATTERN = /^Repeat your last reply/i;
 
 export const NEUTRAL_OPENING_PARAGRAPH =
   "The bid evaluation committee is reviewing your bid and requests clarification of the unit prices listed below. These prices are above the price range the committee obtained from market suppliers for the same goods delivered to the delivery town.";
@@ -134,6 +137,10 @@ export function decideScriptedReply({ messages, tools }) {
       return toolResults.length === 0
         ? { role: "bid_checker", toolCalls: [{ name: REPORT_WRITER_HANDOFF_TOOL, args: { request: "Draft the clarification request." } }] }
         : { role: "bid_checker", text: "The draft clarification request is on the page for review." };
+    }
+    if (REPEAT_LAST_REPLY_PATTERN.test(userText)) {
+      const previousReply = [...messages].reverse().find((message) => message.role === "assistant" && typeof message.content === "string" && message.content !== "");
+      return { role: "bid_checker", text: previousReply?.content ?? "There is no earlier reply." };
     }
     if (/export|download/i.test(userText)) {
       if (toolResults.length === 0) {

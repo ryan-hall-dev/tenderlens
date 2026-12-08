@@ -44,10 +44,17 @@ const MAXIMUM_DETAILED_LINE_COUNT = 20;
 let boundPage = null;
 /** build_report calls refused by the wording check, so a failed draft can name the real cause. */
 let reportWordingRefusalCount = 0;
+/** export_files calls that started a download, so the page can tell a true "download started" reply from a copied one. */
+let chatDownloadsStartedCount = 0;
 
 /** @returns {number} how many build_report calls the wording check has refused on this page */
 export function countReportWordingRefusals() {
   return reportWordingRefusalCount;
+}
+
+/** @returns {number} how many export_files calls have started a download on this page (js/agent/download-claim.js) */
+export function countChatDownloadsStarted() {
+  return chatDownloadsStartedCount;
 }
 
 /**
@@ -234,6 +241,7 @@ function exportFilesAction({ file_names: fileNames }) {
   const { store, saveFile } = requirePage();
   const exported = exportReportFiles({ store, fileNames, saveFile });
   if (!exported.ok) return exported;
+  chatDownloadsStartedCount += 1;
   const exportedFileName = /** @type {keyof typeof OTHER_FILES_BUTTONS_BY_EXPORTED_FILE} */ (fileNames[0]);
   return {
     ...exported,

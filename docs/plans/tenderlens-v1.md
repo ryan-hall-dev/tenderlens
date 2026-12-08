@@ -449,3 +449,9 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Real model, local, 43 turns: **1 false "download started" claim** and 1 missed export (same turn: the 3rd identical request in one chat), down from 2 false claims in 9 turns before. Not zero. Details: `spikes/model-runs/RESULTS.md`. Spend $0.145.
 - Gates: lint, typecheck, `test:unit` 326/326, `test:agents` 65/65, `test:e2e` 20/20, `check:conformance` pass.
 - **Open (Ryan's decision):** a code check that flags a download claim when no export ran. Production stays blocked until decided.
+
+### 2026-12-08 — Download claim guard (approved by Ryan; not yet redeployed)
+- Page code adds "No file was downloaded…" under a chat reply that claims a download when no export started one that turn (`js/agent/download-claim.js`).
+- Replay of 138 recorded real-model turns (implementer): 4/4 false claims caught, no false alarms on cancel, refusal or results replies. A text rule, so unusual wording can slip past (README says so). Not yet seen live with the real model.
+- Gates: lint, typecheck, `test:unit` 336/336, `test:agents` 65/65, `test:e2e` 21/21, `check:conformance` pass, `npm audit` 0.
+- **Next: staging redeploy (needs Ryan's OK), Ryan checks downloads in real Chrome, then production (separate OK).**
