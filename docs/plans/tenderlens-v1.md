@@ -439,3 +439,7 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Now one button per file and one file per `export_files` call; record saved as `check-record-<date>-<short code>.json`; Verify explains when the PDF is chosen.
 - Gates: lint, typecheck, `test:unit` 326/326, `test:agents` 65/65, `test:e2e` 20/20, `check:conformance` pass, `npm audit` 0.
 - **To check after the staging redeploy:** downloads in real Chrome; the real model exporting both files by chat (only scripted so far).
+
+### 2026-12-08 — Staging redeploy of `5c38a12` (approved by Ryan)
+- Worker `834295ea` + five previews. PASS: Bid B total, one download per button (headless; real Chrome still to be checked by Ryan), Verify matches, PDF message, no CSP violations.
+- **FAIL, blocks production:** real model, chat "Export the files" ×3 in one chat. 1st: one dialog, only the letter downloaded. 2nd and 3rd: **no dialog and no download, but the reply claimed a download started.** Not yet fixed. The scripted tests cannot catch this.
