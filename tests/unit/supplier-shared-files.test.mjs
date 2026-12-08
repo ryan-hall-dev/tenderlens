@@ -71,3 +71,29 @@ test("every site's page CSP allows the same model routers: the proxy, byok_route
     assert.ok(!connectSources.split(/\s+/).includes("https:"), `${label}: connect-src must not allow every https: host`);
   }
 });
+
+test("every supplier's page rule sends the same Permissions-Policy as TenderLens", async () => {
+  const permissionsPolicyLine = /^[ \t]+Permissions-Policy: .+$/m;
+  const tenderLensPolicy = permissionsPolicyLine.exec(await readFile(new URL("../../sites/tenderlens/_headers", import.meta.url), "utf8"))?.[0];
+  assert.ok(tenderLensPolicy, "sites/tenderlens/_headers sends no Permissions-Policy");
+  for (const supplierSiteId of SUPPLIER_SITE_IDS) {
+    const headersText = (await readSupplierFile(supplierSiteId, "_headers")).toString("utf8");
+    const pageRule = /^\/\*\n((?:[ \t]+.*\n)+)/m.exec(headersText);
+    assert.ok(pageRule, `sites/suppliers/${supplierSiteId}/_headers has no /* rule`);
+    assert.equal(permissionsPolicyLine.exec(pageRule[1])?.[0], tenderLensPolicy, `sites/suppliers/${supplierSiteId}/_headers: /* must send TenderLens's Permissions-Policy`);
+  }
+});
+
+test("every site has a 404.html for Cloudflare Pages, with no script and root-relative links", async () => {
+  const notFoundPagePaths = ["sites/tenderlens/404.html", ...SUPPLIER_SITE_IDS.map((supplierSiteId) => `sites/suppliers/${supplierSiteId}/404.html`)];
+  for (const notFoundPagePath of notFoundPagePaths) {
+    const pageText = await readFile(new URL(`../../${notFoundPagePath}`, import.meta.url), "utf8");
+    assert.match(pageText, /<title>Page not found · .+<\/title>/, `${notFoundPagePath} has no "Page not found" title`);
+    assert.ok(!/<script\b/i.test(pageText), `${notFoundPagePath} must not load or inline any script`);
+    assert.ok(!/\son[a-z]+=/i.test(pageText), `${notFoundPagePath} must not use inline event handlers`);
+    // Pages serves 404.html at any unknown path, however deep, so links must start at the root.
+    for (const [, linkTarget] of pageText.matchAll(/(?:href|src)="([^"]*)"/g)) {
+      assert.ok(linkTarget.startsWith("/"), `${notFoundPagePath}: "${linkTarget}" must be root-relative`);
+    }
+  }
+});

@@ -420,3 +420,9 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Final gates: lint, typecheck, `test:unit` 322/322, `test:agents` 64/64, `test:e2e` 19/19, `check:conformance` pass, `npm audit` 0.
 - **Remaining: 5.3 deploy (needs Ryan's explicit OK).** The staging Worker and previews still hold the old spike and old model. Also before the repo goes public: decide whether to keep the first name in docs; fill the TBD URLs; public GitHub repo (Ryan). Status stays `in-progress` until 5.3.
 - Before commit: LICENSE switched to **Apache-2.0** (Ryan's recorded decision; the scaffold had used MIT). The fake e2e visitor key was made obviously fake after the commit secret scan flagged it. e2e 19/19 and unit 322/322 re-run.
+
+### 2026-12-08 — 5.3 staging deploy (approved by Ryan) and smoke test
+- Deployed commit `ce17688` to staging (Worker `e10ab6b0` + five previews). Smoke 8/9 PASS: `check_partner` ×5, headers/CSP, 3× Bid B + 2× Bid A golden values (40–50 s), draft/download/verify, decline = no contact, chat accurate, conformance page 9/9 over HTTPS, 0 CSP violations, no key/bidder/tender leaks. Spend $0.058.
+- FAIL found: supplier page chat answered only "Quote is ready." Fixed (not yet redeployed): branch decided only by the visitor's message; the local chat `quote_items` now returns `{town, noDeliveryReason, items}` with rand strings (supersedes "same Receipt" in 3.1; the bridge contract is unchanged). Also added `404.html` ×5 and supplier `Permissions-Policy`. Real model: 8/8 supplier quotes correct, 3/3 Bid B golden.
+- Still to check: redeploy to staging, Cloudflare 404 status, the 429 test; then production (separate OK).
+- Ryan decided: first name stays in the docs.
