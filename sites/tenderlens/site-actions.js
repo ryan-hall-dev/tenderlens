@@ -21,7 +21,7 @@
  */
 
 import { EXPORT_FILE_NAMES, downloadTextFile, exportReportFiles } from "./js/agent/export.js";
-import { checkLetterProseParagraph, renderClarificationLetter, selectLinesNeedingExplanation } from "./js/agent/letter.js";
+import { checkLetterProseParagraph, formatRandFromCents, renderClarificationLetter, selectLinesNeedingExplanation } from "./js/agent/letter.js";
 import { buildSupplierRequestText, computeResultsFromState } from "./js/agent/turns.js";
 import { selectModelSafeView } from "./js/state.js";
 
@@ -30,7 +30,8 @@ import { selectModelSafeView } from "./js/state.js";
 /** @typedef {import("./js/state.js").Supplier} Supplier */
 /** @typedef {import("./js/fair-range.js").FairRangeResult} FairRangeResult */
 
-const MAXIMUM_DETAILED_LINE_COUNT = 20;
+/** Lines whose market supplier evidence get_results gives in one call (keeps it under MAXIMUM_RESULTS_CHARACTERS_FOR_MODEL). */
+export const MAXIMUM_DETAILED_LINE_COUNT = 10;
 
 /**
  * @typedef {object} SiteActionsPage
@@ -86,47 +87,179 @@ function refuse(reason, field) {
 // Model-safe views
 // ---------------------------------------------------------------------------
 
+/** The model copies amounts; it never converts, adds, ranks or counts (a real-model run got all of these wrong). */
+const AMOUNTS_FOR_MODEL_ARE = "rand, incl. VAT, delivered. TenderLens did all the arithmetic, ranking and counting: copy amounts, line numbers and counts exactly as written.";
+
 /**
- * Results for the model without per-supplier evidence: totals, supplier statuses and one
- * compact row per line. Comparables only for the lines asked for (bounded), so even a
- * 200-line schedule stays far below the runtime's 64 KB result limit.
- * Field names are spelled out for the model (e.g. percentAboveTopOfRange instead of the
- * record's percentAbove), so it needs no glossary; the stored results keep their shapes.
+ * Size limits for what the model reads. The runtime refuses action results over 65,536
+ * characters (runtime/actions.js cloneData), and a 200-line schedule with long
+ * descriptions would pass that if every line were described in full.
+ */
+const MAXIMUM_RESULTS_CHARACTERS_FOR_MODEL = 60_000;
+/** The results put before every chat message (js/agent/results-context.js) stay smaller still. */
+export const MAXIMUM_CHAT_CONTEXT_RESULTS_CHARACTERS = 40_000;
+/** The ranked list of lines above the fair range names at most this many lines; the summary has the full count. */
+export const MAXIMUM_RANKED_LINES_FOR_MODEL = 10;
+
+const STALE_RESULTS_NOTE =
+  "An input changed after this check (a setting or an excluded market supplier product), so its figures are out of date. Give no figures; tell the visitor to recalculate or run the price check again.";
+const RESULTS_TOO_LONG_FOR_CHAT_NOTE =
+  "The schedule is too long to list every line here. For a line's figures, call website_get_results with line_numbers.";
+const LINES_SHOWN_WITHOUT_TEXT_NOTE =
+  "The schedule is long, so lines show figures only. For a line's description and evidence, call website_get_results with line_numbers.";
+
+/** @typedef {NonNullable<import("./js/state.js").ModelSafeView["results"]>} ModelSafeResults */
+/** @typedef {ModelSafeResults["lines"][number]} ModelSafeResultLine */
+
+/** @param {ModelSafeResultLine} resultLine @returns {resultLine is ModelSafeResultLine & { topCents: number, amountAboveCents: number }} */
+function isAboveFairRange(resultLine) {
+  return (resultLine.rating === "significantly_above" || resultLine.rating === "above_range") && resultLine.topCents !== null && resultLine.amountAboveCents !== null;
+}
+
+/** @param {unknown} value */
+function countCharacters(value) {
+  return JSON.stringify(value).length;
+}
+
+/**
+ * A line's figures only, without bidder-written text: rating, bid, fair range and, above
+ * the range, the rand amount above it for all units.
+ * @param {ModelSafeResultLine} resultLine
+ */
+function describeLineFiguresForModel(resultLine) {
+  const lineFigures = { line: resultLine.line, rating: resultLine.rating, bid_price_per_unit: formatRandFromCents(resultLine.bidUnitCents) };
+  if (resultLine.bottomCents === null || resultLine.topCents === null) return lineFigures;
+  const withFairRange = { ...lineFigures, fair_range_bottom_per_unit: formatRandFromCents(resultLine.bottomCents), fair_range_top_per_unit: formatRandFromCents(resultLine.topCents) };
+  return isAboveFairRange(resultLine) ? { ...withFairRange, total_above_fair_range_for_all_units: formatRandFromCents(resultLine.amountAboveCents) } : withFairRange;
+}
+
+/**
+ * One line in ready-to-quote rand: per-unit and whole-line figures are named apart, so
+ * the model never has to multiply by the quantity (it confused them before).
+ * @param {ModelSafeResultLine} resultLine
+ */
+function describeLineFullyForModel(resultLine) {
+  const lineForModel = {
+    line: resultLine.line,
+    description: resultLine.description,
+    unit: resultLine.unit,
+    quantity: resultLine.qty,
+    rating: resultLine.rating,
+    bid_price_per_unit: formatRandFromCents(resultLine.bidUnitCents),
+    bid_total_for_line: formatRandFromCents(resultLine.bidUnitCents * resultLine.qty),
+  };
+  if (resultLine.bottomCents === null || resultLine.topCents === null) return lineForModel;
+  const fairRange = { fair_range_bottom_per_unit: formatRandFromCents(resultLine.bottomCents), fair_range_top_per_unit: formatRandFromCents(resultLine.topCents) };
+  if (!isAboveFairRange(resultLine)) return { ...lineForModel, ...fairRange };
+  return {
+    ...lineForModel,
+    ...fairRange,
+    above_top_of_range_per_unit: formatRandFromCents(resultLine.bidUnitCents - resultLine.topCents),
+    ...(resultLine.percentAbove === null ? {} : { above_top_of_range_percent: `${resultLine.percentAbove}%` }),
+    total_above_fair_range_for_all_units: formatRandFromCents(resultLine.amountAboveCents),
+  };
+}
+
+/** Within-range lines need only their figures; lines above the range or not checked are described in full. @param {ModelSafeResultLine} resultLine */
+function describeLineForOverview(resultLine) {
+  return resultLine.rating === "within_range" ? describeLineFiguresForModel(resultLine) : describeLineFullyForModel(resultLine);
+}
+
+/** @param {ModelSafeResultLine["comparables"][number]} comparable */
+function describeComparableForModel(comparable) {
+  return {
+    market_supplier: comparable.supplierId,
+    product: comparable.productName,
+    sku: comparable.sku,
+    match: comparable.match,
+    delivered_price_per_unit_incl_vat: formatRandFromCents(comparable.deliveredInclVatCents),
+    price_per_unit_excl_vat: formatRandFromCents(comparable.unitPriceExclVatCents),
+    delivery_per_unit: formatRandFromCents(comparable.deliveryPerUnitCents),
+    delivery_fee_for_order: formatRandFromCents(comparable.deliveryCents),
+  };
+}
+
+/**
+ * Totals, counts and the lines above the fair range ranked by rand total (at most
+ * MAXIMUM_RANKED_LINES_FOR_MODEL), all computed by code.
+ * @param {ModelSafeResults} modelSafeResults
+ * @param {{ withDescriptions: boolean }} options descriptions are bidder text of up to 200 characters each
+ */
+function summariseTotalsForModel(modelSafeResults, { withDescriptions }) {
+  const { totals } = modelSafeResults;
+  const linesAboveFairRangeBiggestTotalFirst = modelSafeResults.lines
+    .filter(isAboveFairRange)
+    .sort((first, second) => second.amountAboveCents - first.amountAboveCents || first.line - second.line);
+  const rankedLines = linesAboveFairRangeBiggestTotalFirst.slice(0, MAXIMUM_RANKED_LINES_FOR_MODEL);
+  return {
+    bid_total: formatRandFromCents(totals.bidTotalCents),
+    total_above_fair_range: formatRandFromCents(totals.amountAboveCents),
+    total_above_fair_range_as_percent_of_bid_total: `${totals.amountAbovePercentOfBidTotal}%`,
+    number_of_lines: modelSafeResults.lines.length,
+    number_of_lines_above_fair_range: totals.linesAboveRange,
+    number_of_lines_significantly_above: totals.ratingCounts.significantly_above,
+    number_of_lines_above_range_but_not_significantly: totals.ratingCounts.above_range,
+    number_of_lines_within_fair_range: totals.ratingCounts.within_range,
+    number_of_lines_not_checked: totals.ratingCounts.not_checked,
+    number_of_close_match_supplier_products_used: totals.closeMatchCount,
+    lines_above_fair_range_biggest_total_first: rankedLines.map((resultLine) => ({
+      line: resultLine.line,
+      ...(withDescriptions ? { description: resultLine.description } : {}),
+      rating: resultLine.rating,
+      total_above_fair_range_for_all_units: formatRandFromCents(resultLine.amountAboveCents),
+      quantity: resultLine.qty,
+      above_top_of_range_per_unit: formatRandFromCents(resultLine.bidUnitCents - resultLine.topCents),
+    })),
+    ...(linesAboveFairRangeBiggestTotalFirst.length > rankedLines.length
+      ? { ranked_list_shows_only_the_biggest: rankedLines.length }
+      : {}),
+  };
+}
+
+/**
+ * @param {TenderLensState} state
+ * @param {FairRangeResult} results
+ * @returns {ModelSafeResults}
+ */
+function selectModelSafeResults(state, results) {
+  return /** @type {ModelSafeResults} */ (selectModelSafeView({ ...state, results, resultsAreStale: false }).results);
+}
+
+/**
+ * Results for the model as ready-to-quote facts: code formats every amount in rand and
+ * computes the totals, counts and the ranking of lines above the fair range, so the model
+ * only repeats them (with integer cents, unranked lines and per-unit and whole-line
+ * amounts side by side, real-model replies mixed them up). The stored results keep their
+ * shapes.
+ *
+ * - Without line numbers: every line, within-range lines as figures only. If that is over
+ *   maxCharacters (long descriptions on a long schedule), every line as figures only and
+ *   no bidder text at all, which stays under 40,000 characters even for 200 lines.
+ * - With line numbers: only those lines, in full with the market supplier evidence.
  * @param {TenderLensState} state
  * @param {FairRangeResult} results
  * @param {number[]} detailedLineNumbers
+ * @param {number} maxCharacters
  */
-function summariseResultsForModel(state, results, detailedLineNumbers) {
-  const modelSafeResults = /** @type {NonNullable<ReturnType<typeof selectModelSafeView>["results"]>} */ (
-    selectModelSafeView({ ...state, results, resultsAreStale: false }).results
-  );
-  const { totals } = modelSafeResults;
+function summariseResultsForModel(state, results, detailedLineNumbers, maxCharacters = MAXIMUM_RESULTS_CHARACTERS_FOR_MODEL) {
+  const modelSafeResults = selectModelSafeResults(state, results);
+  const shared = { amounts_are: AMOUNTS_FOR_MODEL_ARE, market_supplier_statuses: modelSafeResults.supplierStatuses };
+  if (detailedLineNumbers.length > 0) {
+    return {
+      ...shared,
+      summary: summariseTotalsForModel(modelSafeResults, { withDescriptions: false }),
+      lines: modelSafeResults.lines
+        .filter((resultLine) => detailedLineNumbers.includes(resultLine.line))
+        .map((resultLine) => ({ ...describeLineFullyForModel(resultLine), comparables: resultLine.comparables.map(describeComparableForModel) })),
+    };
+  }
+  const overview = { ...shared, summary: summariseTotalsForModel(modelSafeResults, { withDescriptions: true }), lines: modelSafeResults.lines.map(describeLineForOverview) };
+  if (countCharacters(overview) <= maxCharacters) return overview;
   return {
-    amounts_are: "integer cents, VAT-inclusive, delivered, per unit unless the name says Total",
-    totals: {
-      bidTotalCents: totals.bidTotalCents,
-      amountAboveTopOfRangeTotalCents: totals.amountAboveCents,
-      amountAboveTopOfRangeAsPercentOfBidTotal: totals.amountAbovePercentOfBidTotal,
-      linesAboveRange: totals.linesAboveRange,
-      ratingCounts: totals.ratingCounts,
-      closeMatchCount: totals.closeMatchCount,
-    },
-    market_supplier_statuses: modelSafeResults.supplierStatuses,
-    lines: modelSafeResults.lines.map((resultLine) => {
-      const lineForModel = {
-        line: resultLine.line,
-        description: resultLine.description,
-        unit: resultLine.unit,
-        quantity: resultLine.qty,
-        bidUnitPriceCents: resultLine.bidUnitCents,
-        fairRangeBottomCents: resultLine.bottomCents,
-        fairRangeTopCents: resultLine.topCents,
-        rating: resultLine.rating,
-        percentAboveTopOfRange: resultLine.percentAbove,
-        amountAboveTopOfRangeTotalCents: resultLine.amountAboveCents,
-      };
-      return detailedLineNumbers.includes(resultLine.line) ? { ...lineForModel, comparables: resultLine.comparables } : lineForModel;
-    }),
+    ...shared,
+    note: LINES_SHOWN_WITHOUT_TEXT_NOTE,
+    summary: summariseTotalsForModel(modelSafeResults, { withDescriptions: false }),
+    lines: modelSafeResults.lines.map(describeLineFiguresForModel),
   };
 }
 
@@ -137,13 +270,22 @@ function summariseResultsForModel(state, results, detailedLineNumbers) {
 function loadSchedule() {
   const state = requirePage().store.getState();
   if (state.tender === null || state.schedule === null) return refuse("No pricing schedule is loaded. The visitor loads one on the Check a bid page.");
-  return {
+  const schedule = {
     ok: true,
     delivery_town: state.tender.deliveryTown,
     line_count: state.schedule.lines.length,
-    amounts_are: "integer cents, VAT-inclusive, delivered, per unit",
-    lines: selectModelSafeView(state).lines,
+    amounts_are: AMOUNTS_FOR_MODEL_ARE,
+    lines: selectModelSafeView(state).lines.map(({ line, description, quantity, unit, unitPriceInclVatCents }) => ({
+      line,
+      description,
+      unit,
+      quantity,
+      bid_price_per_unit: formatRandFromCents(unitPriceInclVatCents),
+    })),
   };
+  return countCharacters(schedule) <= MAXIMUM_RESULTS_CHARACTERS_FOR_MODEL
+    ? schedule
+    : refuse("The schedule is too long to read at once. Use website_get_results with line_numbers for the lines you need.");
 }
 
 function getSupplierRequest() {
@@ -169,12 +311,28 @@ function computeFairRangeAction() {
     return refuse("No price check is running.");
   }
   const results = computeResultsFromState(state, expectedRequestText);
-  const linesNeedingExplanation = selectLinesNeedingExplanation(results).map((ratedLine) => ratedLine.line);
+  const modelSafeResults = selectModelSafeResults(state, results);
   return {
     ok: true,
     note: "TenderLens computed this from the market suppliers' own replies with fixed rules; the page shows the full results.",
-    ...summariseResultsForModel(state, results, []),
-    lines_needing_explanation: linesNeedingExplanation,
+    amounts_are: AMOUNTS_FOR_MODEL_ARE,
+    summary: summariseTotalsForModel(modelSafeResults, { withDescriptions: false }),
+    market_supplier_statuses: modelSafeResults.supplierStatuses,
+    lines_needing_explanation: selectLinesNeedingExplanation(results).map((ratedLine) => ratedLine.line),
+  };
+}
+
+/**
+ * @param {TenderLensState} state
+ * @param {FairRangeResult} results
+ * @param {number[]} detailedLineNumbers
+ * @param {number} [maxCharacters]
+ */
+function describeCurrentResultsForModel(state, results, detailedLineNumbers, maxCharacters) {
+  return {
+    results_are_stale: state.resultsAreStale,
+    ...summariseResultsForModel(state, results, detailedLineNumbers, maxCharacters),
+    lines_needing_explanation: selectLinesNeedingExplanation(results).map((ratedLine) => ratedLine.line),
   };
 }
 
@@ -184,11 +342,35 @@ function computeFairRangeAction() {
 function getResults({ line_numbers: lineNumbers = [] }) {
   const state = requirePage().store.getState();
   if (state.results === null) return refuse("There are no results yet. The visitor starts a price check on the page.");
+  const currentResults = { ok: true, ...describeCurrentResultsForModel(state, state.results, lineNumbers) };
+  // Only line details with unusually long, escaped text can get here; fail with a reason
+  // the model can act on instead of the runtime's "Action data exceeds 64 KB".
+  if (countCharacters(currentResults) > MAXIMUM_RESULTS_CHARACTERS_FOR_MODEL) {
+    return refuse("These lines' details are too long to read at once. Ask for fewer line_numbers, for example one line at a time.");
+  }
+  return currentResults;
+}
+
+/**
+ * What js/agent/results-context.js puts before every chat message; null without results.
+ * - Out-of-date results: no figures at all, only a note to recalculate or re-check.
+ * - Otherwise get_results without line numbers, when it is at most
+ *   MAXIMUM_CHAT_CONTEXT_RESULTS_CHARACTERS; for a longer schedule only the summary and
+ *   market supplier statuses, with a note to call website_get_results for a line.
+ */
+export function readResultsForChatContext() {
+  const state = requirePage().store.getState();
+  if (state.results === null) return null;
+  if (state.resultsAreStale) return { results_are_stale: true, note: STALE_RESULTS_NOTE };
+  const currentResults = describeCurrentResultsForModel(state, state.results, [], MAXIMUM_CHAT_CONTEXT_RESULTS_CHARACTERS);
+  if (countCharacters(currentResults) <= MAXIMUM_CHAT_CONTEXT_RESULTS_CHARACTERS) return currentResults;
+  const modelSafeResults = selectModelSafeResults(state, state.results);
   return {
-    ok: true,
-    results_are_stale: state.resultsAreStale,
-    ...summariseResultsForModel(state, state.results, lineNumbers),
-    lines_needing_explanation: selectLinesNeedingExplanation(state.results).map((ratedLine) => ratedLine.line),
+    results_are_stale: false,
+    note: RESULTS_TOO_LONG_FOR_CHAT_NOTE,
+    amounts_are: AMOUNTS_FOR_MODEL_ARE,
+    summary: summariseTotalsForModel(modelSafeResults, { withDescriptions: false }),
+    market_supplier_statuses: modelSafeResults.supplierStatuses,
   };
 }
 
@@ -258,7 +440,7 @@ export function registerActions(actions) {
   actions.register({
     name: "load_schedule",
     description:
-      "Read the loaded pricing schedule: delivery town and each line's number, description, quantity, unit and bid unit price (cents, incl. VAT, delivered). Never includes the bidder or tender number. Changes nothing.",
+      "Read the loaded pricing schedule: delivery town and each line's number, description, quantity, unit and bid price per unit (rand, incl. VAT, delivered). Never includes the bidder or tender number. Changes nothing.",
     effect: "read",
     inputSchema: noArguments,
     execute: loadSchedule,
@@ -282,7 +464,7 @@ export function registerActions(actions) {
   actions.register({
     name: "get_results",
     description:
-      "Read the current check results: totals, market supplier statuses and each line's bid, fair range (bottom and top), rating and how far it is above the top of the range (cents, incl. VAT, delivered). Pass line_numbers to also get the market supplier prices behind those lines. Changes nothing.",
+      "Read the current check results as ready-to-quote facts in rand (incl. VAT, delivered): the same facts the page adds to the chat before every visitor message (summary with totals, line counts and the lines above the fair range with the biggest rand total first; market supplier statuses; each line's bid, fair range and rating). Call it with line_numbers for the market supplier prices behind those lines (up to 10), or when the page data says to. Changes nothing.",
     effect: "read",
     inputSchema: {
       type: "object",
@@ -290,7 +472,7 @@ export function registerActions(actions) {
       properties: {
         line_numbers: {
           type: "array",
-          description: "Optional schedule line numbers whose market supplier evidence you need.",
+          description: "Optional schedule line numbers whose full details and market supplier evidence you need; only these lines are returned.",
           maxItems: MAXIMUM_DETAILED_LINE_COUNT,
           items: { type: "integer", minimum: 1 },
         },

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parsePricingSchedule } from "../../sites/tenderlens/js/csv.js";
+import { MAXIMUM_DESCRIPTION_LENGTH, parsePricingSchedule } from "../../sites/tenderlens/js/csv.js";
 
 const REPOSITORY_ROOT = new URL("../../", import.meta.url);
 const HEADER_ROW = "line,description,quantity,unit,unit_price_incl_vat";
@@ -268,6 +268,16 @@ test("blank values, bad and duplicate line numbers are reported per row, all at 
   );
   assert.equal(errors[2].message, "Row 9: line 1 appears twice (first on row 6). Each line number must be unique.");
   assert.equal(errors[7].message, "Row 11: the unit price for line 5 is blank.");
+});
+
+test("descriptions: up to 200 characters accepted, a longer one gets a plain row error without the text", () => {
+  assert.equal(MAXIMUM_DESCRIPTION_LENGTH, 200);
+  const longestAccepted = "B".repeat(MAXIMUM_DESCRIPTION_LENGTH);
+  assert.equal(parseSuccessfully(buildSchedule([`1,${longestAccepted},10,each,41.20`])).lines[0].description, longestAccepted);
+  // Whitespace is collapsed before counting.
+  assert.equal(parseSuccessfully(buildSchedule([`1,"${"B".repeat(198)}    C",10,each,41.20`])).lines[0].description.length, 200);
+  const errors = parseErrors(buildSchedule([`1,${"B".repeat(MAXIMUM_DESCRIPTION_LENGTH + 1)},10,each,41.20`]));
+  assert.deepEqual(errors, [{ code: "bad_description", rowNumber: 6, message: "Row 6: the description for line 1 is 201 characters long. Shorten it to 200 characters or fewer." }]);
 });
 
 test("file-level problems: empty file, Excel workbook, missing header, no lines, too many lines", () => {

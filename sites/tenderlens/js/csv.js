@@ -40,6 +40,8 @@
 export const MAXIMUM_SCHEDULE_LINE_COUNT = 200;
 export const MAXIMUM_QUANTITY = 100_000;
 export const MAXIMUM_UNIT_PRICE_CENTS = 99_999_999;
+/** Keeps a 200-line check's results within the runtime's 64 KB action-data limit for the AI model. */
+export const MAXIMUM_DESCRIPTION_LENGTH = 200;
 
 const SCHEDULE_COLUMN_NAMES = /** @type {const} */ (["line", "description", "quantity", "unit", "unit_price_incl_vat"]);
 const REQUIRED_TENDER_FIELD_NAMES = /** @type {const} */ (["tender_number", "delivery_town", "bidder_name"]);
@@ -303,6 +305,14 @@ function readScheduleLines(headerRecord, lineRecords, delimiter) {
     const description = collapseWhitespace(cellValue(record, "description"));
     if (description === "") {
       rowErrors.push(rowError("missing_value", rowNumber, `the description for ${lineLabel} is blank.`));
+    } else if (description.length > MAXIMUM_DESCRIPTION_LENGTH) {
+      rowErrors.push(
+        rowError(
+          "bad_description",
+          rowNumber,
+          `the description for ${lineLabel} is ${description.length} characters long. Shorten it to ${MAXIMUM_DESCRIPTION_LENGTH} characters or fewer.`,
+        ),
+      );
     } else if (description.includes(REQUEST_FIELD_SEPARATOR)) {
       rowErrors.push(
         rowError(

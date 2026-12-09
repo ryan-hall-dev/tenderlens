@@ -10,6 +10,8 @@
  * - the activity log from the trace (js/agent/activity.js);
  * - the download claim guard: a notice under a chat reply that claims a download no
  *   export_files call started (js/agent/download-claim.js);
+ * - the results context: the current results before every chat message, so money answers
+ *   are copied from code's figures (js/agent/results-context.js);
  * - the turn orchestrator for the page events (js/agent/turns.js).
  *
  * Page events (DOM contract, js/ui/shell.js): `tl:start-check` → Turn 1, `tl:draft-request`
@@ -21,6 +23,7 @@ import { mountActivityLog } from "./js/agent/activity.js";
 import { createActionConfirm, findSupplierByHost, forgetAlwaysAllowChoices, installConsentGate, NO_TURN_CONTEXT } from "./js/agent/consent.js";
 import { createFalseDownloadClaimNotice, watchChatTurnsForFalseDownloadClaims } from "./js/agent/download-claim.js";
 import { exportReportFiles, findExportRefusal } from "./js/agent/export.js";
+import { keepCurrentResultsInChatContext } from "./js/agent/results-context.js";
 import { ReceiptTap } from "./js/agent/tap.js";
 import { createTurnOrchestrator, RUN_STATUS_EVENT_NAME } from "./js/agent/turns.js";
 import { createStore } from "./js/state.js";
@@ -28,7 +31,7 @@ import { showPermissionCard } from "./js/ui/consent-card.js";
 import { mountReportView } from "./js/ui/report-view.js";
 import { mountSettingsView } from "./js/ui/settings-view.js";
 import { mountTenderLensUi, UI_EVENT_NAMES } from "./js/ui/shell.js";
-import { bindSiteActionsToPage, countChatDownloadsStarted, countReportWordingRefusals } from "./site-actions.js";
+import { bindSiteActionsToPage, countChatDownloadsStarted, countReportWordingRefusals, readResultsForChatContext } from "./site-actions.js";
 
 /** The four market supplier agentic sites (fictional), in display order. */
 export const MARKET_SUPPLIERS = Object.freeze([
@@ -126,6 +129,7 @@ async function startAgentLayer() {
     },
     notice: createFalseDownloadClaimNotice({ documentRef: document }),
   });
+  keepCurrentResultsInChatContext({ trace: booted.trace, readChatHistory: () => engine.history, readResultsForChatContext });
   orchestrator = createTurnOrchestrator({
     store,
     trace: booted.trace,

@@ -36,7 +36,7 @@ const RAND_AMOUNT_PATTERN = /\b(?:ZAR|R)\s?\d/;
  * @param {number} cents
  * @returns {string}
  */
-function formatRandFromCents(cents) {
+export function formatRandFromCents(cents) {
   if (!Number.isSafeInteger(cents) || cents < 0) throw new Error(`formatRandFromCents needs whole, non-negative cents; got ${cents}.`);
   const wholeRands = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `R${wholeRands}.${String(cents % 100).padStart(2, "0")}`;

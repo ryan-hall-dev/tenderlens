@@ -468,3 +468,11 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Permission card: Decline is below the visible area at 390x844, 390x664 and 1280x650 (reachable by scrolling).
 - Minor: no favicon (404 on all sites); "+0%" shown on a line rated above range; runtime "Developer" button and "awaiting verification" badge visible to visitors.
 - Open: no fixes made; waiting for Ryan's priorities.
+
+### 2026-12-09 — Fixed chat money answers and the hidden Decline button (approved by Ryan; local only)
+- Decline: card capped to the screen height with the buttons fixed below a scrolling area (`e48d763`). New e2e test fails on the old code.
+- Chat cause: the model often skips `get_results` and invents figures, and tool results are not kept between turns. Page code now gives ready-made rand facts and puts the current results into the chat history before each turn (`js/agent/results-context.js`).
+- Real model, local: before 4/12 correct; after 36/36, and 32/32 after the review fixes. Not run live: stale-results and very long schedule paths. No safety net added; a question needing new arithmetic could still be answered wrongly.
+- Review fixes: size limits for large schedules, no figures while results are stale, page data treated as data, **item descriptions capped at 200 characters**.
+- Gates: lint, typecheck, unit 352, agents 68, e2e 22, conformance, audit 0.
+- Staging still runs `91466a1`. Open minor items: favicon, "+0%" label, runtime "Developer" button and badge.

@@ -53,7 +53,7 @@ Built to the [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) MVP
 - **Site actions.** `load_schedule`, `get_supplier_request`, `compute_fair_range`, `get_results` and `build_report` are `read`. `export_files` is `irreversible`, takes exactly one file per call and asks for confirmation with its full arguments each time.
 - **Consent.** A permission card shows the destination and the exact request text before each market supplier is contacted: item lines, quantities and delivery town only. "Always allow this site" skips the card for the rest of the session.
 - **Closed peer policy.** `allowed_peers` lists only the four market supplier origins, with `peer_policy.mode: "closed"`. A strict Content Security Policy limits connections too.
-- **Prices bypass the model's text.** Page code reads each `quote_items` result directly ([ADR 0001](docs/decisions/0001-capture-supplier-replies-via-action-tap.md)), so the model never retypes a price into the calculation.
+- **Prices bypass the model's text.** Page code reads each `quote_items` result directly ([ADR 0001](docs/decisions/0001-capture-supplier-replies-via-action-tap.md)), so the model never retypes a price into the calculation. For chat answers, code also does all the arithmetic: before every chat message the page adds the current results in rand (totals, line counts, lines ranked by rand above the range), and the model copies those figures.
 - **Conformance page.** `conformance.html` runs the nine interoperability checks from spec section 6 in your browser, using a scripted test model. [docs/conformance.md](docs/conformance.md) maps every MUST to its evidence, including the ones not fully met.
 
 ## Privacy
@@ -126,7 +126,7 @@ Environments and deploys: [docs/deploy.md](docs/deploy.md). Proxy: [proxy/README
 - **Demo data only.** The four market suppliers, their catalogues and prices are fictional. There are no live prices.
 - **Matching is simple.** Keyword and attribute rules, tuned to the demo catalogues. Real tender descriptions will be harder. "Close" matches need a human look.
 - **English only**, South African conventions (Rand, VAT).
-- **CSV only.** No PDF or Excel upload. At most 200 lines; the demo is tested with 20.
+- **CSV only.** No PDF or Excel upload. At most 200 lines and 200 characters per description; the demo is tested with 20 lines.
 - **Four market suppliers at most per check**, a limit of the runtime.
 - **Fingerprint.** The short `TL-` code is 48 bits and not collision-proof; use the full SHA-256 in disputes. It is not a digital signature: it shows that a check record matches a fingerprint someone noted earlier. It does not show that the bid is genuine.
 - **Runs in the user's browser**, so it cannot stop a determined person from misusing it.
