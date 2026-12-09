@@ -460,3 +460,11 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Worker `638ccb5b` + five previews. PASS: Bid B total, one download per button, Verify matches, PDF message, no CSP violations, first chat export and the letter export.
 - Real model, one chat, 6 export turns: **4 claimed a download with no export call** (three repeats of "Export the files", and "Download the check record" after the letter). The guard showed its notice on all 4 and on neither real download. Much more frequent than the local 1 in 43.
 - Open: whether to accept this for chat export (buttons are reliable) or tune further. Ryan still to check downloads in real Chrome.
+
+### 2026-12-09 — Ryan's decisions and a judge-style walkthrough of staging
+- Ryan: all three downloads work in their Chrome. Chat export weakness accepted. Production not yet: "still needs some work".
+- Walkthrough (real Chrome, fresh profile, `91466a1`): Bid B, Bid A with Halo declined, report, three buttons, Verify, conformance 9/9, phone width. Bid A with all four suppliers not run.
+- **Blocker: chat invents money answers.** Total above range is R129,474.80; four fresh sessions' chats gave other figures (R382.50, R342.00, R678.00) or a wrong biggest line (line 1 or 3; correct is line 5, R46,890.00). Line count wrong once in 4.
+- Permission card: Decline is below the visible area at 390x844, 390x664 and 1280x650 (reachable by scrolling).
+- Minor: no favicon (404 on all sites); "+0%" shown on a line rated above range; runtime "Developer" button and "awaiting verification" badge visible to visitors.
+- Open: no fixes made; waiting for Ryan's priorities.
