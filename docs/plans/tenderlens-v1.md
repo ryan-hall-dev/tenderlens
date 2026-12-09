@@ -492,3 +492,8 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Sample bid is a primary button; after loading, the page scrolls to and focuses Start price check ("Ready: Bid B loaded"); header Verify/How it works open a new tab while a check exists; results have one primary step ("Draft clarification request"); report emphasises Draft until a draft exists; "Verify this report" opens Verify with the full fingerprint filled in; shorter verify help; "<1%" for a small non-zero share of the bid total.
 - Gates: lint, typecheck, unit 361, agents 68, e2e 34 (new happy-path spec), conformance, audit 0. Scripted router only; no real-model spend.
 - Not verified: live screen reader, non-Chromium browsers. Optional audit items 7-9 not done. Staging still `7586028`.
+
+### 2026-12-09 — Staging redeploy of `d707062` (approved by Ryan)
+- Worker `b2959404` + five previews. Real-model judge path, one run: sample button → Start in view and focused → 4 cards → results (R129,474.80, 32%) → 3 chat answers correct and neutral → draft → PDF/letter/record → "Verify this report" (new tab, prefilled) → Matches. 13 clicks; original tab kept its results; no errors, no 4xx (favicon fixed); Developer button hidden.
+- The price check took about 70 s this run (usually about 30 s); one run only, cause not investigated.
+- Spend total $0.316 of $20. Production not deployed.
