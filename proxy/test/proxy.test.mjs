@@ -354,7 +354,7 @@ test("a stream the visitor cancels keeps the worst-case reservation charged", as
 
 test("an upstream that does not answer in time gets a plain-text 504 with CORS headers", async (testContext) => {
   captureLogs(testContext);
-  mockUpstream(
+  const upstreamCalls = mockUpstream(
     testContext,
     (_url, init) =>
       new Promise((_resolve, reject) => {
@@ -364,6 +364,7 @@ test("an upstream that does not answer in time gets a plain-text 504 with CORS h
   const testEnvironment = createTestEnvironment({ UPSTREAM_TIMEOUT_MS: 30 });
   const response = await testEnvironment.callWorker(chatRequest());
   assert.equal(response.status, 504);
+  assert.equal(upstreamCalls.length, 1, "a timeout uses the whole header deadline, so there is no time left to retry");
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), ALLOWED_ORIGIN);
   assert.match(response.headers.get("Content-Type") ?? "", /^text\/plain/);
   assert.match(await response.text(), /did not answer in time/);
@@ -380,6 +381,208 @@ test("an upstream 5xx becomes a plain-text 502 without its body, and the worst c
   assert.match(response.headers.get("Content-Type") ?? "", /^text\/plain/);
   assert.equal((await response.text()).includes(SERVER_KEY), false);
   assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, worstCaseFor(upstreamCalls[0].body));
+});
+
+/**
+ * The per-visitor request counters the budget object keeps for VISITOR_IP.
+ * @param {ReturnType<typeof createTestEnvironment>} testEnvironment
+ */
+function visitorCounters(testEnvironment) {
+  const visitorEntries = [...testEnvironment.storage.entries].filter(([key]) => key.startsWith("visitor:"));
+  assert.equal(visitorEntries.length, 1);
+  return visitorEntries[0][1];
+}
+
+for (const transientStatus of [502, 503, 504]) {
+  test(`an upstream ${transientStatus} is retried once; the visitor gets the 200, counted once, charged usage plus one worst case`, async (testContext) => {
+    const readLogs = captureLogs(testContext);
+    const upstreamCalls = mockUpstream(testContext, () =>
+      upstreamCalls.length === 1
+        ? new Response(JSON.stringify({ code: "all_providers_failed", detail: `key ${SERVER_KEY}` }), { status: transientStatus })
+        : nonStreamingReply({ prompt_tokens: 10, completion_tokens: 5 }),
+    );
+    const testEnvironment = createTestEnvironment();
+    const response = await testEnvironment.callWorker(
+      chatRequest({ messages: [{ role: "user", content: "secret prompt words" }] }),
+    );
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).choices[0].message.content, "ok");
+    assert.equal(upstreamCalls.length, 2);
+    assert.deepEqual(upstreamCalls[1].body, upstreamCalls[0].body, "the retry resends the same body");
+    assert.equal(upstreamCalls[1].headers.get("Authorization"), `Bearer ${SERVER_KEY}`);
+
+    // The failed attempt may have been billed (same rule as an unretried 5xx), so it stays
+    // charged at the worst case on top of the successful attempt's usage.
+    const expectedChargeMicroDollars = 20 + worstCaseFor(upstreamCalls[0].body);
+    const usage = await readUsage(testEnvironment);
+    assert.equal(usage.today.spent_microdollars, expectedChargeMicroDollars);
+    assert.equal(usage.total.spent_microdollars, expectedChargeMicroDollars);
+    assert.equal([...testEnvironment.storage.entries.keys()].some((key) => key.startsWith("reservation:")), false);
+    assert.equal(visitorCounters(testEnvironment).hourCount, 1, "the retry is not a visitor request");
+    assert.equal(visitorCounters(testEnvironment).daySpentMicroDollars, expectedChargeMicroDollars);
+
+    const logEvents = readLogs().map((line) => JSON.parse(line));
+    const retryEvents = logEvents.filter((logEvent) => logEvent.event === "upstream_retry");
+    assert.equal(retryEvents.length, 1);
+    assert.equal(retryEvents[0].failure, "upstream_status");
+    assert.equal(retryEvents[0].upstream_status, transientStatus);
+    assert.equal(retryEvents[0].upstream_error_code, "all_providers_failed");
+    assert.ok(retryEvents[0].backoff_ms >= 300 && retryEvents[0].backoff_ms < 800);
+    const chatEvent = logEvents.find((logEvent) => logEvent.event === "chat_completion");
+    assert.equal(chatEvent.outcome, "completed");
+    assert.equal(chatEvent.upstream_attempts, 2);
+    assert.equal(chatEvent.actual_microdollars, 20);
+    assert.equal(chatEvent.charged_microdollars, expectedChargeMicroDollars);
+    const allLogs = readLogs().join("\n");
+    for (const forbiddenText of [VISITOR_IP, SERVER_KEY, "secret prompt words"]) {
+      assert.equal(allLogs.includes(forbiddenText), false, `logs must not contain ${forbiddenText}`);
+    }
+  });
+}
+
+test("two upstream 502s in a row give the visitor one plain-text 502 and charge the worst case for each attempt", async (testContext) => {
+  const readLogs = captureLogs(testContext);
+  const upstreamCalls = mockUpstream(testContext, () => new Response('{"error":"bad gateway"}', { status: 502 }));
+  const testEnvironment = createTestEnvironment();
+  const response = await testEnvironment.callWorker(chatRequest());
+  assert.equal(response.status, 502);
+  assert.match(response.headers.get("Content-Type") ?? "", /^text\/plain/);
+  assert.match(await response.text(), /provider returned an error/);
+  assert.equal(upstreamCalls.length, 2, "one retry only");
+  const usage = await readUsage(testEnvironment);
+  assert.equal(usage.today.spent_microdollars, 2 * worstCaseFor(upstreamCalls[0].body));
+  assert.equal(usage.total.spent_microdollars, 2 * worstCaseFor(upstreamCalls[0].body));
+  assert.equal(visitorCounters(testEnvironment).hourCount, 1);
+  const chatEvent = readLogs().map((line) => JSON.parse(line)).find((logEvent) => logEvent.event === "chat_completion");
+  assert.equal(chatEvent.outcome, "upstream_error");
+  assert.equal(chatEvent.upstream_status, 502);
+  assert.equal(chatEvent.upstream_attempts, 2);
+});
+
+for (const { upstreamStatus, expectedVisitorStatus } of [
+  { upstreamStatus: 429, expectedVisitorStatus: 429 },
+  { upstreamStatus: 400, expectedVisitorStatus: 502 },
+  { upstreamStatus: 500, expectedVisitorStatus: 502 },
+]) {
+  test(`an upstream ${upstreamStatus} is not retried`, async (testContext) => {
+    const readLogs = captureLogs(testContext);
+    const upstreamCalls = mockUpstream(testContext, () => new Response("no", { status: upstreamStatus }));
+    const testEnvironment = createTestEnvironment();
+    assert.equal((await testEnvironment.callWorker(chatRequest())).status, expectedVisitorStatus);
+    assert.equal(upstreamCalls.length, 1);
+    assert.equal(readLogs().some((line) => line.includes('"upstream_retry"')), false);
+  });
+}
+
+test("a network error before any response is retried once; charged the 200 reply's usage plus one worst case", async (testContext) => {
+  const readLogs = captureLogs(testContext);
+  const upstreamCalls = mockUpstream(testContext, () => {
+    if (upstreamCalls.length === 1) throw new TypeError("fetch failed");
+    return nonStreamingReply({ prompt_tokens: 10, completion_tokens: 5 });
+  });
+  const testEnvironment = createTestEnvironment();
+  const response = await testEnvironment.callWorker(chatRequest());
+  assert.equal(response.status, 200);
+  assert.equal(upstreamCalls.length, 2);
+  // A network error may come after the provider got the request, so (as without a retry)
+  // the failed attempt stays charged at the worst case.
+  assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, 20 + worstCaseFor(upstreamCalls[0].body));
+  assert.equal(visitorCounters(testEnvironment).hourCount, 1);
+  const retryEvent = readLogs().map((line) => JSON.parse(line)).find((logEvent) => logEvent.event === "upstream_retry");
+  assert.equal(retryEvent.failure, "unreachable");
+  assert.equal(retryEvent.upstream_status, null);
+});
+
+test("two network errors give one plain-text 502 and the worst case charged for each attempt", async (testContext) => {
+  captureLogs(testContext);
+  const upstreamCalls = mockUpstream(testContext, () => {
+    throw new TypeError("fetch failed");
+  });
+  const testEnvironment = createTestEnvironment();
+  const response = await testEnvironment.callWorker(chatRequest());
+  assert.equal(response.status, 502);
+  assert.equal(upstreamCalls.length, 2);
+  assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, 2 * worstCaseFor(upstreamCalls[0].body));
+});
+
+test("a 502 retried into an unbilled 400 refusal charges only the failed attempt's worst case", async (testContext) => {
+  captureLogs(testContext);
+  const upstreamCalls = mockUpstream(testContext, () =>
+    new Response('{"error":"no"}', { status: upstreamCalls.length === 1 ? 502 : 400 }),
+  );
+  const testEnvironment = createTestEnvironment();
+  assert.equal((await testEnvironment.callWorker(chatRequest())).status, 502);
+  assert.equal(upstreamCalls.length, 2);
+  assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, worstCaseFor(upstreamCalls[0].body));
+});
+
+for (const { visitorLeaves, leavesWhen } of [
+  { visitorLeaves: "before the backoff", leavesWhen: "with_the_502" },
+  { visitorLeaves: "during the backoff", leavesWhen: "after_100_ms" },
+]) {
+  test(`no retry when the visitor has gone ${visitorLeaves}`, async (testContext) => {
+    const readLogs = captureLogs(testContext);
+    const visitorAbortController = new AbortController();
+    const upstreamCalls = mockUpstream(testContext, () => {
+      if (leavesWhen === "with_the_502") visitorAbortController.abort();
+      else setTimeout(() => visitorAbortController.abort(), 100);
+      return new Response("bad gateway", { status: 502 });
+    });
+    const testEnvironment = createTestEnvironment();
+    const request = chatRequest();
+    const response = await testEnvironment.callWorker(new Request(request, { signal: visitorAbortController.signal }));
+    assert.equal(response.status, 502);
+    assert.equal(upstreamCalls.length, 1);
+    assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, worstCaseFor(upstreamCalls[0].body));
+    const retryEvents = readLogs().map((line) => JSON.parse(line)).filter((logEvent) => logEvent.event === "upstream_retry");
+    if (leavesWhen === "with_the_502") assert.equal(retryEvents.length, 0);
+    else assert.equal(retryEvents.at(-1).retry_skipped, "client_gone");
+  });
+}
+
+test("a stream that breaks after bytes reached the visitor is not retried", async (testContext) => {
+  const readLogs = captureLogs(testContext);
+  const upstreamCalls = mockUpstream(
+    testContext,
+    () =>
+      new Response(
+        new ReadableStream({
+          start(streamController) {
+            streamController.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"a"}}]}\n\n'));
+          },
+          pull(streamController) {
+            streamController.error(new TypeError("connection reset"));
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "text/event-stream" } },
+      ),
+  );
+  const testEnvironment = createTestEnvironment();
+  const response = await testEnvironment.callWorker(chatRequest({ stream: true }));
+  assert.equal(response.status, 200);
+  await assert.rejects(response.text());
+  assert.equal(upstreamCalls.length, 1);
+  assert.equal((await readUsage(testEnvironment)).today.spent_microdollars, worstCaseFor(upstreamCalls[0].body));
+  assert.equal(readLogs().some((line) => line.includes('"upstream_retry"')), false);
+  assert.ok(readLogs().some((line) => line.includes('"outcome":"upstream_stream_error"')));
+});
+
+test("a retry shares the first attempt's header deadline instead of getting a fresh one", async (testContext) => {
+  captureLogs(testContext);
+  const upstreamCalls = mockUpstream(testContext, (_url, init) => {
+    if (upstreamCalls.length === 1) return new Response("bad gateway", { status: 502 });
+    return new Promise((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+    });
+  });
+  const upstreamTimeoutMs = 2000;
+  const testEnvironment = createTestEnvironment({ UPSTREAM_TIMEOUT_MS: upstreamTimeoutMs });
+  const requestStartMs = Date.now();
+  const response = await testEnvironment.callWorker(chatRequest());
+  const requestDurationMs = Date.now() - requestStartMs;
+  assert.equal(response.status, 504);
+  assert.equal(upstreamCalls.length, 2);
+  assert.ok(requestDurationMs < upstreamTimeoutMs + 250, `took ${requestDurationMs} ms, deadline ${upstreamTimeoutMs} ms`);
 });
 
 test("an upstream 4xx refusal becomes 502 and the reservation is released to 0", async (testContext) => {

@@ -342,23 +342,29 @@ function createSseMetadataReader() {
 }
 
 /**
- * Aborts the upstream call when no bytes arrive for `timeoutMs` (waiting for the headers
- * counts as the first idle period).
+ * Aborts the upstream call when no bytes arrive for `timeoutMs`. Waiting for the headers
+ * counts as the first idle period, which may be shorter (`firstIdlePeriodMs`) so a retry
+ * shares the first attempt's header deadline instead of getting a fresh one.
  * @param {AbortController} upstreamAbortController
  * @param {number} timeoutMs
+ * @param {number} [firstIdlePeriodMs]
  */
-function createUpstreamIdleTimer(upstreamAbortController, timeoutMs) {
+function createUpstreamIdleTimer(upstreamAbortController, timeoutMs, firstIdlePeriodMs = timeoutMs) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timerHandle;
   let timedOut = false;
-  const restart = () => {
+  /**
+   * @param {number} idlePeriodMs
+   */
+  const startIdlePeriod = (idlePeriodMs) => {
     clearTimeout(timerHandle);
     timerHandle = setTimeout(() => {
       timedOut = true;
       upstreamAbortController.abort(new DOMException("Upstream model call timed out.", "TimeoutError"));
-    }, timeoutMs);
+    }, idlePeriodMs);
   };
-  restart();
+  const restart = () => startIdlePeriod(timeoutMs);
+  startIdlePeriod(firstIdlePeriodMs);
   return {
     restart,
     stop: () => clearTimeout(timerHandle),
@@ -434,7 +440,8 @@ const UPSTREAM_ERROR_BODY_MAX_BYTES = 4096;
 
 /**
  * Upstream refusals (400–429, and 424) are not billed, so their reservation drops to 0.
- * Anything else (3xx, 5xx) may have done work, so the worst case stays charged.
+ * Anything else (3xx, 5xx, and no response at all) may have done work, so the worst case
+ * stays charged, also for a failed attempt that was retried (see reconcileAllAttempts).
  * @param {number} upstreamStatus
  */
 function isUnbilledUpstreamRefusal(upstreamStatus) {
@@ -455,6 +462,99 @@ async function readUpstreamErrorCode(upstreamResponse) {
     return typeof errorCode === "string" && /^[A-Za-z0-9_.-]{1,64}$/.test(errorCode) ? errorCode : null;
   } catch {
     return null;
+  }
+}
+
+// Transient upstream failures (gateway errors, or no answer at all) get one more attempt,
+// e.g. Otari's occasional 502 "All upstream providers failed" after about a second. 4xx
+// (429 included) is never retried, and nothing is retried once a 2xx reply has started.
+const UPSTREAM_STATUSES_WORTH_ONE_RETRY = new Set([502, 503, 504]);
+const UPSTREAM_MAX_ATTEMPTS = 2;
+const UPSTREAM_RETRY_BACKOFF_MIN_MS = 300;
+const UPSTREAM_RETRY_BACKOFF_JITTER_MS = 500;
+
+/**
+ * @typedef {{
+ *   upstreamResponse: Response | null,
+ *   upstreamErrorCode: string | null,
+ *   upstreamAbortController: AbortController,
+ *   upstreamIdleTimer: ReturnType<typeof createUpstreamIdleTimer>,
+ *   upstreamAttemptCount: number,
+ *   possiblyBilledFailedAttemptCount: number,
+ * }} UpstreamAttemptResult
+ */
+
+/**
+ * Call the provider, retrying once on a transient failure before anything reaches the
+ * visitor. All attempts share one header deadline (UPSTREAM_TIMEOUT_MS from the first
+ * attempt's start), and a retry only happens while at least half of it is left, so a
+ * request never waits longer for headers than it did without retries.
+ * `upstreamResponse` is null when the last attempt got no response (see
+ * `upstreamIdleTimer.hasTimedOut()`); for a non-2xx response its body has already been
+ * read into `upstreamErrorCode`. No retry once the visitor has gone (`clientSignal`
+ * aborted), checked before and after the backoff.
+ * `possiblyBilledFailedAttemptCount` counts the earlier attempts that, by the rule in
+ * isUnbilledUpstreamRefusal, may have done work (every retried failure today).
+ * @param {ProxyConfig} proxyConfig
+ * @param {Omit<RequestInit, "signal">} upstreamFetchInit
+ * @param {AbortSignal} clientSignal the visitor's request signal
+ * @param {(retryFields: Record<string, unknown>) => void} logUpstreamRetry
+ * @returns {Promise<UpstreamAttemptResult>}
+ */
+async function fetchUpstreamWithOneRetry(proxyConfig, upstreamFetchInit, clientSignal, logUpstreamRetry) {
+  const firstAttemptStartMs = Date.now();
+  let possiblyBilledFailedAttemptCount = 0;
+  for (let upstreamAttemptCount = 1; ; upstreamAttemptCount += 1) {
+    const remainingHeaderWaitMs = proxyConfig.upstreamTimeoutMs - (Date.now() - firstAttemptStartMs);
+    const upstreamAbortController = new AbortController();
+    const upstreamIdleTimer = createUpstreamIdleTimer(upstreamAbortController, proxyConfig.upstreamTimeoutMs, remainingHeaderWaitMs);
+    /** @type {Response | null} */
+    let upstreamResponse = null;
+    /** @type {string | null} */
+    let upstreamErrorCode = null;
+    try {
+      upstreamResponse = await fetch(proxyConfig.upstreamChatCompletionsUrl, { ...upstreamFetchInit, signal: upstreamAbortController.signal });
+    } catch {
+      upstreamIdleTimer.stop();
+    }
+    if (upstreamResponse !== null && (upstreamResponse.status < 200 || upstreamResponse.status > 299)) {
+      // The provider's error body is never passed on (it is not ours and could echo request
+      // details); only its `code` is logged. The idle timer still bounds this read.
+      upstreamErrorCode = await readUpstreamErrorCode(upstreamResponse);
+      upstreamIdleTimer.stop();
+    }
+
+    const failedTransiently = upstreamResponse === null || UPSTREAM_STATUSES_WORTH_ONE_RETRY.has(upstreamResponse.status);
+    const backoffMs = UPSTREAM_RETRY_BACKOFF_MIN_MS + Math.floor(Math.random() * UPSTREAM_RETRY_BACKOFF_JITTER_MS);
+    const headerWaitLeftAfterBackoffMs = proxyConfig.upstreamTimeoutMs - (Date.now() - firstAttemptStartMs) - backoffMs;
+    const attemptResult = {
+      upstreamResponse,
+      upstreamErrorCode,
+      upstreamAbortController,
+      upstreamIdleTimer,
+      upstreamAttemptCount,
+      possiblyBilledFailedAttemptCount,
+    };
+    const shouldRetry =
+      failedTransiently &&
+      upstreamAttemptCount < UPSTREAM_MAX_ATTEMPTS &&
+      headerWaitLeftAfterBackoffMs >= proxyConfig.upstreamTimeoutMs / 2 &&
+      !clientSignal.aborted;
+    if (!shouldRetry) return attemptResult;
+    logUpstreamRetry({
+      failed_attempt: upstreamAttemptCount,
+      failure: upstreamResponse === null ? (upstreamIdleTimer.hasTimedOut() ? "timeout" : "unreachable") : "upstream_status",
+      upstream_status: upstreamResponse?.status ?? null,
+      upstream_error_code: upstreamErrorCode,
+      backoff_ms: backoffMs,
+      elapsed_ms: Date.now() - firstAttemptStartMs,
+    });
+    await new Promise((resolveBackoff) => setTimeout(resolveBackoff, backoffMs));
+    if (clientSignal.aborted) {
+      logUpstreamRetry({ failed_attempt: upstreamAttemptCount, retry_skipped: "client_gone" });
+      return attemptResult;
+    }
+    if (upstreamResponse === null || !isUnbilledUpstreamRefusal(upstreamResponse.status)) possiblyBilledFailedAttemptCount += 1;
   }
 }
 
@@ -557,6 +657,7 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
     effectiveMaxTokens,
     modelPrice,
   );
+  /** @type {Record<string, unknown>} */
   const outcomeFields = { model: requestedModel, stream: isStreaming, reserved_microdollars: reservedMicroDollars };
 
   let reservation;
@@ -582,28 +683,54 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
     }
   };
 
-  const upstreamAbortController = new AbortController();
-  const upstreamIdleTimer = createUpstreamIdleTimer(upstreamAbortController, proxyConfig.upstreamTimeoutMs);
-  /** @type {Response} */
-  let upstreamResponse;
-  try {
-    // Only these headers go upstream: never the visitor's Authorization or cookies. A
-    // redirect is not followed (it would carry the key elsewhere); it counts as an error.
-    upstreamResponse = await fetch(proxyConfig.upstreamChatCompletionsUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: isStreaming ? "text/event-stream" : "application/json",
-        Authorization: `Bearer ${proxyConfig.otariApiKey}`,
+  // Only these headers go upstream: never the visitor's Authorization or cookies. A
+  // redirect is not followed (it would carry the key elsewhere); it counts as an error.
+  // The body is a string, so a retry resends exactly the same bytes.
+  const {
+    upstreamResponse,
+    upstreamErrorCode,
+    upstreamAbortController,
+    upstreamIdleTimer,
+    upstreamAttemptCount,
+    possiblyBilledFailedAttemptCount,
+  } =
+    await fetchUpstreamWithOneRetry(
+      proxyConfig,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: isStreaming ? "text/event-stream" : "application/json",
+          Authorization: `Bearer ${proxyConfig.otariApiKey}`,
+        },
+        body: upstreamRequestBody,
+        redirect: "manual",
       },
-      body: upstreamRequestBody,
-      redirect: "manual",
-      signal: upstreamAbortController.signal,
-    });
-  } catch {
-    upstreamIdleTimer.stop();
+      request.signal,
+      (retryFields) => logStructured({ event: "upstream_retry", visitor_ip_hash: visitorIpHash, model: requestedModel, stream: isStreaming, ...retryFields }),
+    );
+  outcomeFields.upstream_attempts = upstreamAttemptCount;
+
+  /**
+   * One reservation covers every attempt and is reconciled once. A failed attempt that was
+   * retried may still have been billed (same rule as isUnbilledUpstreamRefusal), so each
+   * one adds the worst case on top of the last attempt's cost. That can put recorded spend
+   * over a cap by up to one worst case per retry; the next reserve then refuses.
+   * @param {number | null} lastAttemptMicroDollars null: unknown, the worst case stays charged
+   */
+  const reconcileAllAttempts = (lastAttemptMicroDollars) => {
+    const failedAttemptsMicroDollars = possiblyBilledFailedAttemptCount * reservedMicroDollars;
+    const totalMicroDollars =
+      failedAttemptsMicroDollars === 0
+        ? lastAttemptMicroDollars
+        : (lastAttemptMicroDollars ?? reservedMicroDollars) + failedAttemptsMicroDollars;
+    scheduleReconcile(env, executionContext, reservationId, totalMicroDollars);
+    return totalMicroDollars;
+  };
+
+  if (upstreamResponse === null) {
     // The provider may have started work, so the worst case stays charged.
-    scheduleReconcile(env, executionContext, reservationId, null);
+    reconcileAllAttempts(null);
     if (upstreamIdleTimer.hasTimedOut()) {
       logChatOutcome("upstream_timeout", 504, outcomeFields);
       return plainTextResponse(VISITOR_MESSAGES.upstream_timeout, 504);
@@ -613,11 +740,7 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
   }
 
   if (upstreamResponse.status < 200 || upstreamResponse.status > 299) {
-    // The provider's error body is never passed on (it is not ours and could echo request
-    // details); only its `code` is logged. The idle timer still bounds this read.
-    const upstreamErrorCode = await readUpstreamErrorCode(upstreamResponse);
-    upstreamIdleTimer.stop();
-    scheduleReconcile(env, executionContext, reservationId, isUnbilledUpstreamRefusal(upstreamResponse.status) ? 0 : null);
+    reconcileAllAttempts(isUnbilledUpstreamRefusal(upstreamResponse.status) ? 0 : null);
     const upstreamStatusFields = { ...outcomeFields, upstream_status: upstreamResponse.status, upstream_error_code: upstreamErrorCode };
     if (UPSTREAM_STATUSES_MEANING_SITE_MODEL_UNAVAILABLE.has(upstreamResponse.status)) {
       logChatOutcome("site_model_unavailable", 429, upstreamStatusFields);
@@ -642,7 +765,7 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
       upstreamResponseText = await upstreamResponse.text();
     } catch {
       upstreamIdleTimer.stop();
-      scheduleReconcile(env, executionContext, reservationId, null);
+      reconcileAllAttempts(null);
       const timedOut = upstreamIdleTimer.hasTimedOut();
       logChatOutcome(timedOut ? "upstream_timeout" : "upstream_body_error", timedOut ? 504 : 502, outcomeFields);
       return timedOut
@@ -658,9 +781,13 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
       parsedReply = null;
     }
     const actualMicroDollars = costFromReportedUsage(parsedReply?.usage, modelPrice);
-    scheduleReconcile(env, executionContext, reservationId, actualMicroDollars);
+    const chargedMicroDollars = reconcileAllAttempts(actualMicroDollars);
     logModelMismatch(typeof parsedReply?.model === "string" ? parsedReply.model : null);
-    logChatOutcome("completed", upstreamResponse.status, { ...outcomeFields, actual_microdollars: actualMicroDollars });
+    logChatOutcome("completed", upstreamResponse.status, {
+      ...outcomeFields,
+      actual_microdollars: actualMicroDollars,
+      charged_microdollars: chargedMicroDollars,
+    });
     return new Response(upstreamResponseText, { status: upstreamResponse.status, headers: responseHeaders });
   }
 
@@ -676,9 +803,13 @@ async function handleChatCompletion(request, env, executionContext, proxyConfig,
     upstreamIdleTimer.stop();
     const { usage, replyModel } = sseMetadataReader.finish();
     const actualMicroDollars = costFromReportedUsage(usage, modelPrice);
-    scheduleReconcile(env, executionContext, reservationId, actualMicroDollars);
+    const chargedMicroDollars = reconcileAllAttempts(actualMicroDollars);
     logModelMismatch(replyModel);
-    logChatOutcome(outcome, upstreamResponse.status, { ...outcomeFields, actual_microdollars: actualMicroDollars });
+    logChatOutcome(outcome, upstreamResponse.status, {
+      ...outcomeFields,
+      actual_microdollars: actualMicroDollars,
+      charged_microdollars: chargedMicroDollars,
+    });
   };
 
   const clientStream = new ReadableStream({

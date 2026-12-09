@@ -77,6 +77,16 @@ the caps. Visitors who add their own key go straight to Otari (`byok_router`) in
 - **Upstream timeout** `UPSTREAM_TIMEOUT_MS` (idle time: waiting for headers, then between
   chunks): 504 before headers; mid-stream, the stream is cut. Unreachable or non-2xx
   upstream: 502 (the provider's error body is not passed on; the log has its status).
+- **One retry**: an upstream 502, 503 or 504, or a network error, before any reply reached the
+  browser is retried once after 300-799 ms, within the same `UPSTREAM_TIMEOUT_MS` deadline
+  (only if at least half of it is left), and not if the visitor has disconnected (checked
+  before and after the wait). One reservation and one reconcile per visitor request; the
+  visitor's request counts go up by one. The reconcile charges the last attempt's cost (by
+  the rules above) plus the worst case for each failed attempt, since a 5xx or network error
+  may have been billed. That can put recorded spend over a cap by up to one worst case per
+  retry; the next request is then refused. Logged as `upstream_retry`; `chat_completion`
+  carries `upstream_attempts`, `actual_microdollars` (last attempt) and
+  `charged_microdollars`.
 - **Visitor-facing errors are plain text** (403, 413, 429, 502, 503, 504) so the runtime
   shows them as written; developer errors (400, 404, 405, 500) are OpenAI-style JSON.
 - **Misconfiguration** (missing secret or var): 500 `proxy_not_configured`; the log names the
