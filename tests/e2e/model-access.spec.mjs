@@ -2,14 +2,15 @@
 /* global window -- used inside page.evaluate / addInitScript callbacks, which run in the browser */
 /**
  * Model access: the publisher-funded Worker's plain-text 429 with "Use your own key", a
- * transient 502 recovered with "Try again", and the BYOK path (the key goes to the router
+ * transient 502 recovered with "Try again", one market supplier's asker failing with 502
+ * (that supplier is marked failed at once; results use the other three), and the BYOK path (the key goes to the router
  * directly; the Worker and market supplier origins never see it), on the build's byok_router
  * and on OpenRouter (allowed in every site's connect-src).
  */
 
 import { readDefaultModelFromWranglerConfig } from "../mock-router/scripted-router.mjs";
-import { controlRouter, expect, PROXY_ORIGIN, readRouterRecords, ROUTER_ORIGIN, test, TEST_VISITOR_API_KEY } from "./support/fixtures.mjs";
-import { answerPermissionCards, chooseSampleBid, openTenderLens, readState, waitForRunToSettle } from "./support/tenderlens.mjs";
+import { controlRouter, expect, LOCAL_SITE_ORIGINS, PROXY_ORIGIN, readRouterRecords, ROUTER_ORIGIN, test, TEST_VISITOR_API_KEY } from "./support/fixtures.mjs";
+import { answerPermissionCards, chooseSampleBid, openTenderLens, readState, waitForAgentIdle, waitForRunToSettle } from "./support/tenderlens.mjs";
 
 /** More failures than the runtime could retry within one turn. */
 const PERSISTENT_FAILURE_COUNT = 50;
@@ -60,6 +61,69 @@ test("a transient 502 shows a retry, and 'Try again' completes the check", async
   await answerPermissionCards(page, 4, () => "allow");
   expect(await waitForRunToSettle(page)).toBe("done");
   expect((await readState(page)).results.totals.bidTotalCents).toBe(40035500);
+});
+
+/** How long the scripted bid_checker takes for its step after the askers (a slow model call). */
+const SLOW_BID_CHECKER_STEP_MILLISECONDS = 20_000;
+/** "Within a few seconds" of the failure, for the failed supplier's row and for the results. */
+const FAILED_SUPPLIER_MARKED_WITHIN_MILLISECONDS = 5_000;
+const RESULTS_WITHOUT_FAILED_SUPPLIER_WITHIN_MILLISECONDS = 15_000;
+const ASKER_FAILURE_REASON = "AI provider error, no prices from this market supplier";
+
+test("one market supplier's asker gets HTTP 502: it is marked failed within seconds and results use the other three without waiting for the turn", async ({ page }) => {
+  await openTenderLens(page);
+  await chooseSampleBid(page, "bid-b");
+  // Every model call of Bulkline's asker fails (also after any retry); bid_checker's step after
+  // the askers is slow, so the turn itself keeps running long after the suppliers are done.
+  await controlRouter({
+    failSupplierAskerChatCompletions: { marketSupplierTool: "bulkline_quotes", status: 502 },
+    delayPriceCheckFollowUpRepliesMilliseconds: SLOW_BID_CHECKER_STEP_MILLISECONDS,
+  });
+  await page.locator("#check-start-button").click();
+  await answerPermissionCards(page, 4, () => "allow");
+  const lastCardAnsweredAt = Date.now();
+
+  await expect(page.locator('#view-progress [data-market-supplier-id="bulkline"] .progress-list__status')).toHaveText(`Not completed: ${ASKER_FAILURE_REASON}`, {
+    timeout: FAILED_SUPPLIER_MARKED_WITHIN_MILLISECONDS,
+  });
+  await page.waitForFunction(
+    () => {
+      const state = /** @type {any} */ (window).__tenderLens.store.getState();
+      return state.run.status === "done" && state.fingerprint !== null;
+    },
+    null,
+    { timeout: RESULTS_WITHOUT_FAILED_SUPPLIER_WITHIN_MILLISECONDS },
+  );
+  expect(Date.now() - lastCardAnsweredAt).toBeLessThan(SLOW_BID_CHECKER_STEP_MILLISECONDS);
+  await expect(page.locator(".ns-inputbar"), "the turn was still running when results were shown").toHaveAttribute("data-turn-active", "true");
+
+  const state = await readState(page);
+  expect(state.results.supplierStatuses.map((/** @type {any} */ status) => [status.supplierId, status.status, status.statusReason])).toEqual([
+    ["bulkline", "no_reply", ASKER_FAILURE_REASON],
+    ["umzimvelo-hardware", "used", null],
+    ["cartwheel", "used", null],
+    ["halo-hygiene", "used", null],
+  ]);
+  const runStatusMessage = page.locator("#run-status-message");
+  await expect(runStatusMessage).toContainText("Results are ready: 3 of 4 market suppliers' prices used.");
+  await expect(runStatusMessage).toContainText(`Bulkline Wholesale: ${ASKER_FAILURE_REASON}.`);
+  await expect(page.locator("#view-results")).toContainText("3 of 4 market supplier agents used");
+  const routerRecords = await readRouterRecords();
+  const bulklineAskerCalls = routerRecords.filter((record) => record.role === "supplier_asker" && record.toolNames.includes("bulkline_quotes"));
+  expect(bulklineAskerCalls.length).toBeGreaterThan(0);
+  for (const record of bulklineAskerCalls) expect(record.responseStatus).toBe(502);
+
+  // The slow turn ends later; it changes nothing on the page.
+  await waitForAgentIdle(page);
+  const stateAfterTurn = await readState(page);
+  expect(stateAfterTurn.fingerprint).toEqual(state.fingerprint);
+  expect(stateAfterTurn.results).toEqual(state.results);
+  expect(stateAfterTurn.receipts[LOCAL_SITE_ORIGINS.bulkline]).toBeUndefined();
+
+  // The report states the reason plainly, not "no reply in time".
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
+  await expect(page.locator("#view-report")).toContainText(`Market supplier Bulkline Wholesale: not completed, not used. Reason: ${ASKER_FAILURE_REASON}`);
+  await expect(page.locator("#view-report")).not.toContainText("Bulkline Wholesale: no reply in time");
 });
 
 test("own key (BYOK): the router receives the visitor's key directly; the Worker and market suppliers never do", async ({ page }) => {

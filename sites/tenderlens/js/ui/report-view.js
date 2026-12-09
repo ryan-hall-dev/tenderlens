@@ -684,7 +684,11 @@ function renderChangesAndExclusions(state, results) {
     ...state.suppliers.filter((supplier) => !supplier.included).map((supplier) => `Market supplier ${supplier.name} excluded. Reason: ${supplier.excludeReason ?? "no reason recorded"}`),
     ...results.supplierStatuses
       .filter((status) => UNUSED_SUPPLIER_DESCRIPTIONS[status.status] !== undefined)
-      .map((status) => `Market supplier ${supplierNameFor(state, status.supplierId)}: ${UNUSED_SUPPLIER_DESCRIPTIONS[status.status]}.${status.statusReason ? ` Detail: ${status.statusReason}` : ""}`),
+      .map((status) => {
+        const supplierName = supplierNameFor(state, status.supplierId);
+        if (status.status === "no_reply" && status.statusReason) return `Market supplier ${supplierName}: not completed, not used. Reason: ${status.statusReason}`;
+        return `Market supplier ${supplierName}: ${UNUSED_SUPPLIER_DESCRIPTIONS[status.status]}.${status.statusReason ? ` Detail: ${status.statusReason}` : ""}`;
+      }),
     ...state.excludedMatches.map(
       (excludedMatch) => `Line ${excludedMatch.line}: ${supplierNameFor(state, excludedMatch.supplierId)}'s match ${excludedMatch.sku} excluded from the range. Reason: ${excludedMatch.reason}`,
     ),

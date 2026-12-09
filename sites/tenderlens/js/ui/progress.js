@@ -40,7 +40,7 @@ export function describeMarketSupplierStatus(supplier, state, openPermissionCard
       case "could_not_read_reply":
         return { tone: "red", text: "Couldn't read reply" };
       case "no_reply":
-        return { tone: "red", text: "No reply in time" };
+        return { tone: "red", text: finalStatus.statusReason ? `Not completed: ${finalStatus.statusReason}` : "No reply in time" };
       case "no_delivery":
         return { tone: "grey", text: `Replied · doesn't deliver to ${state.tender?.deliveryTown ?? "the delivery town"}` };
     }
@@ -52,6 +52,8 @@ export function describeMarketSupplierStatus(supplier, state, openPermissionCard
     const matchedCount = receipt.items.filter((item) => item.match === "exact" || item.match === "close").length;
     return { tone: "green", text: `Replied · ${matchedCount} of ${receipt.items.length} matched` };
   }
+  const askFailureReason = state.supplierAskFailureReasons[supplier.origin];
+  if (askFailureReason) return { tone: "red", text: `Not completed: ${askFailureReason}` };
   const approval = state.consent.approvals[supplier.origin];
   if (approval?.choice === "decline") return { tone: "grey", text: "Declined, not used" };
   if (state.run.status === "running" && approval) return { tone: "amber", text: "Asked, waiting for reply" };

@@ -37,6 +37,9 @@ export async function createStoreWithBidB() {
   return store;
 }
 
+/** The host the runtime puts on TenderLens's own trace spans (run, agent), like runtime/engine.js. */
+export const TENDERLENS_TRACE_ORIGIN = "localhost:8080";
+
 /**
  * A fake runtime chat: `#ns-input`, `#ns-send` and `.ns-inputbar[data-turn-active]`, plus the
  * trace. Pressing Send calls `onSend(turnText)`; the test then emits trace events.
@@ -58,7 +61,7 @@ export function createFakeRuntimeChat() {
     startRun(/** @type {string} */ turnText) {
       const runSpanId = `run-span-${++traceSequence}`;
       chat.turnIsActive = true;
-      chat.emit({ kind: "run", phase: "start", id: runSpanId, input: turnText });
+      chat.emit({ kind: "run", phase: "start", id: runSpanId, origin: TENDERLENS_TRACE_ORIGIN, input: turnText });
       return (/** @type {'ok' | 'error'} */ status = "ok") => {
         chat.turnIsActive = false;
         chat.emit({ kind: "run", phase: "end", id: runSpanId, status });

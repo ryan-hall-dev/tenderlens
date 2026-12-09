@@ -29,9 +29,16 @@
  *
  * Control endpoints (tests only):
  * - `GET  /mock-router/records`  every chat request: role, model, Authorization class, body, reply.
- * - `POST /mock-router/reset`    clears records, injected failures and the expected visitor key.
+ * - `POST /mock-router/reset`    clears records, injected failures and delays, and the expected visitor key.
  * - `POST /mock-router/control`  `{failNextChatCompletions?: {status: 429|502, count: n} | null,
- *                                  expectedVisitorBearerToken?: string}` (null clears the failures).
+ *                                  failSupplierAskerChatCompletions?: {marketSupplierTool: string, status: 429|502} | null,
+ *                                  delayPriceCheckFollowUpRepliesMilliseconds?: number | null,
+ *                                  expectedVisitorBearerToken?: string}` (null clears that setting).
+ *   - failSupplierAskerChatCompletions: every model call of the asker for that market supplier
+ *     tool (e.g. "bulkline_quotes") fails with the status, so a retry of it fails too.
+ *   - delayPriceCheckFollowUpRepliesMilliseconds: bid_checker's replies after the askers have
+ *     answered in a "Start the price check." turn are sent this much later (a slow caller
+ *     model step, so the turn keeps running after every supplier is done).
  *
  * The Authorization header is never stored. It is classified as `none`, `worker-dummy-key`
  * (the dummy OTARI_API_KEY the e2e Worker gets), `visitor-byok-key` (the token a test set)
@@ -258,6 +265,12 @@ export function createScriptedRouter({ servedModels = [readDefaultModelFromWrang
   let records = [];
   /** @type {{status: number, remaining: number} | null} */
   let injectedFailure = null;
+  /** @type {{marketSupplierTool: string, status: number} | null} */
+  let supplierAskerFailure = null;
+  /** @type {number | null} */
+  let priceCheckFollowUpDelayMilliseconds = null;
+  /** Replies held back by the delay, dropped on reset. @type {Map<ReturnType<typeof setTimeout>, http.ServerResponse>} */
+  const delayedReplies = new Map();
   /** @type {string | null} */
   let expectedVisitorBearerToken = null;
   let toolCallNumber = 0;
@@ -290,16 +303,32 @@ export function createScriptedRouter({ servedModels = [readDefaultModelFromWrang
       replyText: reply.text ?? null,
     };
     records.push(record);
-    if (injectedFailure !== null && injectedFailure.remaining > 0) {
-      injectedFailure.remaining -= 1;
-      record.responseStatus = injectedFailure.status;
+    /** @param {number} status */
+    const sendInjectedFailure = (status) => {
+      record.responseStatus = status;
       record.replyToolCalls = [];
       record.replyText = null;
-      const failureBody = JSON.stringify({ error: { code: injectedFailure.status === 429 ? "rate_limited" : "upstream_failed", message: "Injected by the e2e router." } });
-      return send(response, injectedFailure.status, "application/json", failureBody);
+      const failureBody = JSON.stringify({ error: { code: status === 429 ? "rate_limited" : "upstream_failed", message: "Injected by the e2e router." } });
+      return send(response, status, "application/json", failureBody);
+    };
+    if (injectedFailure !== null && injectedFailure.remaining > 0) {
+      injectedFailure.remaining -= 1;
+      return sendInjectedFailure(injectedFailure.status);
+    }
+    if (supplierAskerFailure !== null && reply.role === "supplier_asker" && record.toolNames.includes(supplierAskerFailure.marketSupplierTool)) {
+      return sendInjectedFailure(supplierAskerFailure.status);
     }
     const stream = chatRequest.stream !== false;
     const payload = serialiseReply(record.model, reply, Math.ceil(body.length / CHARACTERS_PER_ESTIMATED_TOKEN), stream, () => ++toolCallNumber);
+    const isPriceCheckFollowUp = reply.role === "bid_checker" && /^Start the price check/i.test(record.lastUserText) && toolResultsThisTurn(messages).length > 0;
+    if (priceCheckFollowUpDelayMilliseconds !== null && isPriceCheckFollowUp) {
+      const timer = setTimeout(() => {
+        delayedReplies.delete(timer);
+        send(response, 200, stream ? "text/event-stream" : "application/json", payload);
+      }, priceCheckFollowUpDelayMilliseconds);
+      delayedReplies.set(timer, response);
+      return;
+    }
     return send(response, 200, stream ? "text/event-stream" : "application/json", payload);
   };
 
@@ -316,6 +345,13 @@ export function createScriptedRouter({ servedModels = [readDefaultModelFromWrang
       if (request.method === "POST" && pathname === "/mock-router/reset") {
         records = [];
         injectedFailure = null;
+        supplierAskerFailure = null;
+        priceCheckFollowUpDelayMilliseconds = null;
+        for (const [timer, delayedResponse] of delayedReplies) {
+          clearTimeout(timer);
+          delayedResponse.destroy();
+        }
+        delayedReplies.clear();
         expectedVisitorBearerToken = null;
         return send(response, 200, "application/json", "{}");
       }
@@ -328,6 +364,19 @@ export function createScriptedRouter({ servedModels = [readDefaultModelFromWrang
           if (!INJECTABLE_FAILURE_STATUSES.has(status)) throw new Error(`failNextChatCompletions.status must be one of ${[...INJECTABLE_FAILURE_STATUSES].join(", ")}.`);
           if (!Number.isInteger(count) || count < 1) throw new Error("failNextChatCompletions.count must be a positive integer.");
           injectedFailure = { status, remaining: count };
+        }
+        if (control.failSupplierAskerChatCompletions === null) {
+          supplierAskerFailure = null;
+        } else if (control.failSupplierAskerChatCompletions !== undefined) {
+          const { marketSupplierTool, status } = control.failSupplierAskerChatCompletions;
+          if (typeof marketSupplierTool !== "string" || !marketSupplierTool.endsWith(MARKET_SUPPLIER_TOOL_SUFFIX)) throw new Error(`failSupplierAskerChatCompletions.marketSupplierTool must name a *${MARKET_SUPPLIER_TOOL_SUFFIX} tool.`);
+          if (!INJECTABLE_FAILURE_STATUSES.has(status)) throw new Error(`failSupplierAskerChatCompletions.status must be one of ${[...INJECTABLE_FAILURE_STATUSES].join(", ")}.`);
+          supplierAskerFailure = { marketSupplierTool, status };
+        }
+        if (control.delayPriceCheckFollowUpRepliesMilliseconds !== undefined) {
+          const delay = control.delayPriceCheckFollowUpRepliesMilliseconds;
+          if (delay !== null && (!Number.isInteger(delay) || delay < 1)) throw new Error("delayPriceCheckFollowUpRepliesMilliseconds must be a positive integer or null.");
+          priceCheckFollowUpDelayMilliseconds = delay;
         }
         if (control.expectedVisitorBearerToken !== undefined) {
           if (typeof control.expectedVisitorBearerToken !== "string" || control.expectedVisitorBearerToken === "") throw new Error("expectedVisitorBearerToken must be a non-empty string.");

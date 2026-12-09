@@ -13,10 +13,32 @@ test("a failed run shows market suppliers as not completed, not as no reply in t
   const state = /** @type {any} */ ({
     results: null,
     receipts: {},
+    supplierAskFailureReasons: {},
     consent: { approvals: { [supplier.origin]: { peerOrigin: supplier.origin, requestText: "x", choice: "allow" } } },
     run: { id: "run-1", status: "failed", error: "The site-paid AI model has reached its limit for now." },
   });
   assert.deepEqual(describeMarketSupplierStatus(supplier, state, null), { tone: "red", text: "Not completed" });
+});
+
+test("a market supplier whose asker failed shows the reason while the run waits for the others, and in the results", () => {
+  const supplier = { id: "bulkline", name: "Bulkline Wholesale", origin: "http://localhost:8081", agentName: "bulkline_quotes", included: true, excludeReason: null };
+  const reason = "AI provider error, no prices from this market supplier";
+  const runningState = /** @type {any} */ ({
+    results: null,
+    receipts: {},
+    supplierAskFailureReasons: { [supplier.origin]: reason },
+    consent: { approvals: { [supplier.origin]: { peerOrigin: supplier.origin, requestText: "x", choice: "allow" } } },
+    run: { id: "run-1", status: "running" },
+  });
+  assert.deepEqual(describeMarketSupplierStatus(supplier, runningState, null), { tone: "red", text: `Not completed: ${reason}` });
+  const doneState = /** @type {any} */ ({
+    ...runningState,
+    run: { id: "run-1", status: "done" },
+    results: { supplierStatuses: [{ supplierId: "bulkline", origin: supplier.origin, status: "no_reply", statusReason: reason }], supplierMatchCounts: {}, lines: [] },
+  });
+  assert.deepEqual(describeMarketSupplierStatus(supplier, doneState, null), { tone: "red", text: `Not completed: ${reason}` });
+  const noReplyWithoutReason = /** @type {any} */ ({ ...doneState, results: { ...doneState.results, supplierStatuses: [{ ...doneState.results.supplierStatuses[0], statusReason: null }] } });
+  assert.deepEqual(describeMarketSupplierStatus(supplier, noReplyWithoutReason, null), { tone: "red", text: "No reply in time" });
 });
 
 test("the verify page never prints 'undefined' for a missing record field", () => {

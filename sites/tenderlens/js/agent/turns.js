@@ -13,6 +13,12 @@
  *   compute_fair_range. The receipt tap captures the replies. After the turn, code (not the
  *   model) computes the fair range, the check record and the fingerprint. Every remote call
  *   starts within seconds of the turn starting, far inside the 90 s deadline.
+ * - An asker whose agent run ends in an error (e.g. its model call got HTTP 502; the runtime
+ *   never retries a model call) can't produce a reply in this run: its market supplier is
+ *   marked failed with a reason at once, and is not asked again in this run. Once every
+ *   other asked supplier has replied, the page stops waiting for the turn and computes the
+ *   results from the replies it has, like after the watchdog (the abandoned turn's later
+ *   network calls are declined; a late reply from the failed supplier is ignored).
  * - Turn 2 "Draft clarification request": the model reads the model-safe results and writes
  *   the letter's prose paragraphs through build_report.
  * - Every outcome is published as a `tl:run-status` event with user-safe text.
@@ -116,8 +122,10 @@ export class UnsentChatTextError extends Error {
 
 /**
  * @typedef {object} TurnResult
- * @property {'ok' | 'error' | 'timeout' | 'not_started'} status 'not_started': no matching run
- *   span began within TURN_START_TIMEOUT_MILLISECONDS of pressing Send
+ * @property {'ok' | 'error' | 'timeout' | 'not_started' | 'stopped_waiting'} status 'not_started':
+ *   no matching run span began within TURN_START_TIMEOUT_MILLISECONDS of pressing Send;
+ *   'stopped_waiting': the caller's stopWaitingSignal fired before the turn ended (the
+ *   runtime may still be running it)
  * @property {string} [error] runtime error text (may be a publisher's plain-text refusal)
  * @property {number} durationMilliseconds
  * @property {ModelCallFailure[]} modelCallFailures failed model calls seen during the turn
@@ -133,6 +141,8 @@ export class UnsentChatTextError extends Error {
  * @param {string} options.turnText
  * @param {number} [options.watchdogMilliseconds]
  * @param {number} [options.startTimeoutMilliseconds]
+ * @param {AbortSignal} [options.stopWaitingSignal] resolves with `status: 'stopped_waiting'`
+ *   when it fires, without waiting for the turn to end
  * @param {Pick<Document, "querySelector">} [options.documentRef]
  * @returns {Promise<TurnResult>}
  * @throws {Error} when the chat is not mounted or a turn is already active
@@ -143,6 +153,7 @@ export function startTurnThroughChat({
   turnText,
   watchdogMilliseconds = TURN_WATCHDOG_MILLISECONDS,
   startTimeoutMilliseconds = TURN_START_TIMEOUT_MILLISECONDS,
+  stopWaitingSignal,
   documentRef = document,
 }) {
   const chatInput = /** @type {HTMLInputElement | null} */ (documentRef.querySelector("#ns-input"));
@@ -161,6 +172,7 @@ export function startTurnThroughChat({
     const modelCallFailures = [];
     const finish = (/** @type {Omit<TurnResult, 'durationMilliseconds' | 'modelCallFailures'>} */ outcome) => {
       trace.removeEventListener("event", onTraceEvent);
+      stopWaitingSignal?.removeEventListener("abort", onStopWaiting);
       clearTimeout(watchdogTimer);
       clearTimeout(startTimer);
       resolve({ ...outcome, durationMilliseconds: Date.now() - startedAt, modelCallFailures });
@@ -188,7 +200,9 @@ export function startTurnThroughChat({
       if (chatInput.value.trim() === trimmedTurnText) chatInput.value = "";
       finish({ status: "not_started", error: "The assistant didn't start. Check the AI model settings, then try again." });
     }, startTimeoutMilliseconds);
+    const onStopWaiting = () => finish({ status: "stopped_waiting" });
     trace.addEventListener("event", onTraceEvent);
+    stopWaitingSignal?.addEventListener("abort", onStopWaiting, { once: true });
     chatInput.value = trimmedTurnText;
     sendButton.click();
   });
@@ -266,14 +280,15 @@ export function buildSupplierRequestText(state) {
 
 /**
  * Rates every line from the receipts the tap stored (shared by compute_fair_range, the
- * post-turn step and recalculation, so all three always agree).
+ * post-turn step and recalculation, so all three always agree). A supplier without a reply
+ * whose asker failed gets that failure as its status reason.
  * @param {TenderLensState} state
  * @param {string} expectedRequestText the text sent in this run
  * @returns {FairRangeResult}
  */
 export function computeResultsFromState(state, expectedRequestText) {
   if (state.tender === null || state.schedule === null) throw new Error("Load the tender details and pricing schedule first.");
-  return computeFairRange({
+  const results = computeFairRange({
     lines: state.schedule.lines,
     receiptsByOrigin: state.receipts,
     receiptProblemsByOrigin: state.receiptProblems,
@@ -284,6 +299,77 @@ export function computeResultsFromState(state, expectedRequestText) {
     expectedRequestText,
     deliveryTown: state.tender.deliveryTown,
   });
+  return {
+    ...results,
+    supplierStatuses: results.supplierStatuses.map((supplierStatus) =>
+      supplierStatus.status === "no_reply" && Object.hasOwn(state.supplierAskFailureReasons, supplierStatus.origin)
+        ? { ...supplierStatus, statusReason: state.supplierAskFailureReasons[supplierStatus.origin] }
+        : supplierStatus,
+    ),
+  };
+}
+
+/** Status reasons for a market supplier whose asker agent failed (shown on the page and report). */
+export const SUPPLIER_ASKER_FAILURE_REASONS = Object.freeze({
+  providerError: "AI provider error, no prices from this market supplier",
+  siteFreeLimitReached: "the site's free AI limit was reached, no prices from this market supplier",
+  stepFailed: "the AI step for this market supplier failed, no prices from it",
+});
+
+/** The runtime's model call `keySource` when the site pays for the model (runtime/llm.js). */
+const SITE_PAID_KEY_SOURCE_PREFIX = "none: paid for by this site";
+/** The runtime's message when the model router can't be reached (runtime/provider-error.js). */
+const MODEL_ROUTER_UNREACHABLE_PATTERN = /^Couldn.t connect to the (local )?AI router/;
+/** An HTTP status at the start of an error, as the OpenAI SDK (LangChain runner) writes it. */
+const LEADING_HTTP_STATUS_PATTERN = /^(\d{3})\b/;
+
+/**
+ * Why an asker failed, in words for the visitor, from the asker's failed agent span and the
+ * failed model call inside it (if the failure came from one):
+ * - HTTP 5xx, or the model router couldn't be reached: an AI provider error;
+ * - HTTP 429 on the site-paid model: the site's free limit (with the visitor's own key, a
+ *   429 is their provider's limit, so an AI provider error);
+ * - anything else (no key, a reply the runtime couldn't read, ...): the AI step failed.
+ * @param {{ agentError: string, failedModelCall: { httpStatus?: unknown, error?: unknown, keySource?: unknown } | null }} failure
+ * @returns {string}
+ */
+export function describeSupplierAskerFailure({ agentError, failedModelCall }) {
+  const modelCallError = String(failedModelCall?.error ?? "");
+  const modelCallHttpStatus = Number.isInteger(failedModelCall?.httpStatus) ? Number(failedModelCall?.httpStatus) : null;
+  const leadingStatusMatch = failedModelCall === null ? null : LEADING_HTTP_STATUS_PATTERN.exec(modelCallError);
+  const httpStatus =
+    (failedModelCall === null ? null : httpStatusOfFailure({ httpStatus: modelCallHttpStatus, error: modelCallError })) ??
+    (leadingStatusMatch ? Number(leadingStatusMatch[1]) : null) ??
+    httpStatusOfFailure({ httpStatus: null, error: agentError });
+  if (httpStatus === 429) {
+    const sitePaysForModel = String(failedModelCall?.keySource ?? "").startsWith(SITE_PAID_KEY_SOURCE_PREFIX);
+    return sitePaysForModel ? SUPPLIER_ASKER_FAILURE_REASONS.siteFreeLimitReached : SUPPLIER_ASKER_FAILURE_REASONS.providerError;
+  }
+  if ((httpStatus !== null && httpStatus >= 500) || MODEL_ROUTER_UNREACHABLE_PATTERN.test(modelCallError)) return SUPPLIER_ASKER_FAILURE_REASONS.providerError;
+  return SUPPLIER_ASKER_FAILURE_REASONS.stepFailed;
+}
+
+/**
+ * The TenderLens asker agent for a market supplier (tender_lens.hocon): "bulkline_quotes"
+ * is asked by "ask_bulkline".
+ * @param {Pick<Supplier, "agentName">} supplier
+ */
+export function askerAgentNameFor(supplier) {
+  return `ask_${supplier.agentName.replace(/_quotes$/, "")}`;
+}
+
+/**
+ * The market supplier whose asker agent this trace event shows ending in an error, or null.
+ * Only TenderLens's own agents count (same origin as the turn's run span), so a market
+ * supplier's network, which also runs in this browser, can't mark another supplier failed.
+ * @param {any} traceEvent
+ * @param {{ runOrigin: string | null, suppliers: readonly Supplier[] }} context
+ * @returns {Supplier | null}
+ */
+export function findSupplierWhoseAskerFailed(traceEvent, { runOrigin, suppliers }) {
+  if (traceEvent?.kind !== "agent" || traceEvent.phase !== "end" || traceEvent.status !== "error") return null;
+  if (typeof runOrigin !== "string" || runOrigin === "" || traceEvent.origin !== runOrigin) return null;
+  return suppliers.find((supplier) => askerAgentNameFor(supplier) === traceEvent.agent) ?? null;
 }
 
 /**
@@ -345,7 +431,8 @@ export function describeSupplierIssues(results, suppliers, tapReport) {
           : { code: "could_not_read_reply", supplierId, message: `${supplierName}: couldn't read the reply, so it was not used.` },
       );
     } else if (supplierStatus.status === "no_reply") {
-      issues.push({ code: "missing_receipts", supplierId, message: `${supplierName}: no reply, so no prices from this market supplier.` });
+      const reason = supplierStatus.statusReason ?? "no reply, so no prices from this market supplier";
+      issues.push({ code: "missing_receipts", supplierId, message: `${supplierName}: ${reason}.` });
     }
   }
   return issues;
@@ -438,11 +525,12 @@ export function createTurnOrchestrator({
 
   /**
    * @param {string} turnText
+   * @param {AbortSignal} [stopWaitingSignal]
    * @returns {Promise<TurnResult>}
    */
-  async function runTurn(turnText) {
-    const turnResult = await startTurnThroughChat({ trace, turnText, watchdogMilliseconds, startTimeoutMilliseconds, documentRef });
-    if (turnResult.status === "timeout" && isAgentTurnActive(documentRef)) {
+  async function runTurn(turnText, stopWaitingSignal) {
+    const turnResult = await startTurnThroughChat({ trace, turnText, watchdogMilliseconds, startTimeoutMilliseconds, stopWaitingSignal, documentRef });
+    if ((turnResult.status === "timeout" || turnResult.status === "stopped_waiting") && isAgentTurnActive(documentRef)) {
       declineNetworkCallsUntilTurnEnds = true;
       // The abandoned turn's run span ending lifts the block before any later turn starts.
       const liftBlockWhenTurnEnds = (/** @type {Event} */ event) => {
@@ -484,6 +572,61 @@ export function createTurnOrchestrator({
   }
 
   /**
+   * Runs the price-check turn. A supplier whose asker fails is marked failed at once, with
+   * the reason taken from the failure, and dropped from this turn's suppliers (so a retried
+   * asker gets no request text and no consent). Once every asked supplier has replied,
+   * failed, been declined on a live card or been excluded, with at least one failed, the
+   * page stops waiting for the turn.
+   * @param {string} runId
+   * @param {readonly string[]} askedOrigins the origins allowed on a card for this run
+   * @returns {Promise<TurnResult>}
+   */
+  async function runPriceCheckTurn(runId, askedOrigins) {
+    const stopWaitingController = new AbortController();
+    /** @type {string | null} */
+    let runOrigin = null;
+    /** The latest failed model call inside each agent span, by the agent span's id. */
+    const failedModelCallByAgentSpanId = new Map();
+    const stopWaitingWhenEveryAskedSupplierIsSettled = () => {
+      const state = store.getState();
+      if (state.run.id !== runId || Object.keys(state.supplierAskFailureReasons).length === 0) return;
+      const everyAskedSupplierIsSettled = askedOrigins.every(
+        (origin) =>
+          Object.hasOwn(state.receipts, origin) ||
+          Object.hasOwn(state.receiptProblems, origin) ||
+          Object.hasOwn(state.supplierAskFailureReasons, origin) ||
+          state.consent.approvals[origin]?.choice === "decline" ||
+          !state.suppliers.some((supplier) => supplier.origin === origin && supplier.included),
+      );
+      if (everyAskedSupplierIsSettled) stopWaitingController.abort();
+    };
+    const onTraceEvent = (/** @type {Event} */ event) => {
+      const traceEvent = /** @type {CustomEvent} */ (event).detail;
+      if (traceEvent?.kind === "run" && traceEvent.phase === "start" && runOrigin === null && traceEvent.input === PRICE_CHECK_TURN_TEXT) {
+        runOrigin = typeof traceEvent.origin === "string" ? traceEvent.origin : null;
+        return;
+      }
+      if (traceEvent?.kind === "model_call" && traceEvent.phase === "end" && traceEvent.status === "error" && typeof traceEvent.parent === "string") {
+        failedModelCallByAgentSpanId.set(traceEvent.parent, traceEvent);
+        return;
+      }
+      const supplier = findSupplierWhoseAskerFailed(traceEvent, { runOrigin, suppliers: suppliersToAskThisTurn() });
+      if (supplier === null) return;
+      originsForCurrentTurn = originsForCurrentTurn.filter((origin) => origin !== supplier.origin);
+      const reason = describeSupplierAskerFailure({ agentError: String(traceEvent.error ?? ""), failedModelCall: failedModelCallByAgentSpanId.get(traceEvent.id) ?? null });
+      store.recordSupplierAskFailure(runId, supplier.origin, reason);
+    };
+    const unsubscribeFromStore = store.subscribe(stopWaitingWhenEveryAskedSupplierIsSettled);
+    trace.addEventListener("event", onTraceEvent);
+    try {
+      return await runTurn(PRICE_CHECK_TURN_TEXT, stopWaitingController.signal);
+    } finally {
+      trace.removeEventListener("event", onTraceEvent);
+      unsubscribeFromStore();
+    }
+  }
+
+  /**
    * Turn 1. Starts a run, shows the permission cards, runs the turn, then computes the
    * results, check record and fingerprint in code.
    * @returns {Promise<void>}
@@ -522,7 +665,7 @@ export function createTurnOrchestrator({
         if (consent.allowedOrigins.length > 0) {
           originsForCurrentTurn = consent.allowedOrigins;
           publishRunStatus({ turn, status: "running", runId, message: "Asking market suppliers for delivered prices…" });
-          const turnResult = await runTurn(PRICE_CHECK_TURN_TEXT);
+          const turnResult = await runPriceCheckTurn(runId, consent.allowedOrigins);
           turnFailure = classifyTurnFailure(turnResult, retryPriceCheckEventName);
         }
       } finally {

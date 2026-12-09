@@ -158,6 +158,9 @@ import { DEFAULT_POLICY } from "./policy.js";
  *   receipts that passed findReceiptProblem.
  * @property {Record<string, string>} receiptProblems Why a supplier's reply was rejected, keyed by
  *   origin; current run only. Pass as computeFairRange `receiptProblemsByOrigin`.
+ * @property {Record<string, string>} supplierAskFailureReasons Why a market supplier can no longer
+ *   reply in this run (its asker agent failed, e.g. an AI provider error), keyed by origin;
+ *   current run only. Such a supplier gets no receipt in this run, even a late one.
  * @property {Results|null} results
  * @property {boolean} resultsAreStale True when inputs changed after results were computed.
  * @property {ReportDraft|null} reportDraft
@@ -168,7 +171,7 @@ import { DEFAULT_POLICY } from "./policy.js";
 /**
  * Outcome of actions scoped to a run id. Calls for an old run are ignored, not thrown,
  * because late replies from a previous run are expected and harmless.
- * @typedef {{ applied: true } | { applied: false, reason: 'not_current_run'|'run_not_running'|'supplier_not_included'|'invalid_receipt' }} RunScopedOutcome
+ * @typedef {{ applied: true } | { applied: false, reason: 'not_current_run'|'run_not_running'|'supplier_not_included'|'invalid_receipt'|'supplier_ask_failed'|'supplier_already_replied' }} RunScopedOutcome
  */
 
 /** @typedef {(state: TenderLensState) => void} StateListener */
@@ -348,6 +351,7 @@ const isAlwaysAllowApproval = (approval) => approval.choice === "always";
 const CLEARED_RUN_OUTPUTS = Object.freeze({
   receipts: {},
   receiptProblems: {},
+  supplierAskFailureReasons: {},
   results: null,
   resultsAreStale: false,
   reportDraft: null,
@@ -596,7 +600,9 @@ export function createStore({ suppliers = [], createRunId = () => crypto.randomU
   /**
    * Records a captured `quote_items` receipt for a supplier origin. Ignored (not thrown)
    * when the run is no longer current, isn't running, or the origin isn't an included
-   * supplier. A receipt that fails findReceiptProblem is not stored: its reason goes into
+   * supplier, or the supplier was already marked failed in this run (recordSupplierAskFailure:
+   * a late reply must not change results the page already computed without it).
+   * A receipt that fails findReceiptProblem is not stored: its reason goes into
    * `receiptProblems` (shown as "could not read reply") and `invalid_receipt` is returned,
    * so only valid receipts can reach computeFairRange and the check record.
    * @param {string} runId
@@ -610,6 +616,7 @@ export function createStore({ suppliers = [], createRunId = () => crypto.randomU
     if (state.run.status !== "running") return { applied: false, reason: "run_not_running" };
     const supplier = state.suppliers.find((candidate) => candidate.origin === origin && candidate.included);
     if (!supplier) return { applied: false, reason: "supplier_not_included" };
+    if (Object.hasOwn(state.supplierAskFailureReasons, origin)) return { applied: false, reason: "supplier_ask_failed" };
     if (state.tender === null || state.schedule === null) {
       throw new Error("recordReceipt: a run needs the tender and schedule loaded first.");
     }
@@ -625,6 +632,26 @@ export function createStore({ suppliers = [], createRunId = () => crypto.randomU
       return { applied: false, reason: "invalid_receipt" };
     }
     commit({ receipts: { ...otherReceipts, [origin]: cloneInput(/** @type {Receipt} */ (receipt)) }, receiptProblems: otherProblems });
+    return outcome;
+  }
+
+  /**
+   * Marks an included market supplier as unable to reply in the running run (its asker agent
+   * failed), with a user-safe reason. Ignored when the run is not current or not running, the
+   * origin isn't an included supplier, or a reply (valid or not) was already captured.
+   * @param {string} runId
+   * @param {string} origin
+   * @param {string} reason
+   * @returns {RunScopedOutcome}
+   */
+  function recordSupplierAskFailure(runId, origin, reason) {
+    const outcome = checkCurrentRun(runId);
+    if (!outcome.applied) return outcome;
+    const trimmedReason = requireNonEmptyString(reason, "recordSupplierAskFailure: reason").trim();
+    if (state.run.status !== "running") return { applied: false, reason: "run_not_running" };
+    if (!state.suppliers.some((candidate) => candidate.origin === origin && candidate.included)) return { applied: false, reason: "supplier_not_included" };
+    if (Object.hasOwn(state.receipts, origin) || Object.hasOwn(state.receiptProblems, origin)) return { applied: false, reason: "supplier_already_replied" };
+    commit({ supplierAskFailureReasons: { ...state.supplierAskFailureReasons, [origin]: trimmedReason } });
     return outcome;
   }
 
@@ -760,6 +787,7 @@ export function createStore({ suppliers = [], createRunId = () => crypto.randomU
     startRun,
     markRunRunning,
     recordReceipt,
+    recordSupplierAskFailure,
     finishRun,
     failRun,
     setResults,

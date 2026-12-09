@@ -567,6 +567,57 @@ describe("recordReceipt", () => {
   });
 });
 
+describe("recordSupplierAskFailure", () => {
+  const REASON = "AI provider error, no prices from this market supplier";
+
+  /** A running run with tender and schedule loaded. */
+  function makeRunningStore() {
+    const store = makeStore();
+    store.setTender(TENDER);
+    store.setSchedule(SCHEDULE);
+    const runId = store.startRun();
+    store.markRunRunning(runId);
+    return { store, runId };
+  }
+
+  test("records the reason by origin, and a late receipt from that supplier is refused in this run", () => {
+    const { store, runId } = makeRunningStore();
+    assert.deepEqual(store.recordSupplierAskFailure(runId, BULKLINE_ORIGIN, `  ${REASON} `), { applied: true });
+    assert.deepEqual(store.getState().supplierAskFailureReasons, { [BULKLINE_ORIGIN]: REASON });
+    assert.deepEqual(store.recordReceipt(runId, BULKLINE_ORIGIN, RECEIPT), { applied: false, reason: "supplier_ask_failed" });
+    assert.deepEqual(store.getState().receipts, {});
+    assert.deepEqual(store.getState().receiptProblems, {});
+  });
+
+  test("a new run clears the failure, so the supplier can reply again", () => {
+    const { store, runId } = makeRunningStore();
+    store.recordSupplierAskFailure(runId, BULKLINE_ORIGIN, REASON);
+    const nextRunId = store.startRun();
+    assert.deepEqual(store.getState().supplierAskFailureReasons, {});
+    store.markRunRunning(nextRunId);
+    assert.deepEqual(store.recordReceipt(nextRunId, BULKLINE_ORIGIN, RECEIPT), { applied: true });
+  });
+
+  test("is ignored once the supplier replied, outside a running run, and for excluded or unknown origins", () => {
+    const { store, runId } = makeRunningStore();
+    store.recordReceipt(runId, BULKLINE_ORIGIN, RECEIPT);
+    assert.deepEqual(store.recordSupplierAskFailure(runId, BULKLINE_ORIGIN, REASON), { applied: false, reason: "supplier_already_replied" });
+    store.setSupplierIncluded("cartwheel", false, "Related party");
+    assert.deepEqual(store.recordSupplierAskFailure(runId, CARTWHEEL_ORIGIN, REASON), { applied: false, reason: "supplier_not_included" });
+    assert.deepEqual(store.recordSupplierAskFailure(runId, "http://evil.example", REASON), { applied: false, reason: "supplier_not_included" });
+    assert.deepEqual(store.recordSupplierAskFailure("run-0", BULKLINE_ORIGIN, REASON), { applied: false, reason: "not_current_run" });
+    store.finishRun(runId);
+    store.setSupplierIncluded("cartwheel", true);
+    assert.deepEqual(store.recordSupplierAskFailure(runId, CARTWHEEL_ORIGIN, REASON), { applied: false, reason: "run_not_running" });
+    assert.deepEqual(store.getState().supplierAskFailureReasons, {});
+  });
+
+  test("needs a reason", () => {
+    const { store, runId } = makeRunningStore();
+    assert.throws(() => store.recordSupplierAskFailure(runId, BULKLINE_ORIGIN, " "), /recordSupplierAskFailure: reason must be a non-empty string/);
+  });
+});
+
 describe("results and derived outputs", () => {
   test("setResults validates its shape", () => {
     const store = makeStore();

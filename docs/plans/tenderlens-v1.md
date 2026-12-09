@@ -497,3 +497,10 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Worker `b2959404` + five previews. Real-model judge path, one run: sample button → Start in view and focused → 4 cards → results (R129,474.80, 32%) → 3 chat answers correct and neutral → draft → PDF/letter/record → "Verify this report" (new tab, prefilled) → Matches. 13 clicks; original tab kept its results; no errors, no 4xx (favicon fixed); Developer button hidden.
 - The price check took about 70 s this run (usually about 30 s); one run only, cause not investigated.
 - Spend total $0.316 of $20. Production not deployed.
+
+### 2026-12-09 — Missing-supplier investigation and reliability fixes (approved by Ryan; local only)
+- Mock judge run saw 3 of 4 suppliers. Five staging checks: 4 complete (50-87 s), 1 lost Bulkline: its asker's model call got a provider 502 after 1.1 s, nothing retried, and the page waited until ~78 s.
+- Proxy retries 502/503/504 or a network error once within the same deadline; charged last attempt + one worst case per possibly billed failed attempt (recorded spend may briefly exceed a cap by one worst case per retry). Disconnect check may need Cloudflare's `enable_request_signal` flag to work; not set.
+- Page marks a supplier whose asker failed at once, with a reason by cause (provider error / site's free AI limit / other), and finishes from the others; late replies refused; report says "not completed, not used. Reason: …".
+- Reviewed; gates: lint, typecheck, unit 390, agents 68, e2e 35, conformance, audit 0. Not tried with the real model or on staging yet.
+- Speed: the slow, variable steps are the asker re-typing the request (10-30 s) and the supplier writing its quote (6-27 s). Option 1 (page swaps a placeholder for the exact request text) awaits Ryan's decision.
