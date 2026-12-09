@@ -53,8 +53,8 @@ the caps. Visitors who add their own key go straight to Otari (`byok_router`) in
 - **Budget (reserve, then reconcile)**: before the upstream call the Durable Object reserves
   the worst case (every body byte priced as a prompt token, plus `max_tokens` output) and
   checks `DAILY_SPEND_CAP_MICRODOLLARS` ($5, per UTC day), `TOTAL_SPEND_CAP_MICRODOLLARS`
-  ($20), the per-visitor `PER_VISITOR_DAILY_SPEND_CAP_MICRODOLLARS` (default $0.50, 10% of
-  the daily cap) and the per-visitor `PER_VISITOR_HOURLY_REQUEST_LIMIT` /
+  ($20), the per-visitor `PER_VISITOR_DAILY_SPEND_CAP_MICRODOLLARS` (local default $0.50; $1.50 on staging and
+  production, 30% of the daily cap) and the per-visitor `PER_VISITOR_HOURLY_REQUEST_LIMIT` /
   `PER_VISITOR_DAILY_REQUEST_LIMIT`. A visitor is a full IPv4 address or an IPv6 /64.
   Afterwards it replaces the reservation with the reported usage:
   - completed (streaming or not) with `usage`: actual cost;
@@ -133,8 +133,9 @@ ALLOWED_MODEL_PRICES = { "alibaba/qwen3-30b-a3b-instruct-2507" = { input_microdo
 > `GET /api/v1/models` and its real prices, and set `DEFAULT_MODEL` / `ALLOWED_MODEL_PRICES`
 > to that ID with prices **at or above** Otari's. Never deploy on unconfirmed prices: the
 > caps are only as accurate as these numbers. (Also listed in `docs/deploy.md`.)
- Per-visitor limits (200/hour, 600/day) are first guesses; tune them after
-measuring calls per check.
+ Per-visitor limits: local 200/hour, 600/day; staging and production 600/hour, 2000/day,
+raised for judging (several judges may share one office IP; a price check is about 15
+model calls). The $5/day and $20 total caps still bound spend.
 
 | Environment | Section | Worker | Origins | Upstream |
 | --- | --- | --- | --- | --- |
