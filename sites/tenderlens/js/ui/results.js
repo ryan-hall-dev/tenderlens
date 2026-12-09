@@ -7,7 +7,7 @@
  * worked out here except the median shown in the evidence tiles.
  */
 
-import { roundHalfUpDivide } from "../fair-range.js";
+import { formatPercentAboveTopOfRange, roundHalfUpDivide } from "../fair-range.js";
 import { SETTING_LABELS, hostOf } from "./check.js";
 import { describeMarketSupplierStatus } from "./progress.js";
 import { createElement, createIcon, describeBidForHeading, formatPercentFromBasisPoints, formatRandFromCents } from "./shell.js";
@@ -342,7 +342,7 @@ export function mountResultsView(container, context) {
 function describeVersusTop(line) {
   if (line.rating === "not_checked") return "—";
   if (line.rating === "within_range") return "within";
-  return `+${line.percentAbove}%`;
+  return `+${formatPercentAboveTopOfRange(/** @type {number} */ (line.percentAbove))}`;
 }
 
 /**
@@ -429,7 +429,7 @@ function renderEvidencePanel(panel, state, selectedLine, actions) {
       createEvidenceTile(`+ allowances (${formatPercentFromBasisPoints(allowanceBasisPoints)}%)`, isRated ? `${formatRandFromCents(/** @type {number} */ (line.topCents))} top` : "—"),
       createEvidenceTile(
         "Bid price",
-        `${formatRandFromCents(line.bidUnitCents)}${line.percentAbove !== null ? ` · +${line.percentAbove}%` : ""}`,
+        `${formatRandFromCents(line.bidUnitCents)}${line.percentAbove !== null ? ` · +${formatPercentAboveTopOfRange(line.percentAbove)}` : ""}`,
         presentation.tone,
       ),
     ]),

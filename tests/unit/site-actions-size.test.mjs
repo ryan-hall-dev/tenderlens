@@ -163,6 +163,13 @@ describe("model-visible results size", () => {
     assert.equal(result.lines[0].above_top_of_range_percent, undefined);
   });
 
+  test("a line above the range by under half a percent says '<1%' to the AI model, never '0%'", () => {
+    const line = { ...ratedLine(1, { description: "Bucket", rating: "above_range" }), percentAbove: 0 };
+    const result = bindPageWithResults(resultsFor([/** @type {ReturnType<typeof ratedLine>} */ (/** @type {unknown} */ (line))]))({});
+    assert.equal(result.lines[0].above_top_of_range_percent, "<1%");
+    assert.ok(!JSON.stringify(result).includes('"0%"'));
+  });
+
   test("out-of-date results: the chat context carries no figures, only the note to recalculate or re-check", () => {
     bindPageWithResults(resultsFor([ratedLine(1, { description: "Bucket", rating: "above_range" })]), { resultsAreStale: true });
     const context = /** @type {any} */ (readResultsForChatContext());

@@ -20,6 +20,7 @@
 
 import { findExportRefusal, savedFileNameFor } from "../agent/export.js";
 import { formatClarificationLetterText, renderClarificationLetter, selectLinesNeedingExplanation } from "../agent/letter.js";
+import { formatPercentAboveTopOfRange } from "../fair-range.js";
 import { SAMPLE_BIDS, SETTING_LABELS, hostOf } from "./check.js";
 import { RATING_PRESENTATION } from "./results.js";
 import { UI_EVENT_NAMES, createElement, dispatchUiEvent, formatPercentFromBasisPoints, formatRandFromCents, requireElement } from "./shell.js";
@@ -578,7 +579,7 @@ function renderFlaggedLinesTable(results) {
             createElement("td", { className: "num is-number", text: formatRandFromCents(line.bidUnitCents) }),
             createElement("td", { className: "num is-number", text: formatRandFromCents(/** @type {number} */ (line.topCents)) }),
             createElement("td", { className: "num is-number is-strong", text: formatRandFromCents(/** @type {number} */ (line.amountAboveCents)) }),
-            createElement("td", { className: "report-table__rating", text: `${RATING_PRESENTATION[line.rating].label} (+${line.percentAbove}%)`, attributes: { "data-tone": RATING_PRESENTATION[line.rating].tone } }),
+            createElement("td", { className: "report-table__rating", text: `${RATING_PRESENTATION[line.rating].label} (+${formatPercentAboveTopOfRange(/** @type {number} */ (line.percentAbove))})`, attributes: { "data-tone": RATING_PRESENTATION[line.rating].tone } }),
           ]),
         ),
       ),
@@ -734,7 +735,7 @@ function renderAnnexLine(state, line) {
   const presentation = RATING_PRESENTATION[line.rating];
   const rangeText =
     line.bottomCents !== null && line.topCents !== null ? `range ${formatRandFromCents(line.bottomCents)} – ${formatRandFromCents(line.topCents)}` : "no range";
-  const ratingText = `${presentation.label}${line.percentAbove !== null ? ` (+${line.percentAbove}%)` : ""}`;
+  const ratingText = `${presentation.label}${line.percentAbove !== null ? ` (+${formatPercentAboveTopOfRange(line.percentAbove)})` : ""}`;
   const excludedMatchesForLine = state.excludedMatches.filter((excludedMatch) => excludedMatch.line === line.line);
 
   const comparableRows = line.comparables.map((comparable) =>

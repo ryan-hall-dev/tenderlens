@@ -31,6 +31,11 @@ test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) =
   await expect(resultsView.locator(".results-band__figure")).toHaveText(formatRand(EXPECTED_BID_B.totals.bidTotalCents));
   await expect(resultsView.locator(".amount-card__value")).toHaveText(formatRand(EXPECTED_BID_B.totals.amountAboveCents));
   await expect(resultsView.locator(".line-table tbody tr")).toHaveCount(EXPECTED_BID_B.lines.length);
+  // After a model reply the chat's model badge leaves the hidden pending state and is shown.
+  await expect(page.locator("#agent-app .ns-llmbadge")).toBeVisible();
+  await expect(page.locator("#agent-app .ns-llmbadge")).not.toHaveClass(/\bpending\b/);
+  await expect(page.locator("#agent-app .ns-chat")).toBeVisible();
+  await expect(page.locator("#agent-app #ns-devtoggle")).toBeHidden();
 
   // Fingerprint: shown short code = the store's, and Node recomputes the same hash from the record.
   const nodeFingerprint = await computeFingerprint(state.checkRecord);

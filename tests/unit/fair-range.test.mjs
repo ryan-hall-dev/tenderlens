@@ -8,6 +8,7 @@ import {
   RECEIPT_FORMAT,
   computeFairRange,
   findReceiptProblem,
+  formatPercentAboveTopOfRange,
   roundHalfUpDivide,
 } from "../../sites/tenderlens/js/fair-range.js";
 import { REQUEST_FORMAT_HEADER } from "../../shared/request-format.js";
@@ -339,6 +340,26 @@ describe("rating boundaries", () => {
     // Top 2300: bid 2312 is +0.52% → 1, bid 2311 is +0.48% → 0
     assert.equal(rate(2312).percentAbove, 1);
     assert.equal(rate(2311).percentAbove, 0);
+  });
+});
+
+describe("percent above shown to people and the AI model", () => {
+  it("a line above the top by under half a percent shows <1%, never 0%; the stored value stays 0", () => {
+    const ratedLine = findLine(computeFairRange(syntheticInput({ qty: 30, bidUnitCents: 2301, deliveredInclVatCents: [900, 2000, 3000] })), 1);
+    assert.equal(ratedLine.rating, "above_range");
+    assert.equal(ratedLine.percentAbove, 0);
+    assert.equal(formatPercentAboveTopOfRange(ratedLine.percentAbove), "<1%");
+  });
+
+  it("whole percents show as they are", () => {
+    assert.equal(formatPercentAboveTopOfRange(1), "1%");
+    assert.equal(formatPercentAboveTopOfRange(650), "650%");
+  });
+
+  it("fails fast on anything that is not a stored percent", () => {
+    for (const notAPercent of [null, -1, 0.5, Number.NaN]) {
+      assert.throws(() => formatPercentAboveTopOfRange(/** @type {any} */ (notAPercent)), /non-negative whole percent/);
+    }
   });
 });
 

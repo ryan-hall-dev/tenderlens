@@ -23,6 +23,7 @@
 import { EXPORT_FILE_NAMES, downloadTextFile, exportReportFiles } from "./js/agent/export.js";
 import { checkLetterProseParagraph, formatRandFromCents, renderClarificationLetter, selectLinesNeedingExplanation } from "./js/agent/letter.js";
 import { buildSupplierRequestText, computeResultsFromState } from "./js/agent/turns.js";
+import { formatPercentAboveTopOfRange } from "./js/fair-range.js";
 import { selectModelSafeView } from "./js/state.js";
 
 /** @typedef {import("./js/state.js").TenderLensStore} TenderLensStore */
@@ -155,7 +156,7 @@ function describeLineFullyForModel(resultLine) {
     ...lineForModel,
     ...fairRange,
     above_top_of_range_per_unit: formatRandFromCents(resultLine.bidUnitCents - resultLine.topCents),
-    ...(resultLine.percentAbove === null ? {} : { above_top_of_range_percent: `${resultLine.percentAbove}%` }),
+    ...(resultLine.percentAbove === null ? {} : { above_top_of_range_percent: formatPercentAboveTopOfRange(resultLine.percentAbove) }),
     total_above_fair_range_for_all_units: formatRandFromCents(resultLine.amountAboveCents),
   };
 }

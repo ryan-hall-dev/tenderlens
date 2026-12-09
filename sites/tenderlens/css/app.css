@@ -388,7 +388,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .app-layout .ns-header { border-bottom: 0; padding: var(--space-8) 0 0; flex-wrap: wrap; gap: var(--space-8); }
 .app-layout .ns-title { font-size: 13px; font-weight: 600; color: var(--color-ink-subtle); }
 .app-layout .ns-breadcrumb { font-family: var(--font-number); color: var(--color-ink-subtle); }
-.app-layout .ns-devtoggle { font-size: 13px; min-height: 32px; border-color: var(--color-line-strong); color: var(--color-ink); border-radius: var(--radius-control); }
+/* Technical bits visitors do not need: the runtime's Developer toggle (the trace still opens with ?dev=1)
+   and its neutral "awaiting verification" badge. Error, mock and "real LLM" badges stay visible. */
+.app-layout .ns-devtoggle, .app-layout .ns-llmbadge.pending { display: none; }
 .app-layout .ns-chat { border-color: var(--color-line); border-radius: var(--radius-card); min-height: 320px; }
 .app-layout .ns-composed-app [data-ns-slot="chat"] > .ns-chat, .app-layout[data-ns-layout="composed"] [data-ns-slot="chat"] > .ns-chat { min-height: 320px; }
 .app-layout .ns-msgs { font-size: 14px; line-height: 1.5; }

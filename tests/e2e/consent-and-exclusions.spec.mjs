@@ -121,3 +121,29 @@ test("every permission choice is visible without scrolling when the card opens, 
   }
   expect(await waitForRunToSettle(page)).toBe("done");
 });
+
+// Regression: Bid A without Halo Hygiene puts line 5 one step above the top (R382.00 vs
+// R380.65, +0.35%), whose whole percent rounds to 0 and read as "+0%" everywhere.
+test("a line above the range by under half a percent shows +<1%, never +0%; the stored percent stays 0", async ({ page }) => {
+  await openTenderLens(page);
+  await chooseSampleBid(page, "bid-a");
+  const { outcome } = await runPriceCheck(page, { chooseFor: (supplierName) => (supplierName === HALO_NAME ? "decline" : "allow") });
+  expect(outcome).toBe("done");
+  const lineFive = (await readState(page)).results.lines.find((/** @type {any} */ line) => line.line === 5);
+  expect([lineFive.rating, lineFive.bidUnitCents, lineFive.topCents, lineFive.percentAbove]).toEqual(["above_range", 38200, 38065, 0]);
+
+  const resultsView = page.locator("#view-results");
+  const lineFiveRow = resultsView.locator(".line-table tbody tr", { has: page.locator('button[data-line="5"]') });
+  await expect(lineFiveRow).toContainText("+<1%");
+  await resultsView.locator('button[data-line="5"]').click();
+  const evidencePanel = page.locator("#evidence-panel");
+  await expect(evidencePanel.locator("h2")).toContainText("Evidence · Line 5");
+  await expect(evidencePanel).toContainText("R382.00 · +<1%");
+
+  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  const report = page.locator("#view-report");
+  const reportRowForLineFive = report.locator("tr").filter({ has: page.locator("td:first-child", { hasText: /^5$/ }) }).first();
+  await expect(reportRowForLineFive.locator(".report-table__rating")).toHaveText("Above range (+<1%)");
+  await expect(report).toContainText("Above range (+<1%)");
+  for (const view of [resultsView, report]) expect(await view.innerText()).not.toContain("+0%");
+});

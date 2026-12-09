@@ -163,6 +163,21 @@ export function roundHalfUpDivide(numerator, denominator) {
 }
 
 /**
+ * A line's percentAbove as display text, without the sign: 12 → "12%". A bid above the top
+ * by less than half a percent rounds to 0, which would read as "not above"; it shows "<1%".
+ * Display only: the stored percentAbove (results, check record, fingerprint) stays 0.
+ *
+ * @param {number} percentAbove
+ * @returns {string}
+ */
+export function formatPercentAboveTopOfRange(percentAbove) {
+  if (!Number.isSafeInteger(percentAbove) || percentAbove < 0) {
+    throw new Error(`formatPercentAboveTopOfRange needs a non-negative whole percent, got ${percentAbove}.`);
+  }
+  return percentAbove === 0 ? "<1%" : `${percentAbove}%`;
+}
+
+/**
  * @param {unknown} value
  * @returns {value is number}
  */

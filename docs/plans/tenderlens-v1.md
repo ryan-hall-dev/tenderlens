@@ -482,3 +482,8 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Permission card: all three choices visible at 390x844, 390x664, 1280x650, 320x568. Draft and check record download worked once. No page errors (favicon 404 excluded).
 - Spend total $0.254 of $20.
 - Open minor: favicon; "+0%" label; runtime "Developer" button and badge; chat repeats a visitor's word "overcharge" back. Production not deployed.
+
+### 2026-12-09 — Four small presentation fixes (approved by Ryan; local only)
+- Favicon on all five sites; "+0%" now "+<1%" (display only, stored value unchanged); runtime Developer button and pending badge hidden by site CSS (trace still via `?dev=1`); chat avoids "overcharge" (real model, 3 chats, 15/15, money figures still correct).
+- Gates: lint, typecheck, unit 356, agents 68, e2e 26, conformance, audit 0. Spend ~$0.11 local.
+- Open: "0% of the bid total" has the same rounding issue; UX audit items 1-9 await Ryan's choice. Staging still `7586028`.

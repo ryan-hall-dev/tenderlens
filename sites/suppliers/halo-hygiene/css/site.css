@@ -268,8 +268,11 @@ a:hover { color: var(--brand-hover); }
 #agent-app .ns-widget label { margin: 0; }
 #agent-app button { margin: 0; }
 #agent-app .ns-w-choice { color: var(--ns-fg); }
-#agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover { background: transparent; }
+/* Technical bits visitors do not need: the runtime's Developer toggle (the trace still opens with ?dev=1)
+   and its neutral "awaiting verification" badge. Error, mock and "real LLM" badges stay visible. */
+#agent-app .ns-devtoggle,
+#agent-app .ns-llmbadge.pending { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
