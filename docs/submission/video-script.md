@@ -1,30 +1,36 @@
 # TenderLens: 2-minute video script
 
-Target length **1:55**, so it stays under 2:00. Narration is about 240 words, and spoken numbers take longer than they look, so time a read-through first.
+Target length **1:55**, so it stays under 2:00. Narration is about 225 words, which reads in roughly 1:45 at a calm pace with pauses on the screen changes. Spoken numbers take longer than they look, so time a read-through first.
+
+**The thread.** Follow one flagged line from start to finish: **line 1 of sample Bid B, a 10 L plastic bucket, 120 units, bid at R412.00**. Judges see it go to the market supplier agents (permission card), come back as four prices (evidence panel), be rated by fixed rules, and appear in the clarification draft. That shows exactly what the open agent network contributed.
 
 ## Before recording
 
-- Use the deployed site (https://tenderlens-e9e.pages.dev) or a local run **with the real model** (see README). The scripted stand-in is not for the video.
-- Chrome, window 1440×900, zoom 100%. Hide bookmarks, other tabs and notifications. Show no keys, names or email addresses.
-- Start fresh: reload the page, and if you used "Always allow", choose "Forget “always allow” choices" in AI model settings.
-- Do one full practice run. Have a second tab open on `verify.html`.
-- Record the whole flow in one take, then cut the waiting. A check takes about 30 seconds (up to about 40); drafting takes about 10.
-- The fingerprint is different on every run. Copy it from your own report.
-- Each file must be downloaded from this run. Delete older `check-record-*.json` files first; the file name carries the check's date and short code.
+- Use production: https://tenderlens-e9e.pages.dev (real model, no local run). A check takes about 25 seconds there (21-30 measured), so cut the wait. Drafting takes about 10 seconds.
+- The per-visitor limit (600 checks an hour) is not a concern for practice runs.
+- Chrome, window 1440×900, zoom 100%. Close everything else: other tabs, bookmarks bar, notifications, chat apps. Show no keys, names or email addresses.
+- Start fresh: open a new window on the site. If you used "Always allow", choose "Forget “always allow” choices" in AI model settings first.
+- Delete older `check-record-*.json` files from your Downloads folder. The file name carries the check's date and short code, so you want to pick this run's file.
+- Do one full practice run to know where each button is. The fingerprint differs on every run; "Verify this report" fills it in for you, so there is nothing to copy.
+- Record in one take and cut the waits afterwards.
 
 ## Beats
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:16 | "How it works" page, the three figures | "South African municipalities incurred 40 billion rand of irregular expenditure in one year. Price matters too: the Auditor-General found one metro paid 552 rand for goggles that Treasury priced at 71 rand 25." |
-| 0:16–0:27 | Check a bid. Click "Try it with a sample bid". Pause on Bid B, R400,355.00. Click "Start price check" | "A bid evaluation committee sees every price, before the award. This is TenderLens, with a fictional bid of just over 400 thousand rand." |
-| 0:27–0:46 | First permission card. Point to "Exactly what will be sent" and "Not sent". Click Allow on all four (speed up cards 2–4) | "Its agent wants prices from four market supplier websites. Before each one, I see exactly what is sent: items, quantities and the town. Never the bidder, the bid prices or the tender number." |
-| 0:46–0:51 | Progress list. **CUT** here to the results. Caption: "About 30 seconds later" | "Each market supplier's own agent quotes from its own catalogue, in my browser." |
-| 0:51–1:05 | Results: the four summary cards (3, 2, 14, 1), then **R129,474.80** and **32%** | "Fixed rules, not the AI, rate every line. Three lines are significantly above, two above. 129 thousand rand sits above the fair range: 32 percent of the bid." |
-| 1:05–1:19 | Evidence panel for line 1 (already open below the table): four market suppliers, the calculation tiles, R412.00, +650% | "This bucket is bid at 412 rand. Delivered prices start at 38 rand 70, and the top of the fair range, with allowances, is 54 rand 91. The bidder is asked to explain." |
-| 1:19–1:35 | Click "Draft clarification request". **CUT** the wait. Show the letter, then the approval box: "Save report (PDF)" (save the PDF in the print dialog), then "Download check record" | "The agent drafts a neutral request. Code adds the names and prices, so the AI never sees the bidder's name. Nothing downloads until I approve, and nothing is sent to the bidder." |
-| 1:35–1:44 | Verify tab: paste the fingerprint, choose the `check-record-….json` (not the PDF), click Verify, show "Matches the fingerprint you entered" | "A fingerprint and check record let an auditor confirm what this report was based on." |
-| 1:44–1:55 | `conformance.html` with results passing (click "Run all checks" beforehand and approve when asked), then the footer disclaimer | "Five open agentic websites, a closed list of approved partners, and a conformance page you can run yourself. Everything here is fictional demo data. TenderLens supports the decision; the committee makes it." |
+| 0:00–0:16 | "How it works" page, the three figures. Put the source on screen: "AGSA, reported by Sowetan, 30 June 2021" | "South African municipalities incurred 40 billion rand of irregular expenditure in one year. And price matters: the Auditor-General found one metro paid 552 rand for goggles that Treasury priced at 71 rand 25." |
+| 0:16–0:28 | Check a bid. Click "Try it with a sample bid"; the page scrolls to "Start price check" ("Ready: Bid B loaded"). Click it | "A bid evaluation committee sees every price. This is TenderLens, with a fictional 400 thousand rand bid. I'll follow one line: a ten-litre bucket, bid at 412 rand." |
+| 0:28–0:44 | First permission card. Point to line 1 (`1|120|Bucket, plastic, 10 L…`) in "Exactly what will be sent", then the "Sent" and "Not sent" boxes. Click Allow on all four (speed up cards 2–4) | "Its agent asks four market supplier websites for prices. Before each one, I see exactly what is sent: the bucket's description, quantity and town. Never the bidder, the prices or the tender number." |
+| 0:44–0:52 | Progress list. **CUT** the wait to the results. Caption: "About 25 seconds later" | "Each market supplier's own agent matches the bucket from its own website and quotes, in my browser." |
+| 0:52–1:04 | Results: the four summary cards (3, 2, 14, 1), then **R129,474.80** and **32%**. Line 1 is highlighted in the table | "Fixed rules, not the AI, rate every line. Three are significantly above, two above: 129 thousand rand over the fair range, 32 percent of the bid." |
+| 1:04–1:24 | Click line 1. Evidence panel: the four matched products and delivered prices (R38.70, R44.99, R50.51, R51.08), then the tiles: lowest R38.70, median R47.75, top R54.91 (+15% allowances), bid R412.00 · +650%, then "R42,850.80 across 120 units" | "Four suppliers matched the bucket, delivered from 38 rand 70 to 51 rand 08. The median plus allowances puts the top of the fair range at 54 rand 91. The bid is 650 percent above: 42 thousand rand over, for 120 buckets." |
+| 1:24–1:35 | Back on results, click "Draft clarification request" (it drafts and opens the report). **CUT** the wait. Show the letter listing line 1, then the "Approve before export" box: "Save report (PDF)", "Download clarification request", "Download check record" (click the record button) | "The agent drafts a neutral request that lists the bucket. Nothing downloads until I approve, and nothing goes to the bidder." |
+| 1:35–1:44 | Click "Verify this report": Verify opens in a new tab with the fingerprint filled in. Choose the `check-record-….json` (not the PDF), click Verify, show "Matches the fingerprint you entered" | "Verify opens with the fingerprint filled in. I choose the check record, and it matches." |
+| 1:44–1:55 | End on the footer disclaimer ("Decision support only; the committee decides… All organisations are fictional") or the `conformance.html` page showing 9 of 9 passed | "Fictional data. TenderLens supports the decision; the committee makes it." |
+
+## Where the agents show up
+
+Say it in the narration, do not add a slide: each market supplier's own agent, from its own website, matches and quotes in the visitor's browser (beat 4), and fixed rules, not the AI, rate the line (beat 5). The permission card and the evidence panel are the proof on screen.
 
 ## Wording on camera
 
@@ -35,4 +41,4 @@ Target length **1:55**, so it stays under 2:00. Narration is about 240 words, an
 
 ## If you run long
 
-Fill in the verify form before recording that beat and show only the result, then shorten the opening. Keep the permission card, the figures, the evidence and the approval.
+Cut in this order: the conformance page at the end, the opening statistics to one sentence, then the verify beat (show only the "Matches" result). Keep the permission card with line 1, the evidence panel for line 1, the draft and the approval box.
