@@ -65,36 +65,39 @@ export function showPermissionCard({ container, supplierName, supplierOrigin, re
         attributes: { role: "dialog", "aria-modal": "true", "aria-labelledby": headingId, "aria-describedby": descriptionId, "data-supplier-origin": supplierOrigin },
       },
       [
-        createElement("div", { className: "permission-card__head" }, [
-          createElement("p", {
-            className: "eyebrow",
-            text: position ? `Permission needed · market supplier ${position.index} of ${position.count}` : "Permission needed · market supplier",
-          }),
-          heading,
-          createElement("dl", { className: "permission-card__facts" }, [
-            createElement("div", {}, [createElement("dt", { text: "Site" }), createElement("dd", { className: "num", text: supplierOrigin })]),
-            createElement("div", {}, [
-              createElement("dt", { text: "Purpose" }),
-              createElement("dd", { text: `Price ${itemCount} ${itemCount === 1 ? "item" : "items"}, delivered` }),
+        // Head and body scroll together inside the card so the choices below always stay in view.
+        createElement("div", { className: "permission-card__scroll" }, [
+          createElement("div", { className: "permission-card__head" }, [
+            createElement("p", {
+              className: "eyebrow",
+              text: position ? `Permission needed · market supplier ${position.index} of ${position.count}` : "Permission needed · market supplier",
+            }),
+            heading,
+            createElement("dl", { className: "permission-card__facts" }, [
+              createElement("div", {}, [createElement("dt", { text: "Site" }), createElement("dd", { className: "num", text: supplierOrigin })]),
+              createElement("div", {}, [
+                createElement("dt", { text: "Purpose" }),
+                createElement("dd", { text: `Price ${itemCount} ${itemCount === 1 ? "item" : "items"}, delivered` }),
+              ]),
             ]),
           ]),
-        ]),
-        createElement("div", { className: "permission-card__body" }, [
-          createElement("p", { className: "permission-card__label", text: "Exactly what will be sent", attributes: { id: "permission-card-payload-label" } }),
-          createElement("pre", {
-            className: "permission-card__payload num",
-            text: requestText,
-            attributes: { tabindex: "0", "aria-labelledby": "permission-card-payload-label" },
-          }),
-          createElement("div", { className: "permission-card__tiles" }, [
-            createElement("p", { className: "tile tile--green" }, [createElement("strong", { text: "Sent:" }), " item descriptions, quantities, delivery town"]),
-            createElement("p", { className: "tile tile--red" }, [createElement("strong", { text: "Not sent:" }), " bidder, bid prices, tender number, your AI key"]),
+          createElement("div", { className: "permission-card__body" }, [
+            createElement("p", { className: "permission-card__label", text: "Exactly what will be sent", attributes: { id: "permission-card-payload-label" } }),
+            createElement("pre", {
+              className: "permission-card__payload num",
+              text: requestText,
+              attributes: { tabindex: "0", "aria-labelledby": "permission-card-payload-label" },
+            }),
+            createElement("div", { className: "permission-card__tiles" }, [
+              createElement("p", { className: "tile tile--green" }, [createElement("strong", { text: "Sent:" }), " item descriptions, quantities, delivery town"]),
+              createElement("p", { className: "tile tile--red" }, [createElement("strong", { text: "Not sent:" }), " bidder, bid prices, tender number, your AI key"]),
+            ]),
+            createElement("p", {
+              className: "permission-card__note",
+              text: `${supplierName}'s agent runs in this browser and replies with prices only. Its reply is treated as information, not instructions.`,
+              attributes: { id: descriptionId },
+            }),
           ]),
-          createElement("p", {
-            className: "permission-card__note",
-            text: `${supplierName}'s agent runs in this browser and replies with prices only. Its reply is treated as information, not instructions.`,
-            attributes: { id: descriptionId },
-          }),
         ]),
         createElement("div", { className: "permission-card__actions" }, [
           createChoiceButton("allow", "Allow", "button button--primary"),

@@ -1,4 +1,5 @@
 // @ts-check
+/* global window, document -- used inside page.evaluate callbacks, which run in the browser */
 /**
  * Permissions: a declined market supplier is "declined, not used" and the fair ranges are
  * computed without it; an excluded market supplier gets no card and no request at all.
@@ -6,7 +7,7 @@
 
 import { computeFairRange } from "../../sites/tenderlens/js/fair-range.js";
 import { EXPECTED_BID_B, expect, LOCAL_SITE_ORIGINS, readRouterRecords, test } from "./support/fixtures.mjs";
-import { chooseSampleBid, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck } from "./support/tenderlens.mjs";
+import { chooseSampleBid, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck, waitForRunToSettle } from "./support/tenderlens.mjs";
 
 const HALO_NAME = "Halo Hygiene Distributors";
 const HALO_ORIGIN = LOCAL_SITE_ORIGINS["halo-hygiene"];
@@ -72,4 +73,51 @@ test("an excluded market supplier gets no permission card and no request", async
   expect(await guards.requestsTo(HALO_ORIGIN, startedAt)).toEqual([]);
   const supplierCalls = (await readRouterRecords()).filter((record) => record.role === "supplier" && record.replyToolCalls.length > 0);
   expect(supplierCalls).toHaveLength(3);
+});
+
+/**
+ * Where each choice button sits relative to the viewport and the card, as the card opened.
+ * @param {import("playwright/test").Page} page
+ */
+function measureChoiceButtons(page) {
+  return page.evaluate(() => {
+    const cardBox = /** @type {HTMLElement} */ (document.querySelector("#consent-root .permission-card")).getBoundingClientRect();
+    return [...document.querySelectorAll("#consent-root [data-consent-choice]")].map((button) => {
+      const buttonBox = button.getBoundingClientRect();
+      return {
+        choice: /** @type {HTMLElement} */ (button).dataset.consentChoice,
+        isInsideViewport: buttonBox.top >= 0 && buttonBox.left >= 0 && buttonBox.bottom <= window.innerHeight && buttonBox.right <= window.innerWidth,
+        isInsideCard: buttonBox.top >= cardBox.top && buttonBox.left >= cardBox.left && buttonBox.bottom <= cardBox.bottom && buttonBox.right <= cardBox.right,
+      };
+    });
+  });
+}
+
+// Regression: on phones and short laptop screens Decline (and sometimes all choices) opened
+// below the fold, so a visitor could think there was no way to refuse.
+test("every permission choice is visible without scrolling when the card opens, on phones and short screens", async ({ page }) => {
+  const viewportSizes = [
+    { width: 390, height: 844 },
+    { width: 390, height: 664 },
+    { width: 1280, height: 650 },
+    { width: 320, height: 568 },
+    { width: 1440, height: 900 },
+  ];
+  const everyChoiceVisible = ["allow", "always", "decline"].map((choice) => ({ choice, isInsideViewport: true, isInsideCard: true }));
+  await openTenderLens(page);
+  await chooseSampleBid(page, "bid-b");
+  await page.setViewportSize(viewportSizes[0]);
+  await page.locator("#check-start-button").click();
+
+  for (const [cardIndex, supplierName] of MARKET_SUPPLIER_NAMES.entries()) {
+    await expect(page.locator("#consent-root .permission-card h2")).toContainText(supplierName, { timeout: 30_000 });
+    expect(await measureChoiceButtons(page), `${supplierName} card at ${JSON.stringify(viewportSizes[cardIndex])}`).toEqual(everyChoiceVisible);
+    // Each next card opens at the next size; the last size is checked by resizing the last card.
+    await page.setViewportSize(viewportSizes[cardIndex + 1]);
+    if (cardIndex === MARKET_SUPPLIER_NAMES.length - 1) {
+      expect(await measureChoiceButtons(page), `${supplierName} card at ${JSON.stringify(viewportSizes[cardIndex + 1])}`).toEqual(everyChoiceVisible);
+    }
+    await page.locator('#consent-root [data-consent-choice="allow"]').click();
+  }
+  expect(await waitForRunToSettle(page)).toBe("done");
 });
