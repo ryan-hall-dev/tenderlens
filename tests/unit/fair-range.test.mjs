@@ -8,6 +8,7 @@ import {
   RECEIPT_FORMAT,
   computeFairRange,
   findReceiptProblem,
+  formatAmountAbovePercentOfBidTotal,
   formatPercentAboveTopOfRange,
   roundHalfUpDivide,
 } from "../../sites/tenderlens/js/fair-range.js";
@@ -359,6 +360,30 @@ describe("percent above shown to people and the AI model", () => {
   it("fails fast on anything that is not a stored percent", () => {
     for (const notAPercent of [null, -1, 0.5, Number.NaN]) {
       assert.throws(() => formatPercentAboveTopOfRange(/** @type {any} */ (notAPercent)), /non-negative whole percent/);
+    }
+  });
+});
+
+describe("amount above as a share of the bid total, shown to people and the AI model", () => {
+  it("a small non-zero amount that rounds to 0% shows <1%; the stored percent stays 0", () => {
+    // Bid A line 5 alone: R81.00 of R272,977.50 is 0.03%.
+    const totals = { amountAboveCents: 8100, amountAbovePercentOfBidTotal: roundHalfUpDivide(8100 * 100, 27297750) };
+    assert.equal(totals.amountAbovePercentOfBidTotal, 0);
+    assert.equal(formatAmountAbovePercentOfBidTotal(totals), "<1%");
+  });
+
+  it("nothing above the range stays 0%; whole percents show as they are", () => {
+    assert.equal(formatAmountAbovePercentOfBidTotal({ amountAboveCents: 0, amountAbovePercentOfBidTotal: 0 }), "0%");
+    assert.equal(formatAmountAbovePercentOfBidTotal({ amountAboveCents: 288480, amountAbovePercentOfBidTotal: 1 }), "1%");
+    assert.equal(formatAmountAbovePercentOfBidTotal({ amountAboveCents: 12947480, amountAbovePercentOfBidTotal: 32 }), "32%");
+  });
+
+  it("fails fast on totals that are not whole non-negative numbers", () => {
+    for (const [amountAboveCents, amountAbovePercentOfBidTotal] of [[null, 0], [-1, 0], [100, 0.5], [100, Number.NaN]]) {
+      assert.throws(
+        () => formatAmountAbovePercentOfBidTotal(/** @type {any} */ ({ amountAboveCents, amountAbovePercentOfBidTotal })),
+        /whole non-negative totals/,
+      );
     }
   });
 });

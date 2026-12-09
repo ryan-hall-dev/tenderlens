@@ -140,7 +140,7 @@ test("a line above the range by under half a percent shows +<1%, never +0%; the 
   await expect(evidencePanel.locator("h2")).toContainText("Evidence · Line 5");
   await expect(evidencePanel).toContainText("R382.00 · +<1%");
 
-  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   const report = page.locator("#view-report");
   const reportRowForLineFive = report.locator("tr").filter({ has: page.locator("td:first-child", { hasText: /^5$/ }) }).first();
   await expect(reportRowForLineFive.locator(".report-table__rating")).toHaveText("Above range (+<1%)");

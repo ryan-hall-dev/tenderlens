@@ -20,10 +20,10 @@
 
 import { findExportRefusal, savedFileNameFor } from "../agent/export.js";
 import { formatClarificationLetterText, renderClarificationLetter, selectLinesNeedingExplanation } from "../agent/letter.js";
-import { formatPercentAboveTopOfRange } from "../fair-range.js";
+import { formatAmountAbovePercentOfBidTotal, formatPercentAboveTopOfRange } from "../fair-range.js";
 import { SAMPLE_BIDS, SETTING_LABELS, hostOf } from "./check.js";
 import { RATING_PRESENTATION } from "./results.js";
-import { UI_EVENT_NAMES, createElement, dispatchUiEvent, formatPercentFromBasisPoints, formatRandFromCents, requireElement } from "./shell.js";
+import { UI_EVENT_NAMES, createElement, dispatchUiEvent, formatPercentFromBasisPoints, formatRandFromCents, requireElement, setLinkOpensInNewTab } from "./shell.js";
 
 /** @typedef {import("../state.js").TenderLensStore} TenderLensStore */
 /** @typedef {import("../state.js").TenderLensState} TenderLensState */
@@ -265,6 +265,7 @@ export function mountReportView({ store, exportReportFiles }) {
     approval.setFileBlocker(approval.recordButton, recordBlocker);
     approval.setRecordFileName(sharedBlocker === null && recordBlocker === null ? savedFileNameFor(state, CHECK_RECORD_FILE_NAME) : null);
     approval.copyButton.disabled = !letterAvailable || state.resultsAreStale;
+    approval.setVerifyFingerprint(sharedBlocker === null && state.fingerprint ? state.fingerprint.fullHash : null);
   }
 
   /** @param {TenderLensState} state */
@@ -272,6 +273,10 @@ export function mountReportView({ store, exportReportFiles }) {
     const hasDraft = state.reportDraft !== null;
     const nothingToExplain = state.results !== null && selectLinesNeedingExplanation(state.results).length === 0;
     draftActions.hidden = hasDraft || nothingToExplain;
+    // One primary next step: drafting while it is still to do, then the downloads.
+    const draftIsTheNextStep = !draftActions.hidden;
+    draftButton.className = draftIsTheNextStep ? "button button--primary" : "button button--secondary";
+    approval.setDownloadButtonsArePrimary(!draftIsTheNextStep);
     draftButton.disabled = !canDraft(state) || draftTurnIsRunning;
     draftNote.textContent = draftTurnIsRunning
       ? "The agent is drafting the neutral paragraphs…"
@@ -355,6 +360,18 @@ function findFileBlocker(state, fileName) {
   return findExportRefusal({ store: { getState: () => state }, fileNames: [fileName] });
 }
 
+/**
+ * A link to verify.html that opens in a new tab, so the report stays on screen.
+ * @param {string} href
+ * @param {string} text
+ * @returns {HTMLAnchorElement}
+ */
+function createVerifyLink(href, text) {
+  const link = /** @type {HTMLAnchorElement} */ (createElement("a", { text, attributes: { href } }));
+  setLinkOpensInNewTab(link, true);
+  return link;
+}
+
 // ---------------------------------------------------------------------------
 // Approval box
 // ---------------------------------------------------------------------------
@@ -385,6 +402,18 @@ function createApprovalBox() {
   const recordRow = createDownloadRow("report-download-record", "Download check record", "");
   const recordDescriptionSuffix = "Verify a report needs this check record (.json), not the PDF.";
   const copyButton = /** @type {HTMLButtonElement} */ (createElement("button", { className: "button button--secondary", text: "Copy request text", attributes: { type: "button" } }));
+  const verifyLink = createVerifyLink("verify.html", "Verify this report");
+  verifyLink.id = "report-verify-link";
+  verifyLink.classList.add("link-strong");
+  verifyLink.setAttribute("aria-describedby", "report-verify-help");
+  const verifyRow = createElement("p", { className: "approval-box__verify" }, [
+    verifyLink,
+    createElement("span", {
+      className: "field-help approval-box__verify-help",
+      text: "Opens Verify a report with this report's fingerprint filled in. Choose the check record you downloaded.",
+      attributes: { id: "report-verify-help" },
+    }),
+  ]);
   const sharedBlockerText = createElement("p", { className: "field-help", attributes: { id: "report-approval-blocker" } });
   const message = createElement("p", { className: "approval-box__message", attributes: { role: "status" } });
 
@@ -397,11 +426,13 @@ function createApprovalBox() {
     createElement("ul", { className: "approval-box__downloads", attributes: { "aria-label": "Files to save" } }, [reportRow.row, requestRow.row, recordRow.row]),
     sharedBlockerText,
     createElement("div", { className: "button-row approval-box__actions" }, [copyButton]),
+    verifyRow,
     message,
   ]);
 
+  const downloadRows = [reportRow, requestRow, recordRow];
   /** @type {Map<HTMLButtonElement, HTMLElement>} */
-  const blockerByButton = new Map([reportRow, requestRow, recordRow].map((downloadRow) => [downloadRow.button, downloadRow.blocker]));
+  const blockerByButton = new Map(downloadRows.map((downloadRow) => [downloadRow.button, downloadRow.blocker]));
   return {
     element,
     reportButton: reportRow.button,
@@ -421,6 +452,15 @@ function createApprovalBox() {
       const blockerText = /** @type {HTMLElement} */ (blockerByButton.get(button));
       blockerText.textContent = blocker ?? "";
       blockerText.hidden = blocker === null;
+    },
+    /** @param {boolean} downloadButtonsArePrimary false while drafting the request is the next step */
+    setDownloadButtonsArePrimary(downloadButtonsArePrimary) {
+      for (const downloadRow of downloadRows) downloadRow.button.className = downloadButtonsArePrimary ? "button button--primary" : "button button--secondary";
+    },
+    /** @param {string | null} fullHash the report's fingerprint, or null while it isn't ready */
+    setVerifyFingerprint(fullHash) {
+      verifyRow.hidden = fullHash === null;
+      if (fullHash !== null) verifyLink.href = `verify.html?fingerprint=${encodeURIComponent(fullHash)}`;
     },
     /** @param {string | null} savedFileName the name the check record will be saved under, when known */
     setRecordFileName(savedFileName) {
@@ -542,7 +582,7 @@ function describeSummary(state, results) {
       counts.significantly_above > 0 ? `: ${counts.significantly_above} significantly. ` : ". ",
       `Together ${totals.linesAboveRange === 1 ? "it is" : "they are"} `,
       createElement("strong", { className: "num", text: formatRandFromCents(totals.amountAboveCents) }),
-      ` above the top of the range (${totals.amountAbovePercentOfBidTotal}% of the bid total). `,
+      ` above the top of the range (${formatAmountAbovePercentOfBidTotal(totals)} of the bid total). `,
     );
   } else {
     parts.push(createElement("strong", { text: "no line is above the fair range" }), ". ");
@@ -716,7 +756,7 @@ function renderIntegrityTable(state, results) {
           createElement("span", { className: "fingerprint num integrity-table__fingerprint", text: state.fingerprint?.shortCode ?? "Being computed…" }),
           createElement("span", { className: "integrity-table__help" }, [
             "Computed from the bid file, settings, exclusions and market supplier replies. The full SHA-256 is in Annex B. Anyone can verify it with the check record at ",
-            createElement("a", { text: verifyUrl, attributes: { href: verifyUrl } }),
+            createVerifyLink(verifyUrl, verifyUrl),
             ".",
           ]),
         ],

@@ -96,6 +96,7 @@
 .approval-box__file-blocker { color: var(--color-ink-muted); }
 .approval-box__actions { margin-top: var(--space-14); }
 .approval-box__message { margin-top: var(--space-8); font-size: 14px; }
+.approval-box__verify { margin-top: var(--space-14); display: flex; flex-direction: column; font-size: 15px; }
 .approval-box__message:empty { display: none; }
 .approval-box__message[data-tone="success"] { color: var(--color-status-green-fg); }
 .approval-box__message[data-tone="error"] { color: var(--color-status-red-fg); }

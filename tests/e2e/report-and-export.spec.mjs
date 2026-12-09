@@ -76,7 +76,7 @@ async function runCheckDraftAndDownloadRecord(page, testInfo) {
   await openTenderLens(page);
   await chooseSampleBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
-  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
   return downloadWithButton(page, watchDownloads(page), "Download check record", testInfo);
 }
@@ -117,7 +117,7 @@ test("changed settings, an excluded supplier and an excluded match are on the re
   expect(state.checkRecord.excludedSuppliers).toEqual([{ supplierId: "halo-hygiene", supplierName: "Halo Hygiene Distributors", reason: HALO_EXCLUSION_REASON }]);
   expect(state.checkRecord.excludedMatches).toEqual([{ line: 1, supplierId: "bulkline", sku: "BL-1010", reason: MATCH_EXCLUSION_REASON }]);
 
-  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   const changes = page.locator(".report-document__list--changes");
   await expect(changes).toContainText(`Handling & admin allowance changed from the policy default 5% to 7%. Reason: ${HANDLING_REASON}`);
   await expect(changes).toContainText(`Reason: ${THRESHOLD_REASON}`);
@@ -171,7 +171,7 @@ test("chat exports one file per request: Cancel downloads nothing, each Approve 
   await openTenderLens(page);
   await chooseSampleBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
-  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
   await page.getByRole("button", { name: "← Back to results" }).click();
   await expect(page.locator("#agent-panel")).toBeVisible();

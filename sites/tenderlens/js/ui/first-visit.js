@@ -1,12 +1,14 @@
 // @ts-check
 /**
  * Screen 0 "First visit (empty)" (DESIGN.md screen 0, docs/design/screens/FirstVisit.dc.html):
- * "Before you start" checklist, tender details form, pricing schedule upload with the
- * template preview, collapsed allowances and market suppliers, and the gated start button.
+ * the "Try it with a sample bid" card, "Before you start" checklist, tender details form,
+ * pricing schedule upload with the template preview, collapsed allowances and market
+ * suppliers, and the gated start button.
  */
 
 import {
   ALLOWANCE_FIELDS,
+  bringStartButtonIntoView,
   commitDraftsToStore,
   createScheduleUploadControls,
   createStartPanel,
@@ -64,16 +66,27 @@ export function mountFirstVisitView(container, context) {
   const { ui, showView } = context;
 
   const sampleBidButton = createElement("button", {
-    className: "link-button link-button--strong",
+    className: "button button--primary button--large",
     text: "Try it with a sample bid",
-    attributes: { type: "button" },
+    attributes: { type: "button", id: "first-visit-sample-bid-button", "aria-describedby": "first-visit-sample-bid-help" },
     listeners: {
       click: async () => {
         showView("check");
-        await loadSampleBid(context, "bid-b");
+        if (await loadSampleBid(context, "bid-b")) bringStartButtonIntoView("check-start-button");
       },
     },
   });
+  const sampleBidCard = createElement("section", { className: "card sample-start", attributes: { "aria-labelledby": "first-visit-sample-heading" } }, [
+    createElement("div", { className: "sample-start__text" }, [
+      createElement("h2", { className: "card__title", text: "First time here?", attributes: { id: "first-visit-sample-heading" } }),
+      createElement("p", {
+        className: "card__text",
+        text: "Try a sample bid with fictional data. It takes about a minute. To check a real bid, fill in the steps below.",
+        attributes: { id: "first-visit-sample-bid-help" },
+      }),
+    ]),
+    sampleBidButton,
+  ]);
   const beforeYouStart = createElement("section", { className: "card card--info", attributes: { "aria-labelledby": "first-visit-before-heading" } }, [
     createElement("h2", { className: "card__title", text: "Before you start, have these from the bid documents", attributes: { id: "first-visit-before-heading" } }),
     createElement("ol", { className: "need-list" }, [
@@ -88,7 +101,6 @@ export function mountFirstVisitView(container, context) {
       createElement("a", { className: "link-strong", text: "Get the pricing schedule template", attributes: { href: TEMPLATE_FILE_PATH, download: "pricing_schedule_template.csv" } }),
       " for your tender documents, so bidders' prices can be uploaded directly.",
     ]),
-    createElement("p", { className: "card__text" }, ["First time here? ", sampleBidButton, ". It takes about a minute."]),
   ]);
 
   /** @type {Map<keyof TenderDraft, HTMLInputElement>} */
@@ -191,6 +203,7 @@ export function mountFirstVisitView(container, context) {
           createElement("h1", { className: "page-title", text: "Is every line priced fairly?" }),
           createElement("p", { className: "page-lead", text: "Check a bid's unit prices against market suppliers before the committee decides." }),
         ]),
+        sampleBidCard,
         beforeYouStart,
         stepTender,
         stepSchedule,

@@ -7,10 +7,10 @@
  * worked out here except the median shown in the evidence tiles.
  */
 
-import { formatPercentAboveTopOfRange, roundHalfUpDivide } from "../fair-range.js";
+import { formatAmountAbovePercentOfBidTotal, formatPercentAboveTopOfRange, roundHalfUpDivide } from "../fair-range.js";
 import { SETTING_LABELS, hostOf } from "./check.js";
 import { describeMarketSupplierStatus } from "./progress.js";
-import { createElement, createIcon, describeBidForHeading, formatPercentFromBasisPoints, formatRandFromCents } from "./shell.js";
+import { canDraftRequest, createElement, createIcon, describeBidForHeading, dispatchUiEvent, formatPercentFromBasisPoints, formatRandFromCents, UI_EVENT_NAMES } from "./shell.js";
 
 /** @typedef {import("./shell.js").UiContext} UiContext */
 /** @typedef {import("./shell.js").UiLocalState} UiLocalState */
@@ -82,7 +82,28 @@ function createStatusBadge(rating) {
 export function mountResultsView(container, context) {
   const { store, ui, showView, startNewCheck, requestRecalculation } = context;
 
-  // Header band
+  // Header band. One primary next step: draft the clarification request (same as the agent
+  // panel's button) and open the report. With a draft already there it just opens it; with
+  // no line above the range there is nothing to draft, so "Evidence report" is the primary.
+  const draftRequestButton = createElement("button", {
+    className: "button button--primary",
+    attributes: { type: "button", id: "results-draft-request-button" },
+    listeners: {
+      click: () => {
+        const state = store.getState();
+        if (state.reportDraft === null && canDraftRequest(state) && state.run.id !== null) {
+          dispatchUiEvent(UI_EVENT_NAMES.draftRequest, { runId: state.run.id });
+        }
+        showView("report");
+      },
+    },
+  });
+  const evidenceReportButton = createElement("button", {
+    className: "button button--secondary",
+    text: "Evidence report",
+    attributes: { type: "button", id: "results-evidence-report-button" },
+    listeners: { click: () => showView("report") },
+  });
   const bandEyebrow = createElement("p", { className: "eyebrow" });
   const bandHeading = createElement("h1", { className: "page-title page-title--results" });
   const bandSubtitle = createElement("p", { className: "results-band__subtitle" });
@@ -98,7 +119,8 @@ export function mountResultsView(container, context) {
       createElement("div", {}, [fingerprintLabel, fingerprintValue]),
     ]),
     createElement("div", { className: "button-row" }, [
-      createElement("button", { className: "button button--primary", text: "Evidence report & clarification", attributes: { type: "button" }, listeners: { click: () => showView("report") } }),
+      draftRequestButton,
+      evidenceReportButton,
       createElement("button", { className: "button button--secondary", text: "Check another bid", attributes: { type: "button" }, listeners: { click: startNewCheck } }),
     ]),
   ]);
@@ -268,6 +290,10 @@ export function mountResultsView(container, context) {
       .filter(Boolean)
       .join(" · ");
     bidTotal.textContent = formatRandFromCents(results.totals.bidTotalCents);
+    const hasLinesToExplain = results.totals.linesAboveRange > 0;
+    draftRequestButton.hidden = !hasLinesToExplain;
+    draftRequestButton.textContent = state.reportDraft === null ? "Draft clarification request" : "View clarification request";
+    evidenceReportButton.className = hasLinesToExplain ? "button button--secondary" : "button button--primary";
     const usedCount = results.supplierStatuses.filter((supplierStatus) => supplierStatus.status === "used").length;
     checkedText.textContent = `${uiState.resultsCheckedAtText ? `Today ${uiState.resultsCheckedAtText} · ` : ""}${usedCount} of ${results.supplierStatuses.length} market supplier agents used`;
     const changeTexts = describeChangesFromPolicy(state);
@@ -287,7 +313,7 @@ export function mountResultsView(container, context) {
 
     amountLabel.textContent = `Amount above the top of the fair range, across ${results.totals.linesAboveRange} ${results.totals.linesAboveRange === 1 ? "line" : "lines"}`;
     amountValue.textContent = formatRandFromCents(results.totals.amountAboveCents);
-    amountPercent.textContent = `${results.totals.amountAbovePercentOfBidTotal}% of the bid total`;
+    amountPercent.textContent = `${formatAmountAbovePercentOfBidTotal(results.totals)} of the bid total`;
     const settings = state.settings;
     rangeExplanation.textContent = `Fair range = lowest delivered market supplier price → median delivered price + ${formatPercentFromBasisPoints(
       settings.paymentDelayAllowanceBp,

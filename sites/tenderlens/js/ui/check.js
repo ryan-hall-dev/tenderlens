@@ -308,18 +308,20 @@ function fetchSampleSummary(sample) {
  * Loads a bundled sample bid (used by the bid choice and "Try it with a sample bid").
  * @param {UiContext} context
  * @param {'bid-a' | 'bid-b'} sampleId
+ * @returns {Promise<boolean>} true when loaded
  */
 export async function loadSampleBid(context, sampleId) {
   const sample = SAMPLE_BIDS.find((candidate) => candidate.sampleId === sampleId);
   if (!sample) throw new Error(`loadSampleBid: unknown sample "${sampleId}".`);
   try {
     const summary = await fetchSampleSummary(sample);
-    await loadPricingScheduleFile(context, { bytes: summary.bytes, fileName: sample.fileName, source: "sample", sampleId });
+    return await loadPricingScheduleFile(context, { bytes: summary.bytes, fileName: sample.fileName, source: "sample", sampleId });
   } catch (error) {
     context.ui.update({
       scheduleFileName: sample.fileName,
       scheduleFileErrors: [{ code: "empty_file", rowNumber: null, message: `${error instanceof Error ? error.message : String(error)} Reload the page and try again.` }],
     });
+    return false;
   }
 }
 
@@ -426,11 +428,12 @@ export function createScheduleUploadControls(context, idPrefix, { labelText }) {
  */
 export function createStartPanel(context, idPrefix, { note } = {}) {
   const checklistId = `${idPrefix}-start-checklist`;
+  const readyLineId = `${idPrefix}-start-ready`;
   const startButton = /** @type {HTMLButtonElement} */ (
     createElement("button", {
       className: "button button--primary button--large",
       text: "Start price check",
-      attributes: { type: "button", id: `${idPrefix}-start-button`, "aria-describedby": checklistId },
+      attributes: { type: "button", id: `${idPrefix}-start-button`, "aria-describedby": `${readyLineId} ${checklistId}` },
       listeners: {
         click: () => {
           commitDraftsToStore(context);
@@ -445,9 +448,12 @@ export function createStartPanel(context, idPrefix, { note } = {}) {
     createElement("p", { className: "start-checklist__title", text: "To start, add:" }),
     checklistItems,
   ]);
+  // Read with the button when focus moves to it after a sample loads (no live region, so it
+  // isn't announced twice).
+  const readyLine = createElement("p", { className: "start-panel__ready", attributes: { id: readyLineId } });
   const element = createElement("div", { className: "start-panel" }, [
     startButton,
-    createElement("div", { className: "start-panel__aside" }, [checklist, note ? createElement("p", { className: "start-panel__note", text: note }) : null]),
+    createElement("div", { className: "start-panel__aside" }, [readyLine, checklist, note ? createElement("p", { className: "start-panel__note", text: note }) : null]),
   ]);
 
   let previousProblemsText = "";
@@ -456,6 +462,9 @@ export function createStartPanel(context, idPrefix, { note } = {}) {
     const problems = listStartProblems(state, ui);
     startButton.disabled = problems.length > 0;
     checklist.hidden = problems.length === 0;
+    const readyText = problems.length === 0 && state.schedule !== null ? `Ready: ${describeLoadedSchedule(state, ui)} loaded` : "";
+    readyLine.textContent = readyText;
+    readyLine.hidden = readyText === "";
     const problemsText = problems.join("\n");
     if (problemsText !== previousProblemsText) {
       previousProblemsText = problemsText;
@@ -471,6 +480,30 @@ export function createStartPanel(context, idPrefix, { note } = {}) {
     }
   }
   return { element, update };
+}
+
+/**
+ * "Bid B" for a bundled sample, the file name for an upload.
+ * @param {TenderLensState} state
+ * @param {UiLocalState} ui
+ */
+function describeLoadedSchedule(state, ui) {
+  const sample = ui.scheduleSource === "sample" ? SAMPLE_BIDS.find((candidate) => candidate.sampleId === ui.selectedSampleId) : undefined;
+  return sample ? sample.label : (state.schedule?.fileName ?? "the pricing schedule");
+}
+
+/**
+ * After a sample bid loads, the start button can be a screen or more below: scrolls it into
+ * view (smoothly unless the visitor prefers reduced motion) and moves focus to it, so the
+ * button and its "Ready: …" line are read next.
+ * @param {string} startButtonId
+ */
+export function bringStartButtonIntoView(startButtonId) {
+  const startButton = document.getElementById(startButtonId);
+  if (!(startButton instanceof HTMLButtonElement)) throw new Error(`bringStartButtonIntoView: #${startButtonId} is missing.`);
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  startButton.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
+  startButton.focus({ preventScroll: true });
 }
 
 /** The dark "What happens" card and the shared / never shared lists. */

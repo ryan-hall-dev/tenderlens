@@ -266,6 +266,27 @@ export function dispatchUiEvent(eventName, detail) {
   document.dispatchEvent(new CustomEvent(eventName, { detail }));
 }
 
+const NEW_TAB_NOTE_CLASS_NAME = "new-tab-note";
+
+/**
+ * Makes a link open in a new tab (with a visually hidden "(opens in a new tab)" for screen
+ * readers), or back into a normal link.
+ * @param {HTMLAnchorElement} link
+ * @param {boolean} opensInNewTab
+ */
+export function setLinkOpensInNewTab(link, opensInNewTab) {
+  const existingNote = link.querySelector(`.${NEW_TAB_NOTE_CLASS_NAME}`);
+  if (opensInNewTab) {
+    link.target = "_blank";
+    link.rel = "noopener";
+    if (!existingNote) link.append(createElement("span", { className: `visually-hidden ${NEW_TAB_NOTE_CLASS_NAME}`, text: " (opens in a new tab)" }));
+  } else {
+    link.removeAttribute("target");
+    link.removeAttribute("rel");
+    existingNote?.remove();
+  }
+}
+
 /**
  * Display label for the bid: sample bids say "(fictional)" on first mention.
  * @param {TenderLensState} state
@@ -407,6 +428,7 @@ export function mountTenderLensUi({ store }) {
     mountResultsView(viewContainers.results, context),
     mountAgentPanel(agentPanelElement, context),
     mountRunStatusMessage(requireElement("#run-status-message"), context),
+    mountLeavingPageLinks(),
   ];
   wireHeader(context);
 
@@ -504,6 +526,22 @@ function wireHeader({ store, showView }) {
 }
 
 /**
+ * The header's "Verify a report" and "How it works" open in a new tab while a check is
+ * running or its results exist, so following them never loses the check (nothing is
+ * persisted); otherwise they are normal links.
+ * @returns {ViewUpdater}
+ */
+function mountLeavingPageLinks() {
+  const leavingPageLinks = ["verify.html", "how-it-works.html"].map(
+    (href) => /** @type {HTMLAnchorElement} */ (requireElement(`.app-header__nav a[href="${href}"]`)),
+  );
+  return (state) => {
+    const checkIsOnScreen = state.results !== null || state.run.status === "awaiting_consent" || state.run.status === "running";
+    for (const link of leavingPageLinks) setLinkOpensInNewTab(link, checkIsOnScreen);
+  };
+}
+
+/**
  * Shows the agent layer's latest `tl:run-status` message in the page-level live region, and
  * its recovery action as a button right after it (outside the live region, so only the
  * message is announced). The region sits above every view, failed-run progress included.
@@ -559,8 +597,9 @@ function mountAgentPanel(panelElement, { showView }) {
   const actionsElement = requireElement("#agent-panel-actions", panelElement);
 
   const marketSupplierList = createElement("ul", { className: "partner-list", attributes: { "aria-label": "Market supplier replies" } });
+  // Secondary: the results band's "Draft clarification request" is the one primary next step.
   const draftButton = createElement("button", {
-    className: "button button--primary",
+    className: "button button--secondary",
     text: "Draft clarification request",
     attributes: { type: "button", "aria-describedby": "draft-request-note" },
   });
@@ -602,8 +641,11 @@ function mountAgentPanel(panelElement, { showView }) {
   };
 }
 
-/** @param {TenderLensState} state */
-function canDraftRequest(state) {
+/**
+ * True when the clarification request can be drafted for the current results.
+ * @param {TenderLensState} state
+ */
+export function canDraftRequest(state) {
   return state.results !== null && !state.resultsAreStale && state.run.status === "done";
 }
 

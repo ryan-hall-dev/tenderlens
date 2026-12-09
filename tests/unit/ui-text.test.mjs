@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 import { MAXIMUM_ACTIVITY_LOG_ENTRIES, mountActivityLog } from "../../sites/tenderlens/js/agent/activity.js";
 import { describeMarketSupplierStatus } from "../../sites/tenderlens/js/ui/progress.js";
-import { asText, describeRecordedData, findCheckRecordFileProblem } from "../../sites/tenderlens/js/ui/verify-page.js";
+import { asText, describeRecordedData, findCheckRecordFileProblem, readFingerprintFromQueryString } from "../../sites/tenderlens/js/ui/verify-page.js";
 import { savedFileNameFor } from "../../sites/tenderlens/js/agent/export.js";
 
 test("a failed run shows market suppliers as not completed, not as no reply in time", () => {
@@ -38,6 +38,27 @@ test("verify: a PDF chosen as the check record gets a plain message, never the J
   assert.equal(notJsonMessage, "That file isn't a check record (it isn't JSON). Choose the check-record-….json file that was downloaded with the report.");
   assert.doesNotMatch(notJsonMessage, /Unexpected token|position/);
   assert.equal(findCheckRecordFileProblem({ fileName: "check-record-2026-12-07-TL-1A2B-3C4D-5E6F.json", recordText: '{"recordVersion":"x"}' }), null);
+});
+
+test("verify: the fingerprint in the page address is used only as a short code or a full hash", () => {
+  const fullHash = "7f3a92c1b04e" + "0".repeat(52);
+  assert.equal(readFingerprintFromQueryString("?fingerprint=TL-7F3A-92C1-B04E"), "TL-7F3A-92C1-B04E");
+  assert.equal(readFingerprintFromQueryString("?fingerprint=tl-7f3a-92c1-b04e"), "TL-7F3A-92C1-B04E");
+  assert.equal(readFingerprintFromQueryString(`?fingerprint=${fullHash}`), fullHash);
+  assert.equal(readFingerprintFromQueryString(`?fingerprint=${fullHash.toUpperCase()}`), fullHash);
+  assert.equal(readFingerprintFromQueryString(""), null);
+  for (const notAFingerprint of [
+    "?fingerprint=",
+    "?fingerprint=TL-7F3A-92C1",
+    "?fingerprint=7F3A92C1B04E",
+    "?fingerprint=TL-7F3A-92C1-B04G",
+    `?fingerprint=${fullHash}0`,
+    "?fingerprint=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+    "?fingerprint=%20TL-7F3A-92C1-B04E",
+    "?other=TL-7F3A-92C1-B04E",
+  ]) {
+    assert.equal(readFingerprintFromQueryString(notAFingerprint), null, notAFingerprint);
+  }
 });
 
 test("the check record is saved under its check's date and short code; the request keeps its name", () => {

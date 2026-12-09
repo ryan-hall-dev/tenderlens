@@ -9,7 +9,7 @@ html, body { background: #ffffff !important; }
 body { display: block; min-height: 0; font-size: 11pt; }
 
 .skip-link, .app-header, .app-footer, .agent-panel, #run-status-message, #consent-root,
-.report-toolbar, .report-column--letter, .report-column__header, .report-empty,
+.report-toolbar, .report-column--letter, .report-column__header, .report-empty, .new-tab-note,
 #view-report > .notice { display: none !important; }
 
 .app-layout, .app-main, .view, .report-layout, .report-column { display: block; padding: 0; margin: 0; max-width: none; gap: 0; }

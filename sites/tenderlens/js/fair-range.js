@@ -178,6 +178,24 @@ export function formatPercentAboveTopOfRange(percentAbove) {
 }
 
 /**
+ * The amount above the fair range as a share of the bid total, as display text: 3 → "3%".
+ * A non-zero amount under half a percent of the bid total rounds to 0, which would read as
+ * "nothing above"; it shows "<1%". Nothing above at all stays "0%". Display only: the stored
+ * amountAbovePercentOfBidTotal (results, check record, fingerprint) is unchanged.
+ *
+ * @param {Pick<FairRangeTotals, 'amountAboveCents' | 'amountAbovePercentOfBidTotal'>} totals
+ * @returns {string}
+ */
+export function formatAmountAbovePercentOfBidTotal({ amountAboveCents, amountAbovePercentOfBidTotal }) {
+  if (!isNonNegativeSafeInteger(amountAboveCents) || !isNonNegativeSafeInteger(amountAbovePercentOfBidTotal)) {
+    throw new Error(
+      `formatAmountAbovePercentOfBidTotal needs whole non-negative totals, got ${amountAboveCents} cents and ${amountAbovePercentOfBidTotal}%.`,
+    );
+  }
+  return amountAbovePercentOfBidTotal === 0 && amountAboveCents > 0 ? "<1%" : `${amountAbovePercentOfBidTotal}%`;
+}
+
+/**
  * @param {unknown} value
  * @returns {value is number}
  */

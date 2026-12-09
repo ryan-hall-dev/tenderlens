@@ -50,7 +50,7 @@ async function expectNoSeriousAxeViolations(page, screenName) {
 
 test("keyboard only: sample bid, permission cards, results, draft and download", async ({ page }) => {
   await openTenderLens(page);
-  await tabTo(page, "#view-first-visit button.link-button--strong");
+  await tabTo(page, "#first-visit-sample-bid-button");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /** @type {any} */ (window).__tenderLens.store.getState().schedule?.fileName === "bid_B_goldline.csv");
 
@@ -65,11 +65,10 @@ test("keyboard only: sample bid, permission cards, results, draft and download",
   }
   expect(await waitForRunToSettle(page)).toBe("done");
 
-  await tabTo(page, "#view-results .results-band .button--primary");
+  // The results band's one primary button drafts the request and opens the report.
+  await tabTo(page, "#view-results .results-band .button--primary", "Draft clarification request");
   await page.keyboard.press("Enter");
   await expect(page.locator("#view-report")).toBeVisible();
-  await tabTo(page, "#view-report button:not([disabled])", "Draft clarification request");
-  await page.keyboard.press("Enter");
   await page.waitForFunction(() => /** @type {any} */ (window).__tenderLens.store.getState().reportDraft !== null, null, { timeout: 120_000 });
 
   /** @type {string[]} */
@@ -108,7 +107,7 @@ test("axe: no serious or critical issues on any screen", async ({ page }) => {
   await page.locator('#view-results button[data-line="1"]').click();
   await expectNoSeriousAxeViolations(page, "results with evidence panel");
 
-  await page.getByRole("button", { name: "Evidence report & clarification" }).click();
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
   await expectNoSeriousAxeViolations(page, "report with draft");
 

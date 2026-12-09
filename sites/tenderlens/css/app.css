@@ -145,6 +145,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .button--large { font-size: 17px; font-weight: 700; padding: var(--space-14) var(--space-24); min-height: 48px; }
 .button--secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); padding: 11px var(--space-16); }
 .button--secondary:hover { background: var(--color-paper); color: var(--color-ink); }
+.button--secondary:disabled { background: var(--color-paper); color: var(--color-ink-subtle); cursor: not-allowed; }
 .button--destructive { color: var(--color-status-red-fg); }
 .button--destructive:hover { color: var(--color-status-red-fg); }
 .button-row { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
@@ -178,6 +179,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .reason-field { margin-top: var(--space-8); }
 
 /* ---------- First visit ---------- */
+.sample-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
+.sample-start__text { flex: 1 1 320px; }
 .need-list { list-style: none; padding: 0; margin-top: var(--space-14); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); font-size: 15px; line-height: 1.45; counter-reset: need; }
 .need-list li { display: flex; gap: var(--space-10); counter-increment: need; }
 .need-list li::before {
@@ -214,6 +217,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .start-panel { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-32); align-items: center; }
 .start-panel__aside { flex: 1 1 360px; display: flex; flex-direction: column; gap: var(--space-8); }
 .start-panel__note { font-size: 14px; color: var(--color-ink-muted); }
+.start-panel__ready { font-size: 14px; font-weight: 600; color: var(--color-status-green-fg); }
 .start-checklist__title { font-size: 14px; font-weight: 600; }
 .start-checklist__items { list-style: none; padding: 0; margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-6) 18px; font-size: 14px; color: var(--color-ink-muted); }
 .start-checklist__marker { margin-right: var(--space-6); }

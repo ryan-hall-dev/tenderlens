@@ -12,6 +12,9 @@
  * - A short code always shows the 48-bit limitation message.
  * - A PDF (the printed report) or other non-JSON file chosen as the check record gets a
  *   plain message, never the JSON parser's own text.
+ * - `verify.html?fingerprint=…` (the report's "Verify this report" link) fills in the
+ *   fingerprint when it is a short code or a full hash; anything else is ignored. The
+ *   visitor still chooses the check record.
  *
  * Built with DOM APIs only (Trusted Types safe under verify.html's strict CSP).
  */
@@ -31,6 +34,11 @@ import { createElement, createIcon, formatPercentFromBasisPoints, formatRandFrom
 export const MAXIMUM_CHECK_RECORD_FILE_BYTES = 5 * 1024 * 1024;
 /** Same cap as the bid file upload on "Check a bid". */
 export const MAXIMUM_BID_FILE_BYTES = 2 * 1024 * 1024;
+
+/** The query parameter the report's "Verify this report" link sets. */
+export const FINGERPRINT_QUERY_PARAMETER = "fingerprint";
+const SHORT_CODE_PATTERN = /^TL-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/i;
+const FULL_HASH_PATTERN = /^[0-9a-f]{64}$/i;
 
 /** Every PDF file starts with these characters. */
 const PDF_FILE_SIGNATURE = "%PDF-";
@@ -70,6 +78,21 @@ export function findCheckRecordFileProblem({ fileName, recordText }) {
   } catch {
     return "That file isn't a check record (it isn't JSON). Choose the check-record-….json file that was downloaded with the report.";
   }
+  return null;
+}
+
+/**
+ * The fingerprint from the page address (`?fingerprint=TL-7F3A-92C1-B04E` or the 64-digit
+ * hash), or null when it is missing or in any other form. Short codes come back uppercase,
+ * full hashes lowercase, as the report prints them.
+ * @param {string} queryString `location.search`
+ * @returns {string | null}
+ */
+export function readFingerprintFromQueryString(queryString) {
+  const value = new URLSearchParams(queryString).get(FINGERPRINT_QUERY_PARAMETER);
+  if (value === null) return null;
+  if (SHORT_CODE_PATTERN.test(value)) return value.toUpperCase();
+  if (FULL_HASH_PATTERN.test(value)) return value.toLowerCase();
   return null;
 }
 
@@ -174,6 +197,8 @@ function mountVerifyPage() {
   const submitButton = /** @type {HTMLButtonElement} */ (requireElement("#verify-submit"));
   const formError = requireElement("#verify-form-error");
   const resultRegion = requireElement("#verify-result");
+  const fingerprintFromAddress = readFingerprintFromQueryString(location.search);
+  if (fingerprintFromAddress !== null) fingerprintInput.value = fingerprintFromAddress;
 
   const clearOutcome = () => {
     formError.hidden = true;

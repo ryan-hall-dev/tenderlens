@@ -487,3 +487,8 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Favicon on all five sites; "+0%" now "+<1%" (display only, stored value unchanged); runtime Developer button and pending badge hidden by site CSS (trace still via `?dev=1`); chat avoids "overcharge" (real model, 3 chats, 15/15, money figures still correct).
 - Gates: lint, typecheck, unit 356, agents 68, e2e 26, conformance, audit 0. Spend ~$0.11 local.
 - Open: "0% of the bid total" has the same rounding issue; UX audit items 1-9 await Ryan's choice. Staging still `7586028`.
+
+### 2026-12-09 — UX audit items 1-6 and "<1% of the bid total" (approved by Ryan; local only)
+- Sample bid is a primary button; after loading, the page scrolls to and focuses Start price check ("Ready: Bid B loaded"); header Verify/How it works open a new tab while a check exists; results have one primary step ("Draft clarification request"); report emphasises Draft until a draft exists; "Verify this report" opens Verify with the full fingerprint filled in; shorter verify help; "<1%" for a small non-zero share of the bid total.
+- Gates: lint, typecheck, unit 361, agents 68, e2e 34 (new happy-path spec), conformance, audit 0. Scripted router only; no real-model spend.
+- Not verified: live screen reader, non-Chromium browsers. Optional audit items 7-9 not done. Staging still `7586028`.

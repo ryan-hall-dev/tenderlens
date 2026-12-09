@@ -170,6 +170,15 @@ describe("model-visible results size", () => {
     assert.ok(!JSON.stringify(result).includes('"0%"'));
   });
 
+  test("a total above the range under half a percent of the bid total says '<1%' to the AI model, never '0%'", () => {
+    const results = resultsFor([ratedLine(1, { description: "Bucket", rating: "above_range" })]);
+    const smallAmountResults = { ...results, totals: { ...results.totals, amountAboveCents: 8100, amountAbovePercentOfBidTotal: 0 } };
+    const result = bindPageWithResults(smallAmountResults)({});
+    assert.equal(result.summary.total_above_fair_range_as_percent_of_bid_total, "<1%");
+    const nothingAboveResults = { ...results, totals: { ...results.totals, amountAboveCents: 0, amountAbovePercentOfBidTotal: 0 } };
+    assert.equal(bindPageWithResults(nothingAboveResults)({}).summary.total_above_fair_range_as_percent_of_bid_total, "0%");
+  });
+
   test("out-of-date results: the chat context carries no figures, only the note to recalculate or re-check", () => {
     bindPageWithResults(resultsFor([ratedLine(1, { description: "Bucket", rating: "above_range" })]), { resultsAreStale: true });
     const context = /** @type {any} */ (readResultsForChatContext());

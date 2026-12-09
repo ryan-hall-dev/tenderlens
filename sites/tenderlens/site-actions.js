@@ -23,7 +23,7 @@
 import { EXPORT_FILE_NAMES, downloadTextFile, exportReportFiles } from "./js/agent/export.js";
 import { checkLetterProseParagraph, formatRandFromCents, renderClarificationLetter, selectLinesNeedingExplanation } from "./js/agent/letter.js";
 import { buildSupplierRequestText, computeResultsFromState } from "./js/agent/turns.js";
-import { formatPercentAboveTopOfRange } from "./js/fair-range.js";
+import { formatAmountAbovePercentOfBidTotal, formatPercentAboveTopOfRange } from "./js/fair-range.js";
 import { selectModelSafeView } from "./js/state.js";
 
 /** @typedef {import("./js/state.js").TenderLensStore} TenderLensStore */
@@ -195,7 +195,7 @@ function summariseTotalsForModel(modelSafeResults, { withDescriptions }) {
   return {
     bid_total: formatRandFromCents(totals.bidTotalCents),
     total_above_fair_range: formatRandFromCents(totals.amountAboveCents),
-    total_above_fair_range_as_percent_of_bid_total: `${totals.amountAbovePercentOfBidTotal}%`,
+    total_above_fair_range_as_percent_of_bid_total: formatAmountAbovePercentOfBidTotal(totals),
     number_of_lines: modelSafeResults.lines.length,
     number_of_lines_above_fair_range: totals.linesAboveRange,
     number_of_lines_significantly_above: totals.ratingCounts.significantly_above,
