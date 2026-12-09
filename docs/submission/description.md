@@ -5,10 +5,10 @@
 **Author:** TenderLens contributors
 
 **Links (fill in before submitting):**
-- Live site: **TBD** (not deployed; planned `https://tenderlens-e9e.pages.dev`)
-- Conformance page: **TBD** (planned `https://tenderlens-e9e.pages.dev/conformance.html`)
-- Source code: **TBD**
-- Video: **TBD**
+- Live site: https://tenderlens-e9e.pages.dev
+- Conformance page: https://tenderlens-e9e.pages.dev/conformance.html
+- Source code: **TBD: public GitHub repository, created before submission**
+- Video: **TBD: waits for the demo video to be recorded and uploaded**
 
 ## The problem
 
@@ -65,7 +65,7 @@ TenderLens targets one moment: after bids close and before the award, when a hig
 - Product matching uses simple rules tuned to the demo catalogues.
 - English only; CSV only.
 - The short fingerprint code is 48 bits; the full SHA-256 is in the report. A fingerprint is not a signature and does not show that a bid is genuine.
-- Two spec requirements are only partly met by the runtime: confirmation of `write` actions (TenderLens declares none) and fresh consent after a cross-origin redirect. HTTPS for this build is still to be shown on the deployed sites.
+- Two spec requirements are only partly met by the runtime: confirmation of `write` actions (TenderLens declares none) and fresh consent after a cross-origin redirect. HTTPS is served on all five production origins (verified 2026-12-09).
 - The default model path depends on one model through Otari.
 - A price above the fair range is not proof of wrongdoing. It means an explanation is needed.
 

@@ -405,7 +405,7 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 ### 2026-12-08 — Phase 4a (4.1 e2e, 4.2 conformance)
 - 4.1: role-based scripted router + 15 e2e tests through the real Worker (dummy key verified to override `.dev.vars`); stable across two runs; no app bugs.
 - 4.2: `conformance.html` runs all nine spec §6 checks on the frozen runtime against a second origin; `docs/conformance.md` maps every MUST; `npm run check:conformance`. Added a TenderLens `/bridge/*` header rule without `frame-ancestors` (required for `check_partner`; the bridge shares no actions).
-- Spec MUSTs not fully met (runtime limits, documented): §3.1 `write` actions aren't confirmed (we declare none); §5 no re-consent on cross-origin redirect (CSP limits it); §6.1 HTTPS to be shown on the deployed origin in 5.3.
+- Spec MUSTs not fully met (runtime limits, documented): §3.1 `write` actions aren't confirmed (we declare none); §5 no re-consent on cross-origin redirect (CSP limits it); §6.1 HTTPS is now shown on the deployed origins (2026-12-09).
 - Coordinator gates: lint, typecheck, `test:unit` 309/309, `test:agents` 62/62, `test:e2e` 15/15, `check:conformance` pass, `npm audit` 0.
 
 ### 2026-12-08 — 4.3 fix pass and 5.1 real-model tuning

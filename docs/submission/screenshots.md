@@ -1,6 +1,6 @@
 # TenderLens: screenshot list
 
-Take them from the deployed site (**TBD**) so the addresses shown are real HTTPS origins. Window 1440×900, zoom 100%, real model, sample Bid B at policy defaults. No keys, names or email addresses on screen.
+Take them from the deployed site (https://tenderlens-e9e.pages.dev) so the addresses shown are real HTTPS origins. Window 1440×900, zoom 100%, real model, sample Bid B at policy defaults. No keys, names or email addresses on screen.
 
 In order of importance (use the first ones if the gallery is limited):
 

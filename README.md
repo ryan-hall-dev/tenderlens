@@ -10,11 +10,11 @@ An entry for the Open Agentic Web Challenge. Author: TenderLens contributors.
 
 | What | URL |
 | --- | --- |
-| TenderLens | **TBD** (not deployed; planned `https://tenderlens-e9e.pages.dev`) |
-| Bulkline Wholesale | **TBD** (planned `https://bulkline-wholesale.pages.dev`) |
-| Umzimvelo Hardware | **TBD** (planned `https://umzimvelo-hardware.pages.dev`) |
-| Cartwheel Online | **TBD** (planned `https://cartwheel-online.pages.dev`) |
-| Halo Hygiene Distributors | **TBD** (planned `https://halo-hygiene.pages.dev`) |
+| TenderLens | https://tenderlens-e9e.pages.dev |
+| Bulkline Wholesale | https://bulkline-wholesale.pages.dev |
+| Umzimvelo Hardware | https://umzimvelo-hardware.pages.dev |
+| Cartwheel Online | https://cartwheel-online.pages.dev |
+| Halo Hygiene Distributors | https://halo-hygiene.pages.dev |
 
 Until then, [run it locally](#run-it-locally).
 
@@ -130,7 +130,7 @@ Environments and deploys: [docs/deploy.md](docs/deploy.md). Proxy: [proxy/README
 - **Four market suppliers at most per check**, a limit of the runtime.
 - **Fingerprint.** The short `TL-` code is 48 bits and not collision-proof; use the full SHA-256 in disputes. It is not a digital signature: it shows that a check record matches a fingerprint someone noted earlier. It does not show that the bid is genuine.
 - **Runs in the user's browser**, so it cannot stop a determined person from misusing it.
-- **Runtime gaps** ([docs/conformance.md](docs/conformance.md)): `write` actions are not confirmed by the runtime (TenderLens declares none), and a redirect to another origin does not ask for consent again (the Content Security Policy restricts where it can go). HTTPS for this build is still to be shown on the deployed sites.
+- **Runtime gaps** ([docs/conformance.md](docs/conformance.md)): `write` actions are not confirmed by the runtime (TenderLens declares none), and a redirect to another origin does not ask for consent again (the Content Security Policy restricts where it can go). HTTPS is served on all five production origins (verified 2026-12-09).
 - **Model dependency.** The default path depends on one model through Otari. If it is slow, unavailable or out of budget, a check can fail. The agent flow also relies on the model following its instructions.
 - **Chat download replies.** The model can reply that a download started when it never asked for one (it copied an earlier reply). The page then adds "No file was downloaded. Use the download buttons on the Evidence report & clarification screen." under the reply. The check is a text rule, so an unusual wording can slip past it; the report screen's buttons always download without the model.
 - **Not a verdict.** A price above the fair range means an explanation is needed. It is not proof of wrongdoing.

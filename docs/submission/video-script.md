@@ -4,7 +4,7 @@ Target length **1:55**, so it stays under 2:00. Narration is about 240 words, an
 
 ## Before recording
 
-- Use the deployed site (**TBD**) or a local run **with the real model** (see README). The scripted stand-in is not for the video.
+- Use the deployed site (https://tenderlens-e9e.pages.dev) or a local run **with the real model** (see README). The scripted stand-in is not for the video.
 - Chrome, window 1440×900, zoom 100%. Hide bookmarks, other tabs and notifications. Show no keys, names or email addresses.
 - Start fresh: reload the page, and if you used "Always allow", choose "Forget “always allow” choices" in AI model settings.
 - Do one full practice run. Have a second tab open on `verify.html`.
