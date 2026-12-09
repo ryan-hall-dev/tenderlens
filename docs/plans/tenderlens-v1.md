@@ -509,3 +509,10 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - First try (instruction only): model sent the placeholder 0/16. Second try (get_supplier_request returns only the placeholder): 16/16. Local real model: 17.6-23.3 s per check (was 27.5-35.8 s); output tokens 3,477 → 1,981; 4/4 suppliers and R129,474.80 every run.
 - Staging (Worker `791553d6` + five previews): 1 full check, 28 s (staging was 50-87 s before), 4/4, R129,474.80. The next 4 runs hit this machine's per-visitor **daily** request limit (all of today's testing from one IP); the page showed "the site's free AI limit was reached" per supplier and stopped at once, as designed. Re-measure after the UTC day resets.
 - Spend total $0.377 of $20. Production not deployed.
+
+### 2026-12-09 — Judging limits + final staging run-through (approved by Ryan)
+- Per-visitor limits on staging and production raised to 600/hour, 2000/day, $1.50/day (was 200, 600, $0.50); $5/day and $20 total caps unchanged (`196b7fa`). Staging Worker `677e9bda`.
+- Five staging checks: 24-30 s each (was 50-87 s), 4/4 suppliers, R129,474.80 every time.
+- Judge path on staging, laptop (1366x700) and phone (390x750): sample → Start in view and focused → results → chat (neutral, correct) → draft → three buttons → Verify in a new tab, prefilled → Matches; 13 clicks, about 55 s; no errors.
+- Minor, open: on a phone the report's summary table is cut off on the right; the phone header uses about a quarter of the screen.
+- Production: Worker `tenderlens-proxy` does not exist yet; its secrets (OTARI_API_KEY, IP_HASH_SALT) are not set. Spend total $0.43 of $20.
