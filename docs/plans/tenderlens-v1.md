@@ -504,3 +504,8 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Page marks a supplier whose asker failed at once, with a reason by cause (provider error / site's free AI limit / other), and finishes from the others; late replies refused; report says "not completed, not used. Reason: …".
 - Reviewed; gates: lint, typecheck, unit 390, agents 68, e2e 35, conformance, audit 0. Not tried with the real model or on staging yet.
 - Speed: the slow, variable steps are the asker re-typing the request (10-30 s) and the supplier writing its quote (6-27 s). Option 1 (page swaps a placeholder for the exact request text) awaits Ryan's decision.
+
+### 2026-12-09 — Option 1 (page fills the supplier request) + staging redeploy of `19610c1` (approved by Ryan)
+- First try (instruction only): model sent the placeholder 0/16. Second try (get_supplier_request returns only the placeholder): 16/16. Local real model: 17.6-23.3 s per check (was 27.5-35.8 s); output tokens 3,477 → 1,981; 4/4 suppliers and R129,474.80 every run.
+- Staging (Worker `791553d6` + five previews): 1 full check, 28 s (staging was 50-87 s before), 4/4, R129,474.80. The next 4 runs hit this machine's per-visitor **daily** request limit (all of today's testing from one IP); the page showed "the site's free AI limit was reached" per supplier and stopped at once, as designed. Re-measure after the UTC day resets.
+- Spend total $0.377 of $20. Production not deployed.
