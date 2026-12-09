@@ -476,3 +476,9 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Review fixes: size limits for large schedules, no figures while results are stale, page data treated as data, **item descriptions capped at 200 characters**.
 - Gates: lint, typecheck, unit 352, agents 68, e2e 22, conformance, audit 0.
 - Staging still runs `91466a1`. Open minor items: favicon, "+0%" label, runtime "Developer" button and badge.
+
+### 2026-12-09 — Staging redeploy of `7586028` (approved by Ryan)
+- Worker `9510c8e0` + five previews. Real model, 3 fresh checks × 6 questions: **18/18 replies correct** (total, biggest line, count, summary, line 1, line 2).
+- Permission card: all three choices visible at 390x844, 390x664, 1280x650, 320x568. Draft and check record download worked once. No page errors (favicon 404 excluded).
+- Spend total $0.254 of $20.
+- Open minor: favicon; "+0%" label; runtime "Developer" button and badge; chat repeats a visitor's word "overcharge" back. Production not deployed.
