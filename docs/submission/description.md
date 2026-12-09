@@ -7,7 +7,7 @@
 **Links (fill in before submitting):**
 - Live site: https://tenderlens-e9e.pages.dev
 - Conformance page: https://tenderlens-e9e.pages.dev/conformance.html
-- Source code: **TBD: public GitHub repository, created before submission**
+- Source code: https://github.com/ryan-hall-dev/tenderlens
 - Video: **TBD: waits for the demo video to be recorded and uploaded**
 
 ## The problem
