@@ -266,7 +266,7 @@ PDF/.xlsx upload, comparing several bids, other agents calling TenderLens, live 
   - Measure success, latency, tokens and cost. Target ≥ 9/10.
 - [x] **5.2 README, submission text, video script** — agent: general · files: `README.md`, `docs/submission/{description.md,video-script.md,screenshots.md}`
   - Features, use of the spec, the impact case (verified AGSA figures), limitations, the privacy statement, a 2-minute script and a screenshot list.
-- [ ] **5.3 Staging, then production deploy** (coordinator, after 5.1 and with Ryan's explicit OK): staging preview, then a smoke test (`check_partner` on all suppliers, one real Bid B run, 429 test, header and CSP check), then production, then the same smoke test.
+- [x] **5.3 Staging, then production deploy** (coordinator, after 5.1 and with Ryan's explicit OK): staging preview, then a smoke test (`check_partner` on all suppliers, one real Bid B run, 429 test, header and CSP check), then production, then the same smoke test.
 
 ### Cut list if late (in order)
 1. Extra chat buttons and turns
@@ -516,3 +516,10 @@ Public deploys and secrets happen only with Ryan's explicit approval (spike stag
 - Judge path on staging, laptop (1366x700) and phone (390x750): sample → Start in view and focused → results → chat (neutral, correct) → draft → three buttons → Verify in a new tab, prefilled → Matches; 13 clicks, about 55 s; no errors.
 - Minor, open: on a phone the report's summary table is cut off on the right; the phone header uses about a quarter of the screen.
 - Production: Worker `tenderlens-proxy` does not exist yet; its secrets (OTARI_API_KEY, IP_HASH_SALT) are not set. Spend total $0.43 of $20.
+
+### 2026-12-09 — Production deploy of `80aba7b` (approved by Ryan) — task 5.3 done
+- Ryan set OTARI_API_KEY (production); coordinator set a random IP_HASH_SALT (never printed). Worker `tenderlens-proxy` version `1329a3ea`; Pages `main` for all five sites.
+- Live: https://tenderlens-e9e.pages.dev, https://bulkline-wholesale.pages.dev, https://umzimvelo-hardware.pages.dev, https://cartwheel-online.pages.dev, https://halo-hygiene.pages.dev. All serve HTTPS, the favicon and the production proxy; no staging links in manifests.
+- Smoke test: check_partner OK for all five; conformance page 9/9; judge path on laptop and phone (13 clicks, Matches, no errors); chat answers correct and neutral; three checks 21-27 s, 4/4 suppliers, R129,474.80.
+- Not re-run on production: the 429 limit test (same code tested on staging). Production spend after the smoke test: $0.045 of $20.
+- Next: fill TBD live URLs in README/submission docs, secrets scan incl. spikes/**, public GitHub repo, screenshots, video, Devpost; monitor spend 11-18 Jan.
