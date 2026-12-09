@@ -17,6 +17,7 @@ import { sha256Hex } from "../js/fingerprint.js";
 import { createStore } from "../js/state.js";
 import { quoteRequest } from "../../bulkline/shared/quote-engine.js";
 import { bindSiteActionsToPage, readResultsForChatContext, registerActions } from "../site-actions.js";
+import { SUPPLIER_REQUEST_PLACEHOLDER } from "../js/agent/request-placeholder.js";
 import { ReceiptTap } from "../js/agent/tap.js";
 import { collectConsentBeforeRun, createActionConfirm, decideStoredConsent, forgetAlwaysAllowChoices, installConsentGate } from "../js/agent/consent.js";
 import {
@@ -375,7 +376,7 @@ test("a real engine turn: the model gets the current results just before the vis
   assert.deepEqual(model.calls[1].messages.slice(1, 3).map((message) => message.content), ["What is the total amount above the fair range?", "The total above the fair range is R129,474.80."]);
 });
 
-test("get_supplier_request gives the exact request text and only the suppliers to ask, during a run only", async () => {
+test("get_supplier_request gives the placeholder, never the request text, and only the suppliers to ask, during a run only", async () => {
   const store = await bidBStore();
   const allowed = () => store.getState().suppliers.slice(0, 2);
   bindSiteActionsToPage({ store, suppliersToAskThisTurn: allowed, requestTextForRun: () => null });
@@ -388,11 +389,12 @@ test("get_supplier_request gives the exact request text and only the suppliers t
   for (const supplier of store.getState().suppliers) store.recordConsent({ peerOrigin: supplier.origin, requestText, choice: "allow" });
   store.markRunRunning(runId);
   const result = await run();
-  assert.equal(result.request_text, requestText);
-  assert.match(result.request_text, /^TENDERLENS-QUOTE\/1\ntown: Umzimvelo\n1\|120\|Bucket, plastic, 10 L, with handle\n/);
+  // The model gets the placeholder, never the request text: page code fills it in.
+  assert.equal(result.request, SUPPLIER_REQUEST_PLACEHOLDER);
+  assert.equal(result.request_text, undefined);
+  assert.ok(!JSON.stringify(result).includes(requestText.split("\n")[2]), "no request line reaches the model");
   assert.deepEqual(result.suppliers.map((supplier) => supplier.tool), ["bulkline_quotes", "umzimvelo_hardware_quotes"]);
   assertModelSafe(result, "get_supplier_request");
-  assert.ok(!/412\.00|41200/.test(result.request_text), "no bid prices in the request");
 });
 
 // ---------------------------------------------------------------------------
@@ -638,9 +640,12 @@ async function orchestratedPage({ consentChoices = {}, turnBehaviour = "normal" 
         }
         const entry = registry.catalog({ base: BASE, network: NETWORK_NAME }).find((action) => action.name === "get_supplier_request");
         const [receipt] = await registry.execute(registry.prepare({ kind: "action", action: entry.ref, arguments: {} }), async () => true, "t");
+        // The asker sends the placeholder; page code (js/agent/request-placeholder.js) sends the run's request text.
+        assert.equal(receipt.result.request, SUPPLIER_REQUEST_PLACEHOLDER);
+        const textThePageFillsIn = orchestratorHolder.orchestrator.requestTextForRun(store.getState().run.id);
         for (const listed of receipt.result.suppliers) {
           const supplier = SUPPLIERS.find((candidate) => candidate.agentName === listed.tool);
-          const sentText = turnBehaviour === "altered" && supplier.id === "cartwheel" ? `${receipt.result.request_text.replace("|120|", "|121|")}` : receipt.result.request_text;
+          const sentText = turnBehaviour === "altered" && supplier.id === "cartwheel" ? `${textThePageFillsIn.replace("|120|", "|121|")}` : textThePageFillsIn;
           await callSupplier(registry, supplier, sentText);
         }
       } else if (turnText === DRAFT_REQUEST_TURN_TEXT) {

@@ -4,6 +4,8 @@
  * `#agent-app`, then installs the agent layer (all after boot() resolves, because mountApp
  * sets engine.onConsent and engine.onActionConfirm during boot):
  * - the receipt tap on engine.actions.execute (js/agent/tap.js, ADR 0001);
+ * - the supplier request placeholder on engine.top.llm.chat: page code puts the request
+ *   text in place of the token the supplier askers send (js/agent/request-placeholder.js);
  * - the consent gate on engine.onConsent, with the design's permission card for live
  *   requests too (js/agent/consent.js, js/ui/consent-card.js);
  * - the export confirmation on engine.onActionConfirm (origin, action, full arguments);
@@ -24,6 +26,7 @@ import { createActionConfirm, findSupplierByHost, forgetAlwaysAllowChoices, inst
 import { createFalseDownloadClaimNotice, watchChatTurnsForFalseDownloadClaims } from "./js/agent/download-claim.js";
 import { exportReportFiles, findExportRefusal } from "./js/agent/export.js";
 import { keepCurrentResultsInChatContext } from "./js/agent/results-context.js";
+import { installSupplierRequestPlaceholder } from "./js/agent/request-placeholder.js";
 import { ReceiptTap } from "./js/agent/tap.js";
 import { createTurnOrchestrator, RUN_STATUS_EVENT_NAME } from "./js/agent/turns.js";
 import { createStore } from "./js/state.js";
@@ -106,6 +109,12 @@ async function startAgentLayer() {
   engine = booted.engine;
   const receiptTap = new ReceiptTap({ actionRegistry: engine.actions, store });
   receiptTap.install();
+  installSupplierRequestPlaceholder({
+    llmClient: engine.top?.llm,
+    store,
+    suppliersToAskThisTurn: () => orchestrator?.suppliersToAskThisTurn() ?? [],
+    requestTextForRun: (runId) => orchestrator?.requestTextForRun(runId) ?? null,
+  });
   installConsentGate({ engine, store, askForConsent, turnContext: () => orchestrator?.consentTurnContext() ?? NO_TURN_CONTEXT });
   engine.onActionConfirm = createActionConfirm({
     ownOrigin: location.origin,

@@ -9,6 +9,7 @@ import { computeFingerprint } from "../../sites/tenderlens/js/fingerprint.js";
 import { EXPECTED_BID_A, EXPECTED_BID_B, expect, readRouterRecords, test } from "./support/fixtures.mjs";
 import { chooseSampleBid, formatRand, goldenView, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck } from "./support/tenderlens.mjs";
 import { readDefaultModelFromWranglerConfig } from "../mock-router/scripted-router.mjs";
+import { SUPPLIER_REQUEST_PLACEHOLDER } from "../../sites/tenderlens/js/agent/request-placeholder.js";
 
 test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) => {
   await openTenderLens(page);
@@ -60,6 +61,20 @@ test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) =
   const supplierQuoteCalls = routerRecords.filter((record) => record.role === "supplier" && record.replyToolCalls.length > 0);
   expect(supplierQuoteCalls).toHaveLength(4);
   for (const record of supplierQuoteCalls) expect(record.replyToolCalls[0].args.request_text).toBe(cards[0].requestText);
+  // The askers sent the placeholder; the page put the card's exact text in its place, so each
+  // market supplier received the bytes the card showed under "Exactly what will be sent".
+  const askerSupplierCalls = routerRecords
+    .filter((record) => record.role === "supplier_asker")
+    .flatMap((record) => record.replyToolCalls)
+    .filter((call) => call.name.endsWith("_quotes"));
+  expect(askerSupplierCalls).toHaveLength(4);
+  for (const call of askerSupplierCalls) expect(call.args.request).toBe(SUPPLIER_REQUEST_PLACEHOLDER);
+  for (const record of supplierQuoteCalls) expect(record.lastUserText).toBe(cards[0].requestText);
+  for (const card of cards) {
+    expect(card.cardText).toContain("Exactly what will be sent");
+    expect(card.requestText).toBe(cards[0].requestText);
+    expect(card.requestText).not.toContain(SUPPLIER_REQUEST_PLACEHOLDER);
+  }
   const defaultModel = readDefaultModelFromWranglerConfig();
   for (const record of routerRecords) {
     expect(record.model).toBe(defaultModel);

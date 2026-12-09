@@ -22,7 +22,8 @@
 
 import { EXPORT_FILE_NAMES, downloadTextFile, exportReportFiles } from "./js/agent/export.js";
 import { checkLetterProseParagraph, formatRandFromCents, renderClarificationLetter, selectLinesNeedingExplanation } from "./js/agent/letter.js";
-import { buildSupplierRequestText, computeResultsFromState } from "./js/agent/turns.js";
+import { SUPPLIER_REQUEST_PLACEHOLDER } from "./js/agent/request-placeholder.js";
+import { computeResultsFromState } from "./js/agent/turns.js";
 import { formatAmountAbovePercentOfBidTotal, formatPercentAboveTopOfRange } from "./js/fair-range.js";
 import { selectModelSafeView } from "./js/state.js";
 
@@ -299,7 +300,10 @@ function getSupplierRequest() {
   if (suppliers.length === 0) return refuse("No market supplier is to be asked in this turn.");
   return {
     ok: true,
-    request_text: buildSupplierRequestText(state),
+    // Never the request text itself: copying ~20 lines took the model 10-30 s. Page code puts
+    // the exact text the visitor approved in place of the placeholder (js/agent/request-placeholder.js).
+    request: SUPPLIER_REQUEST_PLACEHOLDER,
+    note: "Send request exactly as written here. TenderLens puts in the exact request text the visitor approved.",
     suppliers: suppliers.map((supplier) => ({ name: supplier.name, tool: supplier.agentName, link: supplier.origin })),
   };
 }
@@ -449,7 +453,7 @@ export function registerActions(actions) {
   actions.register({
     name: "get_supplier_request",
     description:
-      "Read the exact TENDERLENS-QUOTE/1 request_text to send to market suppliers and which ones to ask now (their tool names and links). Call it once at the start of a price check. Changes nothing.",
+      "Read which market suppliers to ask now (their tool names and links) and the request value to send them, a placeholder TenderLens replaces with the exact request text the visitor approved. Call it once at the start of a price check. Changes nothing.",
     effect: "read",
     inputSchema: noArguments,
     execute: getSupplierRequest,

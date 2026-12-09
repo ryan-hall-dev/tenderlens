@@ -17,7 +17,8 @@
  * - bid_checker "Start the price check.": every `ask_*` supplier asker in ONE reply, then
  *   `website_compute_fair_range`, then one sentence.
  * - supplier_asker: `website_get_supplier_request`, then its market supplier's tool with
- *   `request` = request_text verbatim if that supplier is listed (else "Skipped"), then one sentence.
+ *   `request` = the result's `request` (the placeholder the page replaces with the request text,
+ *   js/agent/request-placeholder.js) if that supplier is listed (else "Skipped"), then one sentence.
  * - bid_checker "Draft the clarification request.": `report_writer`, then one sentence.
  * - report_writer: `website_get_results`, then `website_build_report` with neutral prose, then one sentence.
  * - bid_checker message containing "export" or "download": ONE `website_export_files` call
@@ -47,6 +48,7 @@
 
 import { readFileSync } from "node:fs";
 import http from "node:http";
+
 
 export const DEFAULT_ROUTER_PORT = 8790;
 /** The OTARI_API_KEY value the e2e Worker is started with (`--var OTARI_API_KEY:dummy`). */
@@ -181,7 +183,7 @@ export function decideScriptedReply({ messages, tools }) {
       const supplierRequest = receiptResult(toolResults[0]);
       const isListed = supplierRequest?.ok === true && supplierRequest.suppliers.some((/** @type {{tool: string}} */ supplier) => supplier.tool === marketSupplierToolName);
       return isListed
-        ? { role: "supplier_asker", toolCalls: [{ name: marketSupplierToolName, args: { request: supplierRequest.request_text } }] }
+        ? { role: "supplier_asker", toolCalls: [{ name: marketSupplierToolName, args: { request: supplierRequest.request } }] }
         : { role: "supplier_asker", text: "Skipped: not asked in this check." };
     }
     return { role: "supplier_asker", text: "The market supplier answered." };
