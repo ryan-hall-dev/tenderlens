@@ -15,6 +15,7 @@
     "test:agents": "npm run build:local && node --test \"dist/local/*/tests/*.test.mjs\"",
     "test:e2e": "playwright test",
     "check:conformance": "npm run build:local && node --test \"tests/conformance/**/*.test.mjs\" && node scripts/check-conformance.mjs",
+    "record:video": "node scripts/record-demo-video.mjs",
     "build:local": "node scripts/copy-assets.mjs local && node scripts/build-env.mjs local",
     "build:staging": "node scripts/copy-assets.mjs staging && node scripts/build-env.mjs staging",
     "build:production": "node scripts/copy-assets.mjs production && node scripts/build-env.mjs production",
