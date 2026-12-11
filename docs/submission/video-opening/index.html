@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TenderLens video opening</title>
+<!--
+  Local recording aid for the demo video (not deployed). Open in Chrome, go full screen
+  (Cmd+Ctrl+F), start screen recording, then press Space. R replays. About 9 seconds.
+  Headlines are quoted exactly; sources are in ../video-script.md.
+-->
+<style>
+  @font-face { font-family: "Public Sans"; font-weight: 700; src: url("../../../sites/tenderlens/fonts/PublicSans-Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Public Sans"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/PublicSans-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/SourceSerif4-Semibold.woff2") format("woff2"); }
+
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+
+  /* Fixed 1920×1080 stage, scaled to fit the window. */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: center center;
+    background: #000;
+  }
+
+  #hint {
+    position: absolute; left: 0; right: 0; bottom: 40px; text-align: center;
+    font: 600 22px "Public Sans", system-ui, sans-serif; color: #333;
+  }
+  .playing #hint { display: none; }
+
+  #title {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; gap: 36px;
+    color: #fff; font: 700 150px/1 "Public Sans", system-ui, sans-serif; letter-spacing: -0.02em;
+    opacity: 0;
+  }
+  #title svg { width: 150px; height: 150px; }
+  .playing #title { animation: title-in-out 2.3s ease forwards; }
+  @keyframes title-in-out {
+    0%   { opacity: 0; transform: scale(0.96); }
+    25%  { opacity: 1; transform: scale(1); }
+    80%  { opacity: 1; transform: scale(1.01); }
+    100% { opacity: 0; transform: scale(1.03); }
+  }
+
+  #wall { position: absolute; inset: 0; }
+  .playing #wall.shake { animation: shake 0.18s linear; }
+  @keyframes shake {
+    25% { transform: translate(5px, -3px); }
+    50% { transform: translate(-4px, 3px); }
+    75% { transform: translate(2px, -1px); }
+  }
+
+  .card {
+    position: absolute; box-sizing: border-box;
+    background: #F6F5F1; color: #16191D;
+    padding: 34px 44px 30px; border-radius: 4px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rotate)) scale(1.7);
+    transition: filter 0.4s ease;
+  }
+  .card.landed {
+    animation: slap 0.28s cubic-bezier(.2,.9,.3,1.2) forwards;
+  }
+  .card.dimmed { filter: brightness(0.55); }
+  @keyframes slap {
+    0%   { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--rotate) * 3)) scale(1.7); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rotate)) scale(1); }
+  }
+  .card .headline { font: 600 50px/1.15 "Source Serif 4", Georgia, serif; margin: 0 0 18px; }
+  .card .source {
+    font: 600 22px/1 "Public Sans", system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: 0.08em; color: #59606A;
+  }
+  .card.big .headline { font-size: 76px; }
+  .card.big { border-top: 10px solid #A4231B; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title" aria-label="TenderLens">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#16191D" stroke="#3a3f46"/><g transform="translate(4 4)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5l2 2 3.5-3.5"/></g></svg>
+    <span>TenderLens</span>
+  </div>
+  <div id="wall"></div>
+  <div id="hint">Space to play · R to replay</div>
+</div>
+
+<script>
+  // Exact headlines (see ../video-script.md for links). x/y are the card centre on the 1920×1080 stage.
+  const HEADLINE_CARDS = [
+    { headline: "Health and education paid up to five times more for PPE, says auditor-general",
+      source: "Business Day · 2 September 2020", x: 560, y: 260, width: 900, rotate: -3 },
+    { headline: "Municipalities overpay for PPE while employees supply services, AG finds",
+      source: "Sowetan · 30 June 2021", x: 1370, y: 330, width: 860, rotate: 2.5 },
+    { headline: "Just two SA provinces procured PPE at Treasury's recommended prices: AG",
+      source: "Sowetan · 28 May 2021", x: 600, y: 760, width: 880, rotate: 2 },
+    { headline: "PPE tenders worth R14m unlawful, owners ordered to repay profits",
+      source: "TimesLIVE · 2 April 2026", x: 1360, y: 800, width: 820, rotate: -2.5 },
+    // Non-breaking space keeps "R40 Billion" on one line; the text reads exactly as published.
+    { headline: "Number Of The Day | R40 Billion | 24 June 2026",
+      source: "eNCA · 24 June 2026", x: 960, y: 540, width: 1060, rotate: -1, big: true },
+  ];
+  const FIRST_CARD_AT_MS = 2300;
+  const MS_BETWEEN_CARDS = 1250;
+
+  const stage = document.getElementById("stage");
+  const wall = document.getElementById("wall");
+  let pendingTimers = [];
+
+  function fitStageToWindow() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function buildCards() {
+    wall.replaceChildren(...HEADLINE_CARDS.map((card) => {
+      const element = document.createElement("div");
+      element.className = "card" + (card.big ? " big" : "");
+      element.style.left = card.x + "px";
+      element.style.top = card.y + "px";
+      element.style.width = card.width + "px";
+      element.style.setProperty("--rotate", card.rotate + "deg");
+      const headline = document.createElement("p");
+      headline.className = "headline";
+      headline.textContent = card.headline;
+      const source = document.createElement("div");
+      source.className = "source";
+      source.textContent = card.source;
+      element.append(headline, source);
+      return element;
+    }));
+  }
+
+  function play() {
+    pendingTimers.forEach(clearTimeout);
+    pendingTimers = [];
+    document.body.classList.remove("playing");
+    buildCards();
+    void document.body.offsetWidth; // restart CSS animations
+    document.body.classList.add("playing");
+    const cardElements = [...wall.children];
+    cardElements.forEach((cardElement, index) => {
+      pendingTimers.push(setTimeout(() => {
+        cardElements.slice(0, index).forEach((earlier) => earlier.classList.add("dimmed"));
+        cardElement.classList.add("landed");
+        wall.classList.remove("shake");
+        void wall.offsetWidth;
+        wall.classList.add("shake");
+      }, FIRST_CARD_AT_MS + index * MS_BETWEEN_CARDS));
+    });
+  }
+
+  window.addEventListener("resize", fitStageToWindow);
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "Space" || event.key === "r" || event.key === "R") { event.preventDefault(); play(); }
+  });
+  window.addEventListener("click", play);
+  fitStageToWindow();
+  if (new URLSearchParams(location.search).has("autoplay")) play();
+</script>
+</body>
+</html>

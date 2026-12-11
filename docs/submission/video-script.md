@@ -10,6 +10,8 @@ Target length **1:55**. Narration is about 245 words, which is tight; time a rea
 
 ## Opening headlines
 
+**Ready-made opening:** open [video-opening/index.html](video-opening/index.html) in Chrome (double-click it), go full screen (Cmd+Ctrl+F), start recording, press Space. It plays the title and 5 headline cards (rows 1–5 below) in about 9 seconds; R replays. Trim the black start in iMovie.
+
 Show them as **plain text cards in your own style**: headline, outlet and date. **No newspaper logos, mastheads or screenshots of articles** (the rules bar third-party trademarks and copyrighted material without permission). Each headline is quoted exactly as published; do not shorten or reword it. Pick 4-5; about 1.2 seconds each.
 
 | # | Headline (exact) | Outlet, date | Source (opened 2026-12-11) |
