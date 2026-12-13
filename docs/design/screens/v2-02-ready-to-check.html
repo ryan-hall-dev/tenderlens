@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TenderLens · Ready to check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&amp;family=Overpass+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .suppliers li + li { border-top: 2px solid #D7DDD9; }
+  #rules-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #check-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  label:focus-within, button:focus-visible, a:focus-visible { outline: 3px solid #F4C20D; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #FFFFFF; color: #111311; font-family: Overpass, system-ui, sans-serif">
+
+  <section style="background-color: #16181a; color: #FFFFFF">
+    <header style="max-width: 1240px; margin: 0 auto; padding: 16px clamp(20px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.22)">
+      <a href="#" style="display: flex; align-items: center; gap: 12px; color: #FFFFFF; text-decoration: none">
+        <span aria-hidden="true" style="display: grid; place-items: center; width: 34px; height: 34px; background: #F4C20D; border-radius: 6px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111311" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5"></path></svg>
+        </span>
+        <span style="font-size: 24px; font-weight: 900; letter-spacing: -0.01em">TenderLens</span>
+      </a>
+      <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
+        <span style="font-family: 'Overpass Mono', monospace; font-size: 13px; color: #111311; background: #F4C20D; padding: 5px 10px; border-radius: 4px">DEMO · FICTIONAL DATA</span>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; color: #FFFFFF; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 6px; font-family: Overpass, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect><path d="M10 2v4M14 2v4M10 18v4M14 18v4M2 10h4M2 14h4M18 10h4M18 14h4"></path></svg>
+          AI model
+        </button>
+      </div>
+    </header>
+
+    <div style="max-width: 1240px; margin: 0 auto; padding: clamp(32px, 4vw, 48px) clamp(20px, 4vw, 48px)">
+      <h1 style="margin: 0 0 24px; font-size: clamp(36px, 4.4vw, 60px); font-weight: 900; line-height: 1.02; letter-spacing: -0.025em">Ready to check</h1>
+
+      <div style="background: #F4C20D; padding: 8px; border-radius: 14px">
+        <div style="border: 4px solid #111311; border-radius: 8px; padding: clamp(18px, 2.4vw, 28px); color: #111311">
+          <p style="margin: 0 0 16px; font-family: 'Overpass Mono', monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.1em">READ FROM THE BID FILE</p>
+          <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 28px">
+            <div>
+              <dt style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3A3510">TENDER</dt>
+              <dd style="margin: 6px 0 0; font-family: 'Overpass Mono', monospace; font-size: 18px; font-weight: 600; line-height: 1.45">UMZ/SCM/2026/041</dd>
+            </div>
+            <div>
+              <dt style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3A3510">DELIVERY TOWN</dt>
+              <dd style="margin: 6px 0 0; font-size: 24px; font-weight: 900; line-height: 1.15">Umzimvelo</dd>
+            </div>
+            <div>
+              <dt style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3A3510">BIDDER</dt>
+              <dd style="margin: 6px 0 0; font-size: 24px; font-weight: 900; line-height: 1.15">Goldline Projects</dd>
+            </div>
+            <div>
+              <dt style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3A3510">LINES</dt>
+              <dd style="margin: 6px 0 0; font-size: 24px; font-weight: 900; line-height: 1.15">20</dd>
+            </div>
+            <div>
+              <dt style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3A3510">BID TOTAL</dt>
+              <dd style="margin: 6px 0 0; font-size: 24px; font-weight: 900; line-height: 1.15">R400,355.00</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <label for="file-again" style="display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 16px; color: #DCEBE3; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">
+        Wrong file? Choose another
+        <input id="file-again" class="vh" type="file" accept=".csv">
+      </label>
+    </div>
+  </section>
+
+  <section style="max-width: 1240px; margin: 0 auto; padding: clamp(32px, 4vw, 48px) clamp(20px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-start">
+    <fieldset style="flex: 1 1 520px; min-width: 0; margin: 0; padding: 0; border: 0">
+      <legend style="display: contents">
+        <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 14px">
+          <span style="font-size: 24px; font-weight: 900; letter-spacing: -0.01em">Suppliers to ask</span>
+          <span style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3D4440">SET BY YOUR MUNICIPALITY</span>
+        </span>
+      </legend>
+      <ul class="suppliers" style="margin: 0; padding: 0; list-style: none; border: 4px solid #111311; border-radius: 8px; overflow: hidden">
+        <li><label style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 20px; cursor: pointer"><input type="checkbox" name="supplier" value="bulkline" checked style="flex: none; width: 26px; height: 26px; margin: 0; accent-color: #0B4A35; cursor: pointer"><span style="font-size: 18px; font-weight: 800; line-height: 1.25">Bulkline Wholesale</span></label></li>
+        <li><label style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 20px; cursor: pointer"><input type="checkbox" name="supplier" value="umzimvelo-hardware" checked style="flex: none; width: 26px; height: 26px; margin: 0; accent-color: #0B4A35; cursor: pointer"><span style="font-size: 18px; font-weight: 800; line-height: 1.25">Umzimvelo Hardware</span></label></li>
+        <li><label style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 20px; cursor: pointer"><input type="checkbox" name="supplier" value="cartwheel" checked style="flex: none; width: 26px; height: 26px; margin: 0; accent-color: #0B4A35; cursor: pointer"><span style="font-size: 18px; font-weight: 800; line-height: 1.25">Cartwheel Online</span></label></li>
+        <li><label style="display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 20px; cursor: pointer"><input type="checkbox" name="supplier" value="halo-hygiene" checked style="flex: none; width: 26px; height: 26px; margin: 0; accent-color: #0B4A35; cursor: pointer"><span style="font-size: 18px; font-weight: 800; line-height: 1.25">Halo Hygiene Distributors</span></label></li>
+      </ul>
+      <p id="none-msg" role="status" hidden style="margin: 12px 0 0; font-size: 16px; font-weight: 700; color: #8A1C12">Tick at least one supplier.</p>
+    </fieldset>
+
+    <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding-top: 4px">
+      <div style="border: 4px solid #111311; border-radius: 8px">
+        <div style="display: flex; align-items: center">
+          <button id="rules-toggle" type="button" aria-expanded="false" aria-controls="rules-list" style="flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 64px; padding: 10px 16px 10px 20px; background: none; border: 0; text-align: left; color: #111311; font-family: Overpass, sans-serif; cursor: pointer">
+            <span style="font-family: 'Overpass Mono', monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: #3D4440">FAIR-RANGE RULES</span>
+            <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800">
+              Defaults
+              <svg class="chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </span>
+          </button>
+          <a href="#" style="flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; font-size: 16px; font-weight: 700; color: #0B4A35">Change</a>
+        </div>
+        <ul id="rules-list" hidden style="margin: 0; padding: 14px 20px 16px; list-style: none; border-top: 2px solid #D7DDD9; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.4">
+          <li>Payment delay 10%</li>
+          <li>Handling 5%</li>
+          <li>Small orders +10%</li>
+          <li>Significant from 25%</li>
+        </ul>
+      </div>
+
+      <button id="check-btn" type="button" style="display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 76px; padding: 0 24px; background: #F4C20D; color: #111311; border: 4px solid #111311; border-radius: 10px; font-family: Overpass, sans-serif; font-size: 26px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer">
+        Check prices
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"></path><path d="M13 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid #D7DDD9">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 18px clamp(20px, 4vw, 48px) 26px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #3D4440">
+      <span><strong style="color: #111311">Decision support only. The committee decides.</strong> All organisations in this demo are fictional.</span>
+      <a href="#" style="margin-left: auto; color: #3D4440; font-family: 'Overpass Mono', monospace">agent-manifest.json</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var boxes = document.querySelectorAll('input[name="supplier"]');
+    var btn = document.getElementById('check-btn');
+    var msg = document.getElementById('none-msg');
+    function update() {
+      var any = Array.prototype.some.call(boxes, function (b) { return b.checked; });
+      btn.disabled = !any;
+      msg.hidden = any;
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+
+    var toggle = document.getElementById('rules-toggle');
+    var list = document.getElementById('rules-list');
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+      list.style.display = open ? 'flex' : '';
+    });
+
+    update();
+  })();
+</script>
+</body>
+</html>
