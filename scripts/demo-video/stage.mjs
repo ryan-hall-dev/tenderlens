@@ -51,6 +51,8 @@ export class Stage {
    * @param {{showCursor?: boolean}} [options]
    */
   async film(page, { showCursor = true } = {}) {
+    // Headless Chromium only paints the page in front, and the screencast films what is painted.
+    await page.bringToFront();
     await this.#recorder.recordPage(page, this.#viewport);
     this.#director = await PageDirector.forPage(page, this.#viewport, this.#cursorPosition);
     if (showCursor) await this.#director.showCursor();

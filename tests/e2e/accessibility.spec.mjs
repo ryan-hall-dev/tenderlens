@@ -1,19 +1,24 @@
 // @ts-check
 /* global window, document -- used inside page.evaluate / addInitScript callbacks, which run in the browser */
 /**
- * Accessibility: the main flow works with the keyboard alone (sample bid → permission cards
- * → results → draft → download each file), and axe finds no serious or critical issue on
- * any screen.
+ * Accessibility: the main flow works with the keyboard alone (sample bid → Ready to check →
+ * permission cards → results → draft → download each file), and axe finds no WCAG 2.1 A/AA
+ * violation, of any impact, on any screen: first page, Ready to check (sample and an upload
+ * missing its details), permission card, results at 1440 px and 390 px, report, AI model
+ * settings, Verify a report and How it works.
  */
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, TENDERLENS_ORIGIN, test } from "./support/fixtures.mjs";
-import { chooseSampleBid, draftClarificationRequest, MARKET_SUPPLIER_NAMES, openTenderLens, waitForRunToSettle } from "./support/tenderlens.mjs";
+import { readFileSync } from "node:fs";
+import { BID_B_CSV_PATH, draftClarificationRequest, loadBid, MARKET_SUPPLIER_NAMES, openTenderLens, uploadFromFirstVisit, waitForRunToSettle } from "./support/tenderlens.mjs";
 
 /** @typedef {import("playwright/test").Page} Page */
 
 const MAXIMUM_TAB_PRESSES = 250;
-const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
+const WCAG_21_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+/** Bid B's item table without its tender detail rows: "Ready to check" asks for the three details. */
+const TABLE_ONLY_CSV_TEXT = readFileSync(BID_B_CSV_PATH, "utf8").split("\n").slice(6).join("\n");
 
 /**
  * Presses Tab until the focused element is the one wanted, then returns. Fails if it never is.
@@ -37,20 +42,19 @@ async function tabTo(page, selector, text) {
 }
 
 /**
+ * Every WCAG 2.1 A/AA violation axe finds on the page as it is now, whatever its impact.
  * @param {Page} page
  * @param {string} screenName
  */
-async function expectNoSeriousAxeViolations(page, screenName) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-  const blocking = violations
-    .filter((violation) => BLOCKING_IMPACTS.has(String(violation.impact)))
-    .map((violation) => ({ id: violation.id, impact: violation.impact, targets: violation.nodes.map((node) => node.target.join(" ")).slice(0, 5) }));
-  expect(blocking, `serious/critical axe violations on ${screenName}`).toEqual([]);
+async function expectNoWcagViolations(page, screenName) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_AA_TAGS).analyze();
+  const found = violations.map((violation) => ({ id: violation.id, impact: violation.impact, targets: violation.nodes.map((node) => node.target.join(" ")).slice(0, 5) }));
+  expect(found, `WCAG 2.1 AA axe violations on ${screenName}`).toEqual([]);
 }
 
 test("keyboard only: sample bid, permission cards, results, draft and download", async ({ page }) => {
   await openTenderLens(page);
-  await tabTo(page, "#first-visit-sample-bid-button");
+  await tabTo(page, "#first-visit-sample-button");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => /** @type {any} */ (window).__tenderLens.store.getState().schedule?.fileName === "bid_B_goldline.csv");
 
@@ -90,33 +94,57 @@ test("keyboard only: sample bid, permission cards, results, draft and download",
   expect(downloadedFileNames[1]).toMatch(/^check-record-\d{4}-\d{2}-\d{2}-TL-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\.json$/);
 });
 
-test("axe: no serious or critical issues on any screen", async ({ page }) => {
+test("axe WCAG 2.1 AA: first page, Ready to check, permission card, results (1440 and 390), report and AI model settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await openTenderLens(page);
-  await expectNoSeriousAxeViolations(page, "first visit");
-  await chooseSampleBid(page, "bid-b");
-  await expectNoSeriousAxeViolations(page, "check a bid");
+  await expectNoWcagViolations(page, "first page");
+
+  // An upload missing its details: the inline inputs and the signed-schedule tick box.
+  await uploadFromFirstVisit(page, { name: "table_only.csv", mimeType: "text/csv", buffer: Buffer.from(TABLE_ONLY_CSV_TEXT, "utf8") });
+  await expect(page.locator("#ready-bidderName")).toBeVisible();
+  await page.locator("#ready-rules-toggle").click();
+  await page.locator("#check-market-supplier-halo-hygiene").uncheck();
+  await expectNoWcagViolations(page, "Ready to check (upload missing details, rules open, a supplier unticked)");
+
+  // Nothing is kept between page loads, so a reload starts afresh with the sample.
+  await openTenderLens(page);
+  await loadBid(page, "bid-b");
+  await expectNoWcagViolations(page, "Ready to check (sample)");
 
   await page.locator("#check-start-button").click();
   await expect(page.locator("#consent-root .permission-card")).toBeVisible();
-  await expectNoSeriousAxeViolations(page, "permission card");
+  await expectNoWcagViolations(page, "permission card");
   for (let cardIndex = 0; cardIndex < 4; cardIndex += 1) {
     await page.locator('#consent-root [data-consent-choice="allow"]').click();
     if (cardIndex < 3) await expect(page.locator("#consent-root .permission-card h2")).toContainText(MARKET_SUPPLIER_NAMES[cardIndex + 1]);
   }
   expect(await waitForRunToSettle(page)).toBe("done");
   await page.locator('#view-results button[data-line="1"]').click();
-  await expectNoSeriousAxeViolations(page, "results with evidence panel");
+  await page.locator("#evidence-panel").getByRole("button", { name: "Exclude a match" }).click();
+  await expectNoWcagViolations(page, "results at 1440 px with the evidence panel and the exclude form");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".line-table thead")).toBeHidden();
+  await expectNoWcagViolations(page, "results at 390 px (line cards)");
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
-  await expectNoSeriousAxeViolations(page, "report with draft");
+  await expectNoWcagViolations(page, "report with draft");
 
   await page.locator("#ai-model-button").click();
   await expect(page.locator("#view-settings")).toBeVisible();
-  await expectNoSeriousAxeViolations(page, "AI model settings");
+  await expectNoWcagViolations(page, "AI model settings");
+});
 
-  for (const staticPage of ["verify.html", "how-it-works.html"]) {
-    await page.goto(`${TENDERLENS_ORIGIN}/${staticPage}`);
-    await expectNoSeriousAxeViolations(page, staticPage);
-  }
+test("axe WCAG 2.1 AA: Verify a report (empty and with a result) and How it works", async ({ page }) => {
+  await page.goto(`${TENDERLENS_ORIGIN}/verify.html`);
+  await expectNoWcagViolations(page, "verify.html");
+  await page.locator("#verify-fingerprint").fill("TL-1A2B-3C4D-5E6F");
+  await page.locator("#verify-record-file").setInputFiles({ name: "notes.json", mimeType: "application/json", buffer: Buffer.from("not JSON", "utf8") });
+  await page.locator("#verify-submit").click();
+  await expect(page.locator("#verify-form-error")).toBeVisible();
+  await expectNoWcagViolations(page, "verify.html with a form error");
+  await page.goto(`${TENDERLENS_ORIGIN}/how-it-works.html`);
+  await expectNoWcagViolations(page, "how-it-works.html");
 });

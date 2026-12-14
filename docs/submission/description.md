@@ -20,7 +20,7 @@ A bid evaluation committee sees every line of a bid's prices. TenderLens is desi
 
 ## What it does
 
-A committee member loads a bidder's pricing schedule. TenderLens's agent asks four market supplier agentic sites for delivered prices. Fixed rules in code rate every line against a fair range. The member gets:
+A committee member drops a bidder's pricing schedule (CSV or Excel) on the page, or tries the sample bid. TenderLens's agent asks four market supplier agentic sites for delivered prices. Fixed rules in code rate every line against a fair range. The member gets:
 
 - the evidence behind each line;
 - a report for the committee file;
@@ -63,7 +63,7 @@ TenderLens targets one moment: after bids close and before the award, when a hig
 
 - All market supplier data, bidders and the municipality are fictional.
 - Product matching uses simple rules tuned to the demo catalogues.
-- English only; CSV only.
+- English only; CSV and Excel (.xlsx) only, read in the browser with size limits.
 - The short fingerprint code is 48 bits; the full SHA-256 is in the report. A fingerprint is not a signature and does not show that a bid is genuine.
 - Two spec requirements are only partly met by the runtime: confirmation of `write` actions (TenderLens declares none) and fresh consent after a cross-origin redirect. HTTPS is served on all five production origins (verified 2026-12-09).
 - The default model path depends on one model through Otari.
@@ -71,7 +71,7 @@ TenderLens targets one moment: after bids close and before the award, when a hig
 
 ## What could come next
 
-Real market supplier sites, better product matching, PDF and Excel upload, comparing several bids, and more languages. None of these is built.
+Real market supplier sites, better product matching, PDF upload, comparing several bids, and more languages. None of these is built.
 
 ## Sources
 

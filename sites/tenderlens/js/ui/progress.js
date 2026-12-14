@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * Screen 2 progress list (DESIGN.md "Progress list", docs/design/screens/Consent.dc.html):
- * one row per market supplier with a status dot and status text, derived from the store
- * (consent answers, captured receipts, final supplier statuses) and the open permission card.
+ * Progress view (DESIGN.md "Progress list"; no mock-up, v2 language): a dark band with the
+ * bid and how many market suppliers replied, then one row per market supplier with a status
+ * dot and status text, derived from the store (consent answers, captured receipts, final
+ * supplier statuses) and the open permission card.
  */
 
 import { hostOf } from "./check.js";
@@ -69,41 +70,32 @@ export function describeMarketSupplierStatus(supplier, state, openPermissionCard
  * @returns {ViewUpdater}
  */
 export function mountProgressView(container, { showView }) {
-  const eyebrow = createElement("p", { className: "eyebrow" });
-  const heading = createElement("h1", { className: "page-title page-title--medium", text: "Asking market supplier sites for prices…" });
-  const summary = createElement("p", { className: "progress-summary", attributes: { role: "status" } });
-  const list = createElement("ul", { className: "card progress-list", attributes: { "aria-label": "Market supplier progress" } });
-  const failure = createElement("div", { className: "notice notice--error", attributes: { role: "alert" } });
+  const bidLabel = createElement("p", { className: "progress-band__label" });
+  const heading = createElement("h1", { className: "progress-band__title", text: "Asking market suppliers…" });
+  const summary = createElement("p", { className: "progress-band__summary", attributes: { role: "status" } });
+  const list = createElement("ul", { className: "progress-list", attributes: { "aria-label": "Market supplier progress" } });
+  const failure = createElement("div", { className: "notice notice--error progress-failure", attributes: { role: "alert" } });
   const failureText = createElement("p");
   failure.append(
     failureText,
-    createElement("button", { className: "button button--secondary", text: "Back to the check", attributes: { type: "button" }, listeners: { click: () => showView("check") } }),
+    createElement("button", { className: "button button--secondary", text: "Back to the check", attributes: { type: "button" }, listeners: { click: () => showView("ready") } }),
   );
 
   container.replaceChildren(
-    createElement("div", { className: "page-narrow" }, [
-      createElement("div", {}, [eyebrow, heading]),
-      summary,
+    createElement("div", { className: "progress-view" }, [
+      createElement("header", { className: "progress-band" }, [bidLabel, heading, summary]),
       failure,
       list,
-      createElement("p", {
-        className: "field-help",
-        text: "Limits per check: 4 market supplier sites, 1 request each, 90 seconds. Your AI key is never sent to a market supplier.",
-      }),
     ]),
   );
 
   let renderedRowsKey = "";
   return (state, ui) => {
     const lineCount = state.schedule?.lines.length ?? 0;
-    eyebrow.textContent = `${describeBidForHeading(state, ui)} · ${lineCount} lines`;
+    bidLabel.textContent = `${describeBidForHeading(state, ui)} · ${lineCount} lines`;
 
     const failed = state.run.status === "failed";
-    heading.textContent = failed
-      ? "The price check stopped"
-      : state.run.status === "done"
-        ? "Market supplier replies"
-        : "Asking market supplier sites for prices…";
+    heading.textContent = failed ? "The price check stopped" : state.run.status === "done" ? "Market supplier replies" : "Asking market suppliers…";
     failure.hidden = !failed;
     // The page-level run-status message already shows this failure (with its recovery
     // button); repeat the run's error here only when that message is not about this run.
@@ -117,7 +109,7 @@ export function mountProgressView(container, { showView }) {
       renderedRowsKey = rowsKey;
       list.replaceChildren(
         ...rows.map(({ supplier, tone, text }) =>
-          createElement("li", { className: "progress-list__row", attributes: { "data-market-supplier-id": supplier.id } }, [
+          createElement("li", { className: "progress-list__row", attributes: { "data-market-supplier-id": supplier.id, "data-tone": tone } }, [
             createElement("span", { className: "status-dot", attributes: { "data-tone": tone, "aria-hidden": "true" } }),
             createElement("div", { className: "progress-list__name" }, [
               createElement("p", { className: "progress-list__title", text: supplier.name }),
@@ -129,7 +121,7 @@ export function mountProgressView(container, { showView }) {
       );
       const asked = rows.filter((row) => row.supplier.included);
       const replied = asked.filter((row) => row.text.startsWith("Replied"));
-      summary.textContent = `${replied.length} of ${asked.length} market suppliers replied.`;
+      summary.textContent = `${replied.length} of ${asked.length} market suppliers replied`;
     }
   };
 }

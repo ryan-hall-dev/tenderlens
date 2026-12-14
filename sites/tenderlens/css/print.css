@@ -1,29 +1,56 @@
 /* Print stylesheet (linked with media="print"): "Save report (PDF)" prints only the
-   report document from screen 4 (with Annex A and B), as a plain black-on-white
-   A4 document. Everything else on the page (header, agent panel, letter preview, approval
-   box, footer) is left out. */
+   report document (with Annex A and B) as a plain black-on-white A4 document. Everything
+   else (top bar, dark band, agent panel, letter preview, approval box, buttons, footer) is
+   left out, and the colour accents drop out. Printing the results view gives the strip,
+   verdict, lines table and evidence in black on white, without actions or the chat. */
 
 @page { size: A4; margin: 16mm 14mm; }
 
-html, body { background: #ffffff !important; }
+html, body { background: #ffffff !important; color: #000000; }
 body { display: block; min-height: 0; font-size: 11pt; }
 
-.skip-link, .app-header, .app-footer, .agent-panel, #run-status-message, #consent-root,
-.report-toolbar, .report-column--letter, .report-column__header, .report-empty, .new-tab-note,
+.skip-link, .app-header, .app-footer, .agent-panel, #run-status-message, .run-status__actions, #consent-root,
+.report-band, .report-column--letter, .report-column__header, .report-empty, .new-tab-note, #view-report button,
 #view-report > .notice { display: none !important; }
 
 .app-layout, .app-main, .view, .report-layout, .report-column { display: block; padding: 0; margin: 0; max-width: none; gap: 0; }
 
 .report-document {
-  border: 0; box-shadow: none; border-radius: 0; padding: 0;
+  border: 0; border-radius: 0; padding: 0;
   font-size: 10pt; line-height: 1.45; color: #000000;
 }
-.report-document a { color: #000000; text-decoration: none; }
+.report-document::before { display: none; }
+.report-document * { color: #000000 !important; background: none !important; }
+.report-document a { text-decoration: none; }
+.report-document__header, .report-table thead tr, .integrity-table, .report-document__heading--annex { border-color: #000000 !important; }
+.report-table td, .integrity-table tr { border-color: #999999 !important; }
 .report-document__heading { break-after: avoid; }
 .report-document__heading--annex { break-before: page; border-top: 0; margin-top: 0; padding-top: 0; }
 .report-table, .integrity-table, .annex-line { break-inside: avoid; }
 .report-table--annex { min-width: 0; }
 .table-scroll { overflow: visible !important; }
 .report-table thead { display: table-header-group; }
-.report-document__disclaimer { background: none; border: 1px solid #000000; color: #000000; }
-.report-document__list--changes li, .integrity-table td.is-changed { color: #000000; font-weight: 600; }
+.report-document__disclaimer { border: 1px solid #000000; }
+.report-document__list--changes li, .integrity-table td.is-changed { font-weight: 600; }
+
+/* ---------- Results view ---------- */
+/* Browsers drop backgrounds in print, so the dark strip, band and chips would print white on white. */
+.results-band__actions, .results-strip__rules-button, .filter-chips, .chat-suggestions,
+.evidence__actions, .evidence__exclude-link, .exclude-form { display: none !important; }
+.results-strip, .results-band { position: static !important; padding-left: 0; padding-right: 0; }
+.results-strip, .results-strip *, .results-band, .results-band *, #view-results, #view-results * {
+  color: #000000 !important; background: none !important; box-shadow: none !important;
+}
+.results-strip { border-bottom: 1px solid #000000 !important; }
+.results-band { border-bottom: 2px solid #000000; }
+#view-results [class*="__inner"] { padding-left: 0; padding-right: 0; }
+.rating-chip { border: 1px solid #000000 !important; }
+.line-table tr { break-inside: avoid; }
+.line-table th, .line-table td { border-color: #999999 !important; }
+.line-button { text-decoration: none; }
+/* One column on paper: the lines table takes the full width, the evidence follows it. */
+.results-content { padding: 0 !important; }
+.results-columns { display: block !important; }
+.results-aside { display: block !important; max-width: none; margin-top: 8mm; }
+.line-table-frame { overflow: visible !important; border-width: 1px !important; border-color: #000000 !important; }
+.line-table { font-size: 9pt; }

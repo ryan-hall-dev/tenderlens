@@ -1,0 +1,95 @@
+/* TenderLens progress view and permission card (v2 language; no mock-up, DESIGN.md
+   "Progress list" and "Permission card"). Colours, fonts and spacing come from tokens.css only. */
+
+/* ---------- Progress ---------- */
+.progress-view { display: flex; flex-direction: column; gap: var(--space-24); }
+
+/* Dark band header: bid, title, "N of N market suppliers replied". */
+.progress-band {
+  background: var(--color-dark-band); color: var(--color-on-dark); border-radius: 10px;
+  padding: var(--space-32) var(--space-32) var(--space-32);
+}
+.progress-band__label {
+  font-family: var(--font-number); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--color-on-dark-muted); overflow-wrap: anywhere;
+}
+.progress-band__title { margin-top: var(--space-12); font-size: clamp(32px, 3.6vw, 48px); font-weight: 900; line-height: var(--line-height-display); letter-spacing: -0.02em; }
+.progress-band__summary { margin-top: var(--space-12); font-family: var(--font-number); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--color-on-dark-muted); }
+
+.progress-failure { font-size: 15px; }
+
+.progress-list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 4px solid var(--color-ink); border-radius: var(--radius-card); overflow: hidden; }
+.progress-list__row { display: flex; align-items: center; gap: var(--space-16); min-height: 72px; padding: var(--space-12) var(--space-20); }
+.progress-list__row + .progress-list__row { border-top: 2px solid var(--color-line); }
+.progress-list__row .status-dot { width: 14px; height: 14px; }
+.progress-list__row[data-tone="grey"] .status-dot { background: var(--color-surface); border: 2px solid var(--color-line-strong); }
+.progress-list__name { flex: 1 1 auto; min-width: 0; }
+.progress-list__title { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.progress-list__host { font-size: 13px; color: var(--color-ink-muted); overflow-wrap: anywhere; }
+.progress-list__status { flex: 0 1 auto; font-size: 15px; font-weight: 600; text-align: right; }
+.progress-list__row[data-tone="grey"] .progress-list__status { color: var(--color-ink-muted); font-weight: 400; }
+.progress-list__row[data-tone="red"] .progress-list__status { color: var(--color-error); }
+
+/* ---------- Permission card ---------- */
+.permission-overlay {
+  --permission-overlay-padding-top: 96px;
+  position: fixed; inset: 0; z-index: 60; overflow-y: auto;
+  background: var(--color-overlay);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: var(--permission-overlay-padding-top) var(--space-24) var(--space-24);
+}
+/* The card never grows past the viewport: head and body scroll inside it, so Allow,
+   Always allow and Decline are all in view when it opens (dvh follows mobile browser bars). */
+.permission-card {
+  background: var(--color-surface); color: var(--color-ink); border: 4px solid var(--color-ink); border-radius: 10px;
+  width: 100%; max-width: 600px; overflow: hidden;
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - var(--permission-overlay-padding-top) - var(--space-24));
+  max-height: calc(100dvh - var(--permission-overlay-padding-top) - var(--space-24));
+}
+.permission-card__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.permission-card__head { padding: var(--space-24) var(--space-24) 0; }
+.permission-card__eyebrow { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+.permission-card__title { margin-top: var(--space-8); font-size: 24px; font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.permission-card__facts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-20); margin-top: var(--space-14); font-size: 14px; }
+.permission-card__facts div { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
+.permission-card__facts dt { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+.permission-card__facts dd { font-weight: 600; overflow-wrap: anywhere; }
+.permission-card__body { padding: var(--space-16) var(--space-24) var(--space-20); }
+/* Sentence case on purpose: tests read the label through innerText. */
+.permission-card__label { font-size: 14px; font-weight: 800; margin-bottom: var(--space-6); }
+.permission-card__payload {
+  margin: 0; max-height: 240px; max-height: min(240px, 30dvh); overflow: auto;
+  background: var(--color-surface-subtle); border: 2px solid var(--color-ink); border-radius: var(--radius-control);
+  padding: var(--space-12); font-size: 13px; line-height: 1.55; white-space: pre-wrap; color: var(--color-ink);
+}
+.permission-card__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin-top: var(--space-14); font-size: 14px; line-height: 1.45; }
+.tile { border-radius: var(--radius-control); padding: var(--space-10) var(--space-12); border: 2px solid transparent; }
+.tile strong { display: block; font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.tile--green { background: var(--color-status-green-bg); color: var(--color-ink); }
+.tile--green strong { color: var(--color-status-green-fg); }
+.tile--red { background: var(--color-surface); border-color: var(--color-ink); color: var(--color-ink); }
+.tile--red strong { color: var(--color-error); }
+.permission-card__note { margin-top: var(--space-12); font-size: 14px; color: var(--color-ink-muted); }
+.permission-card__actions { flex: none; padding: var(--space-16) var(--space-24) var(--space-20); display: flex; flex-wrap: wrap; gap: var(--space-10); border-top: 2px solid var(--color-ink); }
+.permission-card__spacer { flex: 1; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .progress-band { padding: var(--space-24) var(--space-20); }
+  .progress-list__row { flex-wrap: wrap; padding: var(--space-12) var(--space-16); }
+  .progress-list__status { flex-basis: 100%; padding-left: 30px; text-align: left; }
+  .permission-card__tiles { grid-template-columns: minmax(0, 1fr); }
+  .permission-overlay { --permission-overlay-padding-top: var(--space-24); padding-left: var(--space-12); padding-right: var(--space-12); }
+  .permission-card__head { padding: var(--space-20) var(--space-16) 0; }
+  /* One scroll area on phones: the payload shows in full inside the card's own scroll, and the
+     last line clears the button bar. Sent / Not sent and the privacy line move above the long
+     payload so they are read before it (visual order only; the DOM keeps the desktop order). */
+  .permission-card__body { display: flex; flex-direction: column; padding: var(--space-14) var(--space-16) var(--space-32); }
+  .permission-card__tiles { order: 1; margin-top: 0; }
+  .permission-card__note { order: 2; }
+  .permission-card__label { order: 3; margin-top: var(--space-16); }
+  .permission-card__payload { order: 4; max-height: none; overflow: visible; }
+  .permission-card__actions { padding: var(--space-14) var(--space-16) var(--space-16); }
+  .permission-card__title { font-size: 21px; }
+}

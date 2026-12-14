@@ -7,61 +7,78 @@ import { FIGURES_IN_THE_SCRIPT } from "./beat-script.mjs";
 /** @typedef {import("playwright").Page} Page */
 /** @typedef {{figure: string, inTheScript: string, onScreen: string, matches: boolean}} FigureComparison */
 
+/** The results filter chips that count each rating (results.js FILTER_CHIPS). */
+const RATING_FILTER_CHIPS = { "Significantly above": "significantly_above", "Above range": "above_range", "Within range": "within_range", "Not checked": "not_checked" };
+
 /** @param {string | null | undefined} text */
 function squashSpaces(text) {
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
+/** @param {string} randText e.g. "R1,180.00" */
+function randToNumber(randText) {
+  return Number(randText.replace(/[R,]/g, ""));
+}
+
 /**
- * Summary cards, the amount above the fair range and the bid total on the results view.
+ * The rating counts on the filter chips and the verdict band's amount, percent and bid total.
  * @param {Page} page
  */
 export async function readResultsFigures(page) {
-  const summaryCards = await page.locator("#view-results .summary-card").evaluateAll((cards) =>
-    cards.map((card) => ({ label: card.querySelector(".summary-card__label")?.textContent ?? "", count: card.querySelector(".summary-card__count")?.textContent ?? "" })),
-  );
-  if (summaryCards.length !== 4) throw new Error(`Expected 4 summary cards on the results, found ${summaryCards.length}.`);
+  const results = page.locator("#view-results");
+  /** @type {Record<string, string>} */
+  const ratingCounts = {};
+  for (const [label, filter] of Object.entries(RATING_FILTER_CHIPS)) {
+    ratingCounts[label] = squashSpaces(await results.locator(`.filter-chips [data-filter="${filter}"] .filter-chip__count`).textContent({ timeout: 5_000 }));
+  }
   return {
-    summaryCardCounts: Object.fromEntries(summaryCards.map((card) => [squashSpaces(card.label), squashSpaces(card.count)])),
-    amountAboveFairRange: squashSpaces(await page.locator("#view-results .amount-card__value").textContent({ timeout: 5_000 })),
-    amountAbovePercentOfBidTotal: squashSpaces(await page.locator("#view-results .amount-card__percent").textContent({ timeout: 5_000 })),
-    bidTotal: squashSpaces(await page.locator("#view-results .results-band__figure").textContent({ timeout: 5_000 })),
+    ratingCounts,
+    amountAboveFairRange: squashSpaces(await results.locator(".results-band__amount-above").textContent({ timeout: 5_000 })),
+    amountAbovePercentOfBidTotal: squashSpaces(await results.locator(".results-band__percent-of-bid").textContent({ timeout: 5_000 })),
+    bidTotal: squashSpaces(await results.locator(".results-band__figure").first().textContent({ timeout: 5_000 })),
   };
 }
 
 /**
- * Line 1's evidence panel: each market supplier's delivered price and the tiles.
+ * Line 1's evidence panel: each market supplier's match and delivered price, and the figures.
  * @param {Page} page
  */
 export async function readLineOneEvidence(page) {
   const panel = page.locator("#evidence-panel");
-  const supplierRows = await panel.locator(".evidence-table tbody tr").evaluateAll((rows) =>
+  const supplierRows = await panel.locator(".market-prices__row").evaluateAll((rows) =>
     rows.map((row) => ({
-      supplierName: row.querySelector(".evidence-table__supplier .is-strong")?.textContent ?? "",
-      matchedProduct: row.querySelector("td:nth-child(2) span")?.textContent ?? row.querySelector("td:nth-child(2)")?.textContent ?? "",
-      deliveredInclVat: row.querySelector("td.is-strong")?.textContent ?? null,
+      supplierName: row.querySelector(".market-prices__supplier")?.textContent ?? "",
+      matchedProduct: row.querySelector(".market-prices__detail")?.textContent ?? "",
+      matchTag: row.querySelector(".match-tag")?.textContent ?? "",
+      deliveredInclVat: row.querySelector(".market-prices__price")?.textContent ?? "",
     })),
   );
-  const tiles = await panel.locator(".evidence-tile").evaluateAll((tileElements) =>
-    tileElements.map((tile) => ({ label: tile.querySelector(".evidence-tile__label")?.textContent ?? "", value: tile.querySelector(".evidence-tile__value")?.textContent ?? "" })),
+  const figures = await panel.locator(".evidence-figures dt").evaluateAll((terms) =>
+    terms.map((term) => ({ term: term.textContent ?? "", value: term.nextElementSibling?.textContent ?? "" })),
   );
+  const figureValue = (/** @type {RegExp} */ termPattern) => squashSpaces(figures.find((figure) => termPattern.test(figure.term))?.value);
   const verdict = squashSpaces(await panel.locator(".evidence__verdict").textContent({ timeout: 5_000 }));
-  const tileValue = (/** @type {RegExp} */ labelPattern) => squashSpaces(tiles.find((tile) => labelPattern.test(tile.label))?.value);
-  const bidTile = tileValue(/^Bid price/);
-  const amountAboveMatch = verdict.match(/\((R[\d,]+\.\d{2}) across (\d+) units\)/);
+  const [bidPrice = "", percentAboveTop = ""] = figureValue(/^Bid/).split(" · ");
+  const amountAboveMatch = verdict.match(/^(R[\d,]+\.\d{2}) over across (\d+) units$/);
+  const cleanRows = supplierRows.map((row) => ({
+    supplierName: squashSpaces(row.supplierName),
+    matchedProduct: squashSpaces(row.matchedProduct),
+    matchTag: squashSpaces(row.matchTag),
+    deliveredInclVat: squashSpaces(row.deliveredInclVat),
+  }));
   return {
-    heading: squashSpaces(await panel.locator("h2").textContent({ timeout: 5_000 })),
-    supplierRows: supplierRows.map((row) => ({ supplierName: squashSpaces(row.supplierName), matchedProduct: squashSpaces(row.matchedProduct), deliveredInclVat: row.deliveredInclVat === null ? null : squashSpaces(row.deliveredInclVat) })),
-    deliveredPricesLowestFirst: supplierRows
-      .map((row) => (row.deliveredInclVat === null ? null : squashSpaces(row.deliveredInclVat)))
-      .filter((price) => price !== null && price !== "—")
-      .sort((first, second) => Number(String(first).replace(/[R,]/g, "")) - Number(String(second).replace(/[R,]/g, ""))),
-    lowestDelivered: tileValue(/^Lowest/),
-    medianDelivered: tileValue(/^Median/),
-    topOfFairRange: tileValue(/allowances/).replace(/ top$/, ""),
-    allowancesTileLabel: squashSpaces(tiles.find((tile) => /allowances/.test(tile.label))?.label),
-    bidPrice: bidTile.split(" · ")[0] ?? "",
-    percentAboveTop: bidTile.split(" · ")[1] ?? "",
+    heading: squashSpaces(await panel.locator("#evidence-heading").textContent({ timeout: 5_000 })),
+    supplierRows: cleanRows,
+    deliveredPricesLowestFirst: cleanRows
+      .map((row) => row.deliveredInclVat)
+      .filter((price) => price.startsWith("R"))
+      .sort((first, second) => randToNumber(first) - randToNumber(second)),
+    lowestDelivered: figureValue(/^Lowest/),
+    medianDelivered: figureValue(/^Median/),
+    topOfFairRange: figureValue(/^Top of fair range/),
+    topOfFairRangeLabel: squashSpaces(figures.find((figure) => /^Top of fair range/.test(figure.term))?.term),
+    bidPrice,
+    percentAboveTop,
     amountAboveAcrossAllUnits: amountAboveMatch?.[1] ?? "",
     unitsInAmountAbove: amountAboveMatch?.[2] ?? "",
     verdict,
@@ -77,9 +94,9 @@ export function compareWithScript(resultsFigures, lineOneEvidence) {
   const script = FIGURES_IN_THE_SCRIPT;
   /** @type {[string, string, string][]} */
   const pairs = [
-    ...Object.entries(script.summaryCardCounts).map(([label, count]) => /** @type {[string, string, string]} */ ([`Summary card "${label}"`, count, resultsFigures.summaryCardCounts[label] ?? "(missing)"])),
+    ...Object.entries(script.ratingCounts).map(([label, count]) => /** @type {[string, string, string]} */ ([`Lines "${label}"`, count, resultsFigures.ratingCounts[label] ?? "(missing)"])),
     ["Total above the fair range", script.amountAboveFairRange, resultsFigures.amountAboveFairRange],
-    ["Percent of the bid total", script.percentOfBidTotal, resultsFigures.amountAbovePercentOfBidTotal.split(" ")[0] ?? ""],
+    ["Percent of the bid total", script.percentOfBidTotal, resultsFigures.amountAbovePercentOfBidTotal],
     ["Line 1 delivered prices (lowest first)", script.lineOneDeliveredPricesLowestFirst.join(", "), lineOneEvidence.deliveredPricesLowestFirst.join(", ")],
     ["Line 1 median", script.lineOneMedian, lineOneEvidence.medianDelivered],
     ["Line 1 top of the fair range", script.lineOneTopOfRange, lineOneEvidence.topOfFairRange],

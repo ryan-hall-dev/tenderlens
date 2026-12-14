@@ -10,7 +10,7 @@
 
 import { readDefaultModelFromWranglerConfig } from "../mock-router/scripted-router.mjs";
 import { controlRouter, expect, LOCAL_SITE_ORIGINS, PROXY_ORIGIN, readRouterRecords, ROUTER_ORIGIN, test, TEST_VISITOR_API_KEY } from "./support/fixtures.mjs";
-import { answerPermissionCards, chooseSampleBid, openTenderLens, readState, waitForAgentIdle, waitForRunToSettle } from "./support/tenderlens.mjs";
+import { answerPermissionCards, loadBid, openTenderLens, readState, waitForAgentIdle, waitForRunToSettle } from "./support/tenderlens.mjs";
 
 /** More failures than the runtime could retry within one turn. */
 const PERSISTENT_FAILURE_COUNT = 50;
@@ -21,7 +21,7 @@ const TEST_OPENROUTER_API_KEY = `sk-or-${TEST_VISITOR_API_KEY}`;
 
 test("429 from the site-paid model: the Worker's plain-text message and 'Use your own key'", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   await controlRouter({ failNextChatCompletions: { status: 429, count: PERSISTENT_FAILURE_COUNT } });
   const refusalResponse = page.waitForResponse((response) => response.url().startsWith(`${PROXY_ORIGIN}/v1/chat/completions`) && response.request().method() === "POST");
   await page.locator("#check-start-button").click();
@@ -47,7 +47,7 @@ test("429 from the site-paid model: the Worker's plain-text message and 'Use you
 
 test("a transient 502 shows a retry, and 'Try again' completes the check", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   await controlRouter({ failNextChatCompletions: { status: 502, count: PERSISTENT_FAILURE_COUNT } });
   await page.locator("#check-start-button").click();
   await answerPermissionCards(page, 4, () => "allow");
@@ -72,7 +72,7 @@ const ASKER_FAILURE_REASON = "AI provider error, no prices from this market supp
 
 test("one market supplier's asker gets HTTP 502: it is marked failed within seconds and results use the other three without waiting for the turn", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   // Every model call of Bulkline's asker fails (also after any retry); bid_checker's step after
   // the askers is slow, so the turn itself keeps running long after the suppliers are done.
   await controlRouter({
@@ -107,7 +107,7 @@ test("one market supplier's asker gets HTTP 502: it is marked failed within seco
   const runStatusMessage = page.locator("#run-status-message");
   await expect(runStatusMessage).toContainText("Results are ready: 3 of 4 market suppliers' prices used.");
   await expect(runStatusMessage).toContainText(`Bulkline Wholesale: ${ASKER_FAILURE_REASON}.`);
-  await expect(page.locator("#view-results")).toContainText("3 of 4 market supplier agents used");
+  await expect(page.locator("#view-results .results-strip")).toContainText("3 of 4 market suppliers used");
   const routerRecords = await readRouterRecords();
   const bulklineAskerCalls = routerRecords.filter((record) => record.role === "supplier_asker" && record.toolNames.includes("bulkline_quotes"));
   expect(bulklineAskerCalls.length).toBeGreaterThan(0);
@@ -146,7 +146,7 @@ test("own key (BYOK): the router receives the visitor's key directly; the Worker
     if (request.url().startsWith(`${ROUTER_ORIGIN}/v1/chat/completions`)) routerAuthorizationHeaders.push(request.headers().authorization);
   });
 
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   await page.locator("#check-start-button").click();
   await answerPermissionCards(page, 4, () => "allow");
   expect(await waitForRunToSettle(page)).toBe("done");
@@ -197,7 +197,7 @@ test("own key on OpenRouter: the panel selects OpenRouter and every model call g
     if (url === `${OPENROUTER_ROUTER_URL}/chat/completions`) openRouterAuthorizationHeaders.push(request.headers().authorization);
   });
 
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   await page.locator("#check-start-button").click();
   await answerPermissionCards(page, 4, () => "allow");
   expect(await waitForRunToSettle(page)).toBe("done");

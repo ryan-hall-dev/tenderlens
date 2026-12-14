@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TenderLens video chapters</title>
+<!--
+  Local recording aid for the demo video (not deployed): the chapter title cards, the animated
+  agent diagram and the closing recap, on a fixed 1920×1080 stage. No audio; the narration is
+  Ryan's own voice, recorded over the video (see ../video-script.md).
+
+  Pick a scene with ?scene=<id> (ids in SCENES below) or with ← / →; Space or a click plays it,
+  R replays, ?autoplay plays at once. scripts/record-demo-video.mjs films every scene this way.
+  The figures in the diagram are the sample Bid B's line 1 and are checked against the app
+  by the recorder's figures check (scripts/demo-video/beat-script.mjs).
+-->
+<style>
+  @font-face { font-family: "Overpass"; font-weight: 400; src: url("../../../sites/tenderlens/fonts/Overpass-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/Overpass-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass"; font-weight: 800; src: url("../../../sites/tenderlens/fonts/Overpass-ExtraBold.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass"; font-weight: 900; src: url("../../../sites/tenderlens/fonts/Overpass-Black.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Mono"; font-weight: 400; src: url("../../../sites/tenderlens/fonts/OverpassMono-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Mono"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/OverpassMono-SemiBold.woff2") format("woff2"); }
+
+  /* DESIGN.md v2 palette. Gold marks the logo tile and the one approval action, as in the app. */
+  :root {
+    --band: #16181a; --ink: #111311; --ink-muted: #3D4440; --line: #D7DDD9; --surface: #FFFFFF; --subtle: #F1F3F1;
+    --gold: #F4C20D; --green: #0B4A35; --on-dark-muted: #DCEBE3; --error: #8A1C12;
+    --within-bg: #D6EADF; --significant-bg: #7F1D1D;
+    --sans: "Overpass", system-ui, sans-serif; --mono: "Overpass Mono", ui-monospace, monospace;
+  }
+
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  #stage {
+    position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden;
+    transform-origin: center center; background: var(--band); color: #FFFFFF; font-family: var(--sans);
+  }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.is-current { display: block; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font: 600 22px var(--sans); color: #4a5150; }
+  .playing #hint { display: none; }
+
+  /* Everything that animates in starts hidden; the scene's timeline adds .is-in. */
+  .enter { opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2,.8,.2,1); }
+  .enter.is-in { opacity: 1; transform: none; }
+  .mono-label { margin: 0; font: 600 22px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-dark-muted); }
+  .logo-tile { display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--ink); border-radius: 10px; }
+
+  /* ---- Chapter cards ---- */
+  .chapter { padding: 0 200px; display: none; flex-direction: column; justify-content: center; }
+  .chapter.is-current { display: flex; }
+  .chapter__row { display: flex; align-items: center; gap: 56px; }
+  .chapter__number {
+    width: 220px; height: 220px; border-radius: 18px; font: 900 128px/1 var(--mono); padding-top: 14px; box-sizing: border-box;
+    transform: scale(0.6) rotate(-6deg); opacity: 0; transition: transform 0.55s cubic-bezier(.2,1.3,.4,1), opacity 0.3s ease;
+  }
+  .chapter__number.is-in { transform: none; opacity: 1; }
+  .chapter__title { margin: 18px 0 0; font: 900 132px/1.02 var(--sans); letter-spacing: -0.02em; }
+  .chapter__rule { margin-top: 64px; height: 6px; width: 1520px; background: var(--gold); transform-origin: left; transform: scaleX(0); transition: transform 0.9s cubic-bezier(.6,0,.2,1); }
+  .chapter__rule.is-in { transform: scaleX(1); }
+
+  /* ---- Agent diagram ---- */
+  .diagram__eyebrow { position: absolute; left: 120px; top: 80px; }
+  .diagram__title { position: absolute; left: 120px; top: 120px; margin: 0; font: 900 64px/1.1 var(--sans); letter-spacing: -0.01em; width: 1080px; }
+  .box { position: absolute; z-index: 1; box-sizing: border-box; background: var(--surface); color: var(--ink); border-radius: 12px; }
+
+  .browser { left: 120px; top: 300px; width: 600px; height: 330px; overflow: hidden; }
+  .browser__bar { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px; background: var(--subtle); border-bottom: 2px solid var(--line); }
+  .browser__dot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+  .browser__address { margin-left: 14px; padding: 6px 16px; border-radius: 999px; background: var(--surface); font: 400 19px var(--mono); color: var(--ink-muted); }
+  .browser__body { padding: 40px 40px 0; }
+  .browser__brand { display: flex; align-items: center; gap: 20px; font: 900 52px/1 var(--sans); }
+  .browser__brand .logo-tile { width: 72px; height: 72px; }
+  .browser__role { margin: 22px 0 0; font: 600 26px/1.3 var(--sans); color: var(--ink-muted); }
+  .browser__facts { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+  .browser__bid { display: inline-block; padding: 8px 14px; border-radius: 6px; background: var(--subtle); font: 600 22px var(--mono); }
+  .browser__replies { font: 600 22px var(--mono); color: var(--green); }
+
+  .permission { left: 800px; top: 312px; width: 330px; height: 306px; padding: 24px 26px; border: 4px solid var(--gold); }
+  .permission__eyebrow { font: 600 17px/1 var(--mono); letter-spacing: 0.12em; color: var(--ink-muted); }
+  .permission__title { margin: 12px 0 16px; font: 800 30px/1.1 var(--sans); }
+  .tile { margin: 0 0 10px; padding: 10px 12px; border-radius: 6px; font: 600 19px/1.25 var(--sans); }
+  .tile--sent { background: var(--within-bg); color: var(--green); }
+  .tile--not-sent { border: 2px solid var(--line); color: var(--error); }
+  .permission__allow { display: inline-block; margin-top: 4px; padding: 9px 22px; border-radius: 6px; background: var(--gold); font: 800 22px var(--sans); border: 2px solid var(--ink); }
+  .permission__allow.is-pressed { animation: press 0.35s ease-out; }
+  @keyframes press { 50% { transform: scale(0.88); } }
+  .permission-caption { position: absolute; left: 800px; top: 640px; width: 330px; text-align: center; font: 600 24px/1.2 var(--sans); color: var(--on-dark-muted); }
+
+  .suppliers-label { position: absolute; left: 1260px; top: 140px; }
+  .supplier { left: 1260px; width: 540px; height: 112px; padding: 0 28px 0 40px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; }
+  .supplier::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--brand); }
+  .supplier__name { font: 800 28px/1.1 var(--sans); }
+  .supplier__agent { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 4px; background: var(--subtle); font: 600 16px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); transition: background 0.3s, color 0.3s; }
+  .supplier__agent.is-working { background: var(--green); color: #FFFFFF; }
+  .supplier__price { font: 600 34px/1 var(--mono); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.3s; }
+  .supplier__price.is-in { opacity: 1; }
+
+  #diagram-wires { position: absolute; inset: 0; pointer-events: none; }
+  #diagram-wires path { fill: none; stroke: var(--on-dark-muted); stroke-opacity: 0.55; stroke-width: 3; stroke-dasharray: 8 10; }
+  /* Packets travel under the boxes, so a reply passes "through" the permission card. */
+  .packet { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+  .packet--request { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: var(--surface); border: 4px solid var(--gold); box-sizing: border-box; }
+  .packet--reply { padding: 6px 14px; margin: -19px 0 0 -50px; background: var(--within-bg); color: var(--green); font: 600 22px/1.2 var(--mono); }
+
+  .rules { left: 120px; top: 760px; width: 820px; height: 230px; padding: 28px 34px; }
+  .bottom-box__title { margin: 0; font: 800 32px/1.1 var(--sans); }
+  .bottom-box__text { margin: 10px 0 0; font: 400 24px/1.3 var(--sans); color: var(--ink-muted); }
+  .range { position: relative; margin-top: 24px; height: 76px; }
+  .range__track { position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-radius: 4px; background: var(--subtle); }
+  .range__fair { position: absolute; left: 60px; width: 260px; top: 12px; height: 20px; border-radius: 6px; background: var(--green); transform-origin: left; transform: scaleX(0); transition: transform 0.8s cubic-bezier(.6,0,.2,1); }
+  .range__fair.is-in { transform: scaleX(1); }
+  .range__label { position: absolute; top: 44px; font: 600 20px/1.2 var(--mono); color: var(--ink-muted); white-space: nowrap; }
+  .range__gap { position: absolute; left: 420px; top: 2px; font: 800 30px var(--sans); color: var(--ink-muted); }
+  .range__bid { position: absolute; right: 0; top: 0; padding: 8px 14px; border-radius: 6px; background: var(--significant-bg); color: #FFFFFF; font: 600 22px/1 var(--mono); white-space: nowrap; }
+
+  .report { left: 1000px; top: 760px; width: 800px; height: 230px; padding: 28px 34px; display: flex; gap: 30px; align-items: center; }
+  .report .logo-tile { flex: none; width: 110px; height: 110px; border-radius: 14px; }
+  .report__title-row { display: flex; align-items: baseline; gap: 16px; }
+
+  /* ---- Recap ---- */
+  .recap__title { position: absolute; left: 200px; top: 130px; margin: 0; font: 900 96px/1 var(--sans); }
+  .recap__list { position: absolute; left: 200px; top: 290px; margin: 0; padding: 0; list-style: none; }
+  .recap__item { display: flex; align-items: center; gap: 30px; margin-bottom: 34px; font: 800 48px/1.1 var(--sans); }
+  .recap__number { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 10px; border: 3px solid var(--on-dark-muted); font: 600 34px/1 var(--mono); padding-top: 4px; box-sizing: border-box; }
+  .recap__closing { position: absolute; left: 200px; top: 870px; display: flex; align-items: center; gap: 28px; font: 900 56px/1.1 var(--sans); }
+  .recap__closing .logo-tile { width: 84px; height: 84px; }
+  .recap__closing span:last-child { color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter, .chapter__number, .chapter__rule, .range__fair, .supplier__price { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Chapter cards: one per chapter, built from CHAPTERS below. -->
+  <section class="scene chapter" data-scene="chapter">
+    <p class="mono-label enter" data-at="0.15" id="chapter-eyebrow"></p>
+    <div class="chapter__row">
+      <span class="logo-tile chapter__number" data-at="0" id="chapter-number"></span>
+      <h1 class="chapter__title enter" data-at="0.25" id="chapter-title"></h1>
+    </div>
+    <div class="chapter__rule" data-at="0.4"></div>
+  </section>
+
+  <!-- Agent diagram: the buyer site in your browser, your approval, the four market supplier sites, fixed rules, the report. -->
+  <section class="scene" data-scene="agent-diagram">
+    <p class="mono-label diagram__eyebrow enter" data-at="0.1">02 · How it works</p>
+    <h1 class="diagram__title enter" data-at="0.2">Five agentic websites. One browser.</h1>
+
+    <svg id="diagram-wires" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+
+    <div class="box browser enter" data-at="0.6">
+      <div class="browser__bar"><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__dot"></span><span class="browser__address">tenderlens · in your browser</span></div>
+      <div class="browser__body">
+        <div class="browser__brand"><span class="logo-tile"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5"></path></svg></span>TenderLens</div>
+        <p class="browser__role">Buyer site · bid checker agent</p>
+        <div class="browser__facts"><span class="browser__bid">Bid B · 20 lines</span><span class="browser__replies enter" data-at="8.0">4 of 4 replied</span></div>
+      </div>
+    </div>
+
+    <div class="box permission enter" data-at="3.0">
+      <div class="permission__eyebrow">PERMISSION · 1 OF 4</div>
+      <div class="permission__title">Allow this request?</div>
+      <p class="tile tile--sent">Sent: items, quantities, town</p>
+      <p class="tile tile--not-sent">Not sent: bidder, prices, tender no.</p>
+      <span class="permission__allow" id="diagram-allow">Allow</span>
+    </div>
+    <p class="permission-caption enter" data-at="3.3">You approve every request</p>
+
+    <p class="mono-label suppliers-label enter" data-at="1.5">Market supplier sites · own agents</p>
+    <!-- Fictional market suppliers, in their own site accents (DESIGN.md). -->
+    <div class="box supplier enter" data-at="1.6" style="top: 180px; --brand: #B23A0B"><div><div class="supplier__name">Bulkline Wholesale</div><span class="supplier__agent">Own agent</span></div><span class="supplier__price">R38.70</span></div>
+    <div class="box supplier enter" data-at="1.75" style="top: 310px; --brand: #0F6E5C"><div><div class="supplier__name">Umzimvelo Hardware</div><span class="supplier__agent">Own agent</span></div><span class="supplier__price">R44.99</span></div>
+    <div class="box supplier enter" data-at="1.9" style="top: 440px; --brand: #3B4DA8"><div><div class="supplier__name">Cartwheel Online</div><span class="supplier__agent">Own agent</span></div><span class="supplier__price">R50.51</span></div>
+    <div class="box supplier enter" data-at="2.05" style="top: 570px; --brand: #7A2E8E"><div><div class="supplier__name">Halo Hygiene Distributors</div><span class="supplier__agent">Own agent</span></div><span class="supplier__price">R51.08</span></div>
+
+    <div class="box rules enter" data-at="8.4">
+      <p class="bottom-box__title">Fixed rules, not the AI, set the fair range</p>
+      <div class="range">
+        <span class="range__track"></span>
+        <span class="range__fair" data-at="8.9"></span>
+        <span class="range__label" style="left: 30px">R38.70</span>
+        <span class="range__label" style="left: 250px">R54.91 top</span>
+        <span class="range__gap">· · ·</span>
+        <span class="range__bid enter" data-at="9.6">Bid R412.00 · +650%</span>
+      </div>
+      <p class="bottom-box__text enter" data-at="9.2">Median R47.75 + 15% allowances = top of the range</p>
+    </div>
+
+    <div class="box report enter" data-at="10.6">
+      <span class="logo-tile"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <div>
+        <p class="bottom-box__title">Report and draft letter</p>
+        <p class="bottom-box__text">Nothing leaves without your approval.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recap: closes the video. -->
+  <section class="scene" data-scene="recap">
+    <h1 class="recap__title enter" data-at="0.1">Recap</h1>
+    <ol class="recap__list">
+      <li class="recap__item enter" data-at="0.6"><span class="recap__number">1</span>Drop in the bid: CSV or Excel</li>
+      <li class="recap__item enter" data-at="1.3"><span class="recap__number">2</span>Four market supplier agents quote</li>
+      <li class="recap__item enter" data-at="2.0"><span class="recap__number">3</span>You approve what leaves the browser</li>
+      <li class="recap__item enter" data-at="2.7"><span class="recap__number">4</span>Fixed rules rate every line</li>
+      <li class="recap__item enter" data-at="3.4"><span class="recap__number">5</span>Anyone can verify the report</li>
+    </ol>
+    <p class="recap__closing enter" data-at="4.6"><span class="logo-tile"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5"></path></svg></span><span>Flags prices, not people.</span><span>The committee decides.</span></p>
+  </section>
+
+  <div id="hint">Space to play · R to replay · ← → scene</div>
+</div>
+
+<script>
+  /** Chapter cards (01 "The problem" is the title on ../video-opening). */
+  const CHAPTERS = {
+    "chapter-how-it-works": { number: "02", title: "How it works" },
+    "chapter-check-a-bid": { number: "03", title: "Check a bid" },
+    "chapter-evidence": { number: "04", title: "Evidence and report" },
+    "chapter-verify": { number: "05", title: "Verify" },
+  };
+  const SCENES = [...Object.keys(CHAPTERS), "agent-diagram", "recap"];
+  const CHAPTER_COUNT = 5;
+
+  // Diagram geometry on the 1920×1080 stage (matches the boxes' CSS).
+  const BROWSER_EXIT = { x: 720, y: 465 };
+  const PERMISSION_ENTRY = { x: 800, y: 465 };
+  const PERMISSION_EXIT = { x: 1130, y: 465 };
+  const SUPPLIER_ENTRIES = [236, 366, 496, 626].map((y) => ({ x: 1260, y }));
+  const DIAGRAM_CUES = { wires: 2.6, allow: 4.0, requests: 4.4, agentsWork: 5.6, replies: 6.6 };
+
+  const stage = document.getElementById("stage");
+  let currentSceneId = new URLSearchParams(location.search).get("scene") ?? SCENES[0];
+  let pendingTimers = [];
+  let runningAnimations = [];
+  const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fitStageToWindow() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function sceneElementFor(sceneId) {
+    return document.querySelector(`[data-scene="${sceneId in CHAPTERS ? "chapter" : sceneId}"]`);
+  }
+
+  /** Shows the scene in its starting state (nothing animated in yet). */
+  function showScene(sceneId) {
+    if (!SCENES.includes(sceneId)) throw new Error(`Unknown scene "${sceneId}". Scenes: ${SCENES.join(", ")}`);
+    currentSceneId = sceneId;
+    pendingTimers.forEach(clearTimeout);
+    runningAnimations.forEach((animation) => animation.cancel());
+    pendingTimers = [];
+    runningAnimations = [];
+    document.body.classList.remove("playing");
+    delete document.body.dataset.sceneFinished;
+    document.querySelectorAll(".scene").forEach((scene) => scene.classList.remove("is-current"));
+    const scene = sceneElementFor(sceneId);
+    scene.classList.add("is-current");
+    scene.querySelectorAll("[data-at]").forEach((element) => element.classList.remove("is-in"));
+    scene.querySelectorAll(".is-working, .is-pressed").forEach((element) => element.classList.remove("is-working", "is-pressed"));
+    scene.querySelectorAll(".packet").forEach((packet) => packet.remove());
+    if (sceneId in CHAPTERS) {
+      const chapter = CHAPTERS[sceneId];
+      document.getElementById("chapter-number").textContent = chapter.number;
+      document.getElementById("chapter-title").textContent = chapter.title;
+      document.getElementById("chapter-eyebrow").textContent = `TenderLens · chapter ${Number(chapter.number)} of ${CHAPTER_COUNT}`;
+    }
+    if (sceneId === "agent-diagram") document.getElementById("diagram-wires").replaceChildren();
+  }
+
+  function at(seconds, action) {
+    pendingTimers.push(setTimeout(action, prefersReducedMotion ? 0 : seconds * 1000));
+  }
+
+  function play() {
+    showScene(currentSceneId);
+    void document.body.offsetWidth; // restart transitions
+    document.body.classList.add("playing");
+    const scene = sceneElementFor(currentSceneId);
+    let lastCueSeconds = 0;
+    scene.querySelectorAll("[data-at]").forEach((element) => {
+      const seconds = Number(element.dataset.at);
+      lastCueSeconds = Math.max(lastCueSeconds, seconds);
+      at(seconds, () => element.classList.add("is-in"));
+    });
+    if (currentSceneId === "agent-diagram") lastCueSeconds = Math.max(lastCueSeconds, playDiagramTraffic(scene));
+    // The recorder may read this; the scene then holds its last frame.
+    at(lastCueSeconds + 0.9, () => { document.body.dataset.sceneFinished = "true"; });
+  }
+
+  // ---- Agent diagram: wires, the approval, requests out, prices back ----
+  function wirePath(points) {
+    return `M ${points.map((point) => `${point.x} ${point.y}`).join(" L ")}`;
+  }
+
+  /** Moves a packet through the points in `milliseconds`, at constant speed. */
+  function sendPacket(scene, className, text, points, milliseconds) {
+    const packet = document.createElement("span");
+    packet.className = `packet ${className}`;
+    packet.textContent = text;
+    scene.append(packet);
+    const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+    const totalLength = lengths.reduce((sum, length) => sum + length, 0);
+    let travelled = 0;
+    const keyframes = points.map((point, index) => {
+      if (index > 0) travelled += lengths[index - 1];
+      return { transform: `translate(${point.x}px, ${point.y}px)`, offset: travelled / totalLength };
+    });
+    const animation = packet.animate(keyframes, { duration: prefersReducedMotion ? 1 : milliseconds, easing: "ease-in-out", fill: "forwards" });
+    runningAnimations.push(animation);
+    animation.finished.then(() => packet.remove(), () => packet.remove());
+  }
+
+  /** Returns the time of its last cue, in seconds. */
+  function playDiagramTraffic(scene) {
+    const wires = document.getElementById("diagram-wires");
+    const supplierCards = [...scene.querySelectorAll(".supplier")];
+    at(DIAGRAM_CUES.wires, () => {
+      const routes = [[BROWSER_EXIT, PERMISSION_ENTRY], ...SUPPLIER_ENTRIES.map((entry) => [PERMISSION_EXIT, { x: PERMISSION_EXIT.x + 60, y: PERMISSION_EXIT.y }, { x: entry.x - 60, y: entry.y }, entry])];
+      for (const route of routes) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", wirePath(route));
+        wires.append(path);
+        runningAnimations.push(path.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" }));
+      }
+    });
+    at(DIAGRAM_CUES.allow - 0.6, () => sendPacket(scene, "packet--request", "", [BROWSER_EXIT, PERMISSION_ENTRY], 600));
+    at(DIAGRAM_CUES.allow, () => document.getElementById("diagram-allow").classList.add("is-pressed"));
+    SUPPLIER_ENTRIES.forEach((entry, index) => {
+      const route = [PERMISSION_EXIT, { x: PERMISSION_EXIT.x + 60, y: PERMISSION_EXIT.y }, { x: entry.x - 60, y: entry.y }, entry];
+      at(DIAGRAM_CUES.requests + index * 0.15, () => sendPacket(scene, "packet--request", "", route, 800));
+      at(DIAGRAM_CUES.agentsWork + index * 0.15, () => supplierCards[index].querySelector(".supplier__agent").classList.add("is-working"));
+      at(DIAGRAM_CUES.replies + index * 0.2, () => {
+        const price = supplierCards[index].querySelector(".supplier__price");
+        price.classList.add("is-in");
+        sendPacket(scene, "packet--reply", price.textContent, [...route].reverse().concat(BROWSER_EXIT), 1300);
+      });
+    });
+    return DIAGRAM_CUES.replies + 3 * 0.2 + 1.3;
+  }
+
+  // ---- Controls ----
+  window.addEventListener("resize", fitStageToWindow);
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "Space" || event.key === "r" || event.key === "R") { event.preventDefault(); play(); }
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      showScene(SCENES[(SCENES.indexOf(currentSceneId) + step + SCENES.length) % SCENES.length]);
+    }
+  });
+  window.addEventListener("click", play);
+  fitStageToWindow();
+  showScene(currentSceneId);
+  if (new URLSearchParams(location.search).has("autoplay")) play();
+</script>
+</body>
+</html>

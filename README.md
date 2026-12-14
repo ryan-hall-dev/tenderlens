@@ -18,15 +18,16 @@ An entry for the Open Agentic Web Challenge. Author: TenderLens contributors.
 
 Until then, [run it locally](#run-it-locally).
 
-1. Choose "Try it with a sample bid" (this loads Bid B), then "Start price check".
+1. Choose "Try a sample bid" (this loads Bid B). On "Ready to check", select "Check prices". To use your own file, drop a CSV or Excel (.xlsx) price list on the drop zone instead.
 2. Read each permission card and allow the four market suppliers.
-3. With a real AI model a check takes about 30 seconds. Bid B shows a bid total of R400,355.00, with R129,474.80 (32%) above the top of the fair range.
+3. With a real AI model a check takes about 30 seconds. Bid B shows a bid total of R400,355.00, with R129,474.80 (32%) above the top of the fair range. Select a line to see its evidence.
 4. Select "Draft clarification request" and review it. Then use one button per file: "Save report (PDF)", "Download clarification request" and "Download check record".
 5. Open "Verify a report", type the fingerprint from the report, and load the downloaded `check-record-YYYY-MM-DD-TL-….json` (not the PDF).
 
 ## Features
 
-- **Check a bid.** Load a sample bid or a CSV pricing schedule. A CSV template for tender documents is included.
+- **Drop a bid file.** Drop a CSV or Excel (.xlsx) pricing schedule, or try a sample bid. A "Ready to check" screen shows the details read from the file, asks for any that are missing, and lets you untick suppliers to ask (with a reason) and adjust the fair-range rules in place. CSV and Excel templates for tender documents are included.
+- **Results you can filter.** A verdict band, a sticky check-record strip with the fingerprint, filterable lines, and an "Ask about this bid" chat.
 - **Ask four market suppliers.** Each has its own website, catalogue, delivery rules and quotes agent.
 - **Rate every line with fixed code, not the AI model.** Within range, above range, significantly above, or not checked.
 - **Evidence per line.** Matched product, unit price, delivery per unit, delivered price and match quality. A match can be excluded, with a reason.
@@ -126,7 +127,7 @@ Environments and deploys: [docs/deploy.md](docs/deploy.md). Proxy: [proxy/README
 - **Demo data only.** The four market suppliers, their catalogues and prices are fictional. There are no live prices.
 - **Matching is simple.** Keyword and attribute rules, tuned to the demo catalogues. Real tender descriptions will be harder. "Close" matches need a human look.
 - **English only**, South African conventions (Rand, VAT).
-- **CSV only.** No PDF or Excel upload. At most 200 lines and 200 characters per description; the demo is tested with 20 lines.
+- **CSV or Excel (.xlsx) only.** No PDF and no old .xls. At most 200 lines and 200 characters per description; the demo is tested with 20 lines. Excel is read in the browser: first sheet only, at most 2 MB, 300 rows and 10 columns, cached values only (formulas are never evaluated).
 - **Four market suppliers at most per check**, a limit of the runtime.
 - **Fingerprint.** The short `TL-` code is 48 bits and not collision-proof; use the full SHA-256 in disputes. It is not a digital signature: it shows that a check record matches a fingerprint someone noted earlier. It does not show that the bid is genuine.
 - **Runs in the user's browser**, so it cannot stop a determined person from misusing it.
@@ -139,7 +140,7 @@ Environments and deploys: [docs/deploy.md](docs/deploy.md). Proxy: [proxy/README
 
 - `sites/` — the TenderLens site and four market supplier sites
 - `shared/` — request format and quote engine
-- `data/` — demo catalogues, bids, expected results and the CSV template
+- `data/` — demo catalogues, bids, expected results and the CSV and Excel templates
 - `proxy/` — Cloudflare Worker model proxy
 - `vendor/agentic-web/` — the frozen runtime and tools (never edit)
 - `config/environments.json` — origins per environment
@@ -147,4 +148,4 @@ Environments and deploys: [docs/deploy.md](docs/deploy.md). Proxy: [proxy/README
 
 ## Licence
 
-Apache 2.0, see [LICENSE](LICENSE). The vendored agentic-web runtime is also Apache 2.0. The bundled fonts are under the SIL Open Font License.
+Apache 2.0, see [LICENSE](LICENSE). The vendored agentic-web runtime is also Apache 2.0. The bundled fonts (Overpass, Overpass Mono, Source Serif 4) are under the SIL Open Font License. The vendored fflate 0.8.4 (Excel unzip, `sites/tenderlens/js/vendor/`) is MIT.

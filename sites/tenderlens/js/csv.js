@@ -1,10 +1,16 @@
 // @ts-check
 /**
- * Pricing schedule CSV parser and validator.
+ * Pricing schedule parser and validator, for CSV files and Excel workbooks (.xlsx).
  *
  * Reads the TenderLens pricing schedule template (data/README.md, "Pricing schedule CSV
  * format"): `key,value` tender detail rows, an optional blank separator row, the header
  * `line,description,quantity,unit,unit_price_incl_vat`, then one row per tender line.
+ * CSV text and the first sheet of an .xlsx workbook (read by xlsx.js) both become rows of
+ * text cells, and the same validation runs on those rows.
+ *
+ * The tender detail rows are optional. tender_number, delivery_town and bidder_name that are
+ * absent or blank come back as "" and are listed in `missingTenderFields`, for the page to
+ * ask for; they are not errors.
  *
  * Input quirks handled:
  * - bytes or text; UTF-8 with or without BOM. Bytes that are not valid UTF-8 are read as
@@ -16,7 +22,10 @@
  *   (`1234,50`), because it can't be confused with the delimiter.
  * - Header and detail keys are matched case-insensitively, with spaces or hyphens read as
  *   underscores (`Delivery town` = `delivery_town`). Extra columns are ignored.
- * - Excel workbooks (.xlsx/.xls) are rejected with a "save as CSV" message.
+ * - Excel workbooks (.xlsx, recognised by their zip signature) are read from the first sheet,
+ *   cached values only (see xlsx.js). Old .xls files, password-protected workbooks (both OLE
+ *   compound documents) and .xlsb files are rejected with a "save as .xlsx or CSV" message.
+ *   In a workbook a decimal comma is accepted, as cells can't be confused with a delimiter.
  *
  * Rand amounts (unit_price_incl_vat) accept `1234.50`, `1234.5`, `1234`, `R1234.50`,
  * `R 1 234.50` (space, no-break space or narrow no-break space thousands separators) and
@@ -34,8 +43,9 @@
  * message ever repeats a cell value: a misplaced row or a reordered header could put the
  * tender number or bidder name in any cell, and they must not reach the AI model.
  *
- * Browser and Node ES module, no dependencies.
+ * Browser and Node ES module; its only import is xlsx.js.
  */
+import { readFirstSheetAsRows } from "./xlsx.js";
 
 export const MAXIMUM_SCHEDULE_LINE_COUNT = 200;
 export const MAXIMUM_QUANTITY = 100_000;
@@ -59,12 +69,16 @@ const REQUEST_FIELD_SEPARATOR = "|";
 const NUMBER_FORMAT_HINT = "Write it like 1234.50.";
 
 /**
+ * @typedef {(typeof REQUIRED_TENDER_FIELD_NAMES)[number]} RequiredTenderFieldName
+ */
+
+/**
  * @typedef {object} ScheduleTender
- * @property {string} tenderNumber
+ * @property {string} tenderNumber "" when the file doesn't give it (see missingTenderFields).
  * @property {string} [municipality]
  * @property {string} [tenderDescription]
- * @property {string} deliveryTown
- * @property {string} bidderName
+ * @property {string} deliveryTown "" when the file doesn't give it.
+ * @property {string} bidderName "" when the file doesn't give it.
  */
 
 /**
@@ -77,11 +91,13 @@ const NUMBER_FORMAT_HINT = "Write it like 1234.50.";
  */
 
 /**
- * @typedef {"not_a_csv" | "empty_file" | "unclosed_quote" | "unknown_tender_field"
- *   | "duplicate_tender_field" | "extra_tender_value" | "missing_tender_field"
+ * `not_a_csv` is no longer produced here; the upload UI still uses it for files over 2 MB.
+ * @typedef {"not_a_csv" | "unsupported_workbook_format" | "empty_file" | "unclosed_quote"
+ *   | "unknown_tender_field" | "duplicate_tender_field" | "extra_tender_value"
  *   | "missing_header_row" | "missing_column" | "duplicate_column" | "no_lines"
  *   | "too_many_lines" | "prices_blank" | "missing_value" | "bad_line_number"
- *   | "duplicate_line_number" | "bad_quantity" | "bad_price" | "bad_description"} ScheduleErrorCode
+ *   | "duplicate_line_number" | "bad_quantity" | "bad_price" | "bad_description"
+ *   | import("./xlsx.js").WorkbookErrorCode} ScheduleErrorCode
  */
 
 /**
@@ -92,36 +108,51 @@ const NUMBER_FORMAT_HINT = "Write it like 1234.50.";
  */
 
 /**
- * @typedef {{ ok: true, tender: ScheduleTender, lines: ScheduleLine[] }
+ * @typedef {{ ok: true, tender: ScheduleTender, lines: ScheduleLine[], missingTenderFields: RequiredTenderFieldName[] }
  *   | { ok: false, errors: ScheduleError[] }} ParsePricingScheduleResult
+ * `missingTenderFields` lists, in template order, the required tender details the file left
+ * out or blank; their `tender` properties are "".
  */
 
 /**
- * @typedef {object} CsvRecord
- * @property {number} rowNumber 1-based record number in the file.
+ * One row of the file, from CSV or from a worksheet.
+ * @typedef {object} ScheduleRecord
+ * @property {number} rowNumber 1-based row number in the file (the row number Excel shows).
  * @property {string[]} cells
  */
 
+const EMPTY_FILE_MESSAGE = "The file is empty. Upload the bidder's filled-in pricing schedule.";
+const UNSUPPORTED_WORKBOOK_FORMAT_MESSAGE =
+  'This is an old Excel .xls file, a password-protected workbook or an .xlsb file, which TenderLens can\'t read. In Excel choose File > Save As > "Excel Workbook (.xlsx)" or "CSV UTF-8 (Comma delimited)", then upload that file.';
+const NOT_A_WORKBOOK_MESSAGE =
+  'This file is named as an Excel workbook but isn\'t one; it may be damaged. Open it in Excel and save it again as "Excel Workbook (.xlsx)" or "CSV UTF-8 (Comma delimited)", then upload that file.';
+
 /**
- * Parses and validates a bidder's pricing schedule.
+ * Parses and validates a bidder's pricing schedule (CSV text or bytes, or .xlsx bytes).
  *
  * @param {string | Uint8Array | ArrayBuffer} textOrBytes File contents.
- * @param {{ fileName: string }} options `fileName` is used only to recognise Excel workbooks.
+ * @param {{ fileName: string }} options `fileName` is used only to recognise Excel files.
  * @returns {ParsePricingScheduleResult}
  */
 export function parsePricingSchedule(textOrBytes, { fileName }) {
-  if (isExcelWorkbook(textOrBytes, fileName)) {
-    return failure([
-      fileError(
-        "not_a_csv",
-        'This is an Excel workbook, not a CSV file. In Excel choose File > Save As > "CSV UTF-8 (Comma delimited)", then upload that file.',
-      ),
-    ]);
+  const fileFormat = detectFileFormat(textOrBytes, fileName);
+  if (fileFormat === "unsupported_workbook") {
+    return failure([fileError("unsupported_workbook_format", UNSUPPORTED_WORKBOOK_FORMAT_MESSAGE)]);
   }
+  if (fileFormat === "xlsx") {
+    if (typeof textOrBytes === "string") return failure([fileError("unreadable_workbook", NOT_A_WORKBOOK_MESSAGE)]);
+    return parseWorkbookRows(textOrBytes instanceof Uint8Array ? textOrBytes : new Uint8Array(textOrBytes));
+  }
+  return parseCsvRows(textOrBytes);
+}
+
+/**
+ * @param {string | Uint8Array | ArrayBuffer} textOrBytes
+ * @returns {ParsePricingScheduleResult}
+ */
+function parseCsvRows(textOrBytes) {
   const text = decodeToText(textOrBytes).replace(/^\uFEFF/, "");
-  if (text.trim() === "") {
-    return failure([fileError("empty_file", "The file is empty. Upload the bidder's filled-in pricing schedule.")]);
-  }
+  if (text.trim() === "") return failure([fileError("empty_file", EMPTY_FILE_MESSAGE)]);
   const delimiter = detectDelimiter(text);
   const { records, unclosedQuoteRowNumber } = splitCsvRecords(text, delimiter);
   if (unclosedQuoteRowNumber !== null) {
@@ -133,15 +164,30 @@ export function parsePricingSchedule(textOrBytes, { fileName }) {
       ),
     ]);
   }
-  return validateSchedule(records.filter((record) => !isBlankRecord(record)), delimiter);
+  // In a semicolon file a decimal comma can't be confused with the delimiter.
+  return validateSchedule(records, { decimalCommaAllowed: delimiter === ";" });
 }
 
 /**
- * @param {CsvRecord[]} nonBlankRecords
- * @param {string} delimiter
+ * @param {Uint8Array} bytes
  * @returns {ParsePricingScheduleResult}
  */
-function validateSchedule(nonBlankRecords, delimiter) {
+function parseWorkbookRows(bytes) {
+  const workbookResult = readFirstSheetAsRows(bytes);
+  if (!workbookResult.ok) return failure(workbookResult.errors);
+  /** @type {ScheduleRecord[]} */
+  const records = workbookResult.rows.map((cells, rowIndex) => ({ rowNumber: rowIndex + 1, cells }));
+  if (records.every(isBlankRecord)) return failure([fileError("empty_file", EMPTY_FILE_MESSAGE)]);
+  return validateSchedule(records, { decimalCommaAllowed: true });
+}
+
+/**
+ * @param {ScheduleRecord[]} records Every row of the file, blank ones included.
+ * @param {{ decimalCommaAllowed: boolean }} numberOptions Whether `1234,50` is a rand amount.
+ * @returns {ParsePricingScheduleResult}
+ */
+function validateSchedule(records, numberOptions) {
+  const nonBlankRecords = records.filter((record) => !isBlankRecord(record));
   // Columns may be in any order, so the header is the first row naming both line and description.
   const headerIndex = nonBlankRecords.findIndex((record) => {
     const normalisedCells = record.cells.map(normaliseKey);
@@ -157,21 +203,21 @@ function validateSchedule(nonBlankRecords, delimiter) {
   }
   const headerRecord = nonBlankRecords[headerIndex];
   const tenderResult = readTenderFields(nonBlankRecords.slice(0, headerIndex));
-  const linesResult = readScheduleLines(headerRecord, nonBlankRecords.slice(headerIndex + 1), delimiter);
+  const linesResult = readScheduleLines(headerRecord, nonBlankRecords.slice(headerIndex + 1), numberOptions);
   const errors = [...tenderResult.errors, ...linesResult.errors];
   if (errors.length > 0) return failure(errors);
-  return { ok: true, tender: tenderResult.tender, lines: linesResult.lines };
+  return { ok: true, tender: tenderResult.tender, lines: linesResult.lines, missingTenderFields: tenderResult.missingTenderFields };
 }
 
 /**
- * @param {CsvRecord[]} tenderRecords Non-blank rows above the header.
- * @returns {{ tender: ScheduleTender, errors: ScheduleError[] }}
+ * @param {ScheduleRecord[]} tenderRecords Non-blank rows above the header.
+ * @returns {{ tender: ScheduleTender, missingTenderFields: RequiredTenderFieldName[], errors: ScheduleError[] }}
  */
 function readTenderFields(tenderRecords) {
   /** @type {ScheduleError[]} */
   const errors = [];
-  /** @type {Map<string, { value: string, rowNumber: number }>} */
-  const fieldsByName = new Map();
+  /** @type {Map<string, string>} field name → value */
+  const valuesByFieldName = new Map();
   /** @type {Set<string>} */
   const knownFieldNames = new Set([...REQUIRED_TENDER_FIELD_NAMES, ...OPTIONAL_TENDER_FIELD_NAMES]);
 
@@ -188,7 +234,7 @@ function readTenderFields(tenderRecords) {
       );
       continue;
     }
-    if (fieldsByName.has(fieldName)) {
+    if (valuesByFieldName.has(fieldName)) {
       errors.push(rowError("duplicate_tender_field", rowNumber, `${fieldName} appears twice. Keep one row for it.`));
       continue;
     }
@@ -202,38 +248,27 @@ function readTenderFields(tenderRecords) {
       );
       continue;
     }
-    fieldsByName.set(fieldName, { value: collapseWhitespace(cells[1] ?? ""), rowNumber });
+    valuesByFieldName.set(fieldName, collapseWhitespace(cells[1] ?? ""));
   }
 
-  for (const fieldName of REQUIRED_TENDER_FIELD_NAMES) {
-    const field = fieldsByName.get(fieldName);
-    if (field === undefined) {
-      errors.push(
-        fileError(
-          "missing_tender_field",
-          `The tender details at the top of the file are missing ${fieldName}. Add a row "${fieldName},<value>" above the header row.`,
-        ),
-      );
-    } else if (field.value === "") {
-      errors.push(rowError("missing_tender_field", field.rowNumber, `${fieldName} is blank. Fill it in.`));
-    }
-  }
+  const missingTenderFields = REQUIRED_TENDER_FIELD_NAMES.filter((fieldName) => (valuesByFieldName.get(fieldName) ?? "") === "");
 
   /** @type {Record<string, string>} */
   const tender = {};
-  for (const [fieldName, { value }] of fieldsByName) {
+  for (const fieldName of missingTenderFields) tender[TENDER_PROPERTY_BY_FIELD_NAME[fieldName]] = "";
+  for (const [fieldName, value] of valuesByFieldName) {
     if (value !== "") tender[TENDER_PROPERTY_BY_FIELD_NAME[fieldName]] = value;
   }
-  return { tender: /** @type {ScheduleTender} */ (/** @type {unknown} */ (tender)), errors };
+  return { tender: /** @type {ScheduleTender} */ (/** @type {unknown} */ (tender)), missingTenderFields, errors };
 }
 
 /**
- * @param {CsvRecord} headerRecord
- * @param {CsvRecord[]} lineRecords Non-blank rows below the header.
- * @param {string} delimiter
+ * @param {ScheduleRecord} headerRecord
+ * @param {ScheduleRecord[]} lineRecords Non-blank rows below the header.
+ * @param {{ decimalCommaAllowed: boolean }} numberOptions
  * @returns {{ lines: ScheduleLine[], errors: ScheduleError[] }}
  */
-function readScheduleLines(headerRecord, lineRecords, delimiter) {
+function readScheduleLines(headerRecord, lineRecords, numberOptions) {
   const columnResult = findColumnIndexes(headerRecord);
   if (columnResult.errors.length > 0) return { lines: [], errors: columnResult.errors };
   const columnIndexes = columnResult.columnIndexes;
@@ -257,7 +292,7 @@ function readScheduleLines(headerRecord, lineRecords, delimiter) {
       ],
     };
   }
-  /** @param {CsvRecord} record @param {keyof typeof columnIndexes} columnName */
+  /** @param {ScheduleRecord} record @param {keyof typeof columnIndexes} columnName */
   const cellValue = (record, columnName) => (record.cells[columnIndexes[columnName]] ?? "").trim();
 
   const everyPriceIsBlank = lineRecords.every((record) => cellValue(record, "unit_price_incl_vat") === "");
@@ -337,7 +372,7 @@ function readScheduleLines(headerRecord, lineRecords, delimiter) {
     }
 
     const priceText = cellValue(record, "unit_price_incl_vat");
-    const priceResult = parseRandToCents(priceText, delimiter);
+    const priceResult = parseRandToCents(priceText, numberOptions);
     if (priceText === "") {
       // One file-level message covers the empty template; don't repeat it for every row.
       if (!everyPriceIsBlank) {
@@ -365,7 +400,7 @@ function readScheduleLines(headerRecord, lineRecords, delimiter) {
 }
 
 /**
- * @param {CsvRecord} headerRecord
+ * @param {ScheduleRecord} headerRecord
  * @returns {{ columnIndexes: Record<(typeof SCHEDULE_COLUMN_NAMES)[number], number>, errors: ScheduleError[] }}
  */
 function findColumnIndexes(headerRecord) {
@@ -434,13 +469,13 @@ function parseQuantity(text) {
  * Rand text to integer cents, using only string and integer arithmetic.
  *
  * @param {string} text Trimmed cell text.
- * @param {string} delimiter The file's delimiter; `;` files may use a decimal comma.
+ * @param {{ decimalCommaAllowed: boolean }} numberOptions
  * @returns {{ value: number } | { problem: string }}
  */
-function parseRandToCents(text, delimiter) {
+function parseRandToCents(text, { decimalCommaAllowed }) {
   const withoutCurrency = text.replace(/^R\s*/i, "");
   if (/^-|^\(.*\)$/.test(withoutCurrency) || /^-\s*R/i.test(text)) return { problem: "can't be negative." };
-  const partsResult = splitNumberParts(withoutCurrency, { decimalCommaAllowed: delimiter === ";" });
+  const partsResult = splitNumberParts(withoutCurrency, { decimalCommaAllowed });
   if ("problem" in partsResult) return { problem: partsResult.problem };
   const { integerDigits, fractionDigits } = partsResult;
   if (fractionDigits.length > 2) return { problem: "has more than 2 decimal places. Rand amounts have cents only." };
@@ -490,10 +525,10 @@ function splitNumberParts(text, { decimalCommaAllowed }) {
  *
  * @param {string} text
  * @param {string} delimiter
- * @returns {{ records: CsvRecord[], unclosedQuoteRowNumber: number | null }}
+ * @returns {{ records: ScheduleRecord[], unclosedQuoteRowNumber: number | null }}
  */
 function splitCsvRecords(text, delimiter) {
-  /** @type {CsvRecord[]} */
+  /** @type {ScheduleRecord[]} */
   const records = [];
   /** @type {string[]} */
   let cells = [];
@@ -567,20 +602,24 @@ function decodeToText(textOrBytes) {
 }
 
 /**
+ * The file's format from its first bytes, falling back to the name for text input.
  * @param {string | Uint8Array | ArrayBuffer} textOrBytes
  * @param {string} fileName
- * @returns {boolean}
+ * @returns {"csv" | "xlsx" | "unsupported_workbook"}
  */
-function isExcelWorkbook(textOrBytes, fileName) {
-  if (/\.xls[xmb]?$/i.test(fileName)) return true;
-  if (typeof textOrBytes === "string") return false;
-  const bytes = textOrBytes instanceof Uint8Array ? textOrBytes : new Uint8Array(textOrBytes);
-  const startsWith = (/** @type {number[]} */ signature) => signature.every((byte, index) => bytes[index] === byte);
-  // .xlsx is a ZIP archive; .xls is an OLE compound document.
-  return startsWith([0x50, 0x4b, 0x03, 0x04]) || startsWith([0xd0, 0xcf, 0x11, 0xe0]);
+function detectFileFormat(textOrBytes, fileName) {
+  if (/\.(xls|xlsb)$/i.test(fileName)) return "unsupported_workbook";
+  if (typeof textOrBytes !== "string") {
+    const bytes = textOrBytes instanceof Uint8Array ? textOrBytes : new Uint8Array(textOrBytes);
+    const startsWith = (/** @type {number[]} */ signature) => signature.every((byte, index) => bytes[index] === byte);
+    // .xlsx is a zip archive; .xls and password-protected workbooks are OLE compound documents.
+    if (startsWith([0x50, 0x4b, 0x03, 0x04])) return "xlsx";
+    if (startsWith([0xd0, 0xcf, 0x11, 0xe0])) return "unsupported_workbook";
+  }
+  return /\.xls[xm]$/i.test(fileName) ? "xlsx" : "csv";
 }
 
-/** @param {CsvRecord} record */
+/** @param {ScheduleRecord} record */
 function isBlankRecord(record) {
   return record.cells.every((cell) => cell.trim() === "");
 }

@@ -7,6 +7,8 @@
  *
  * Each card carries `data-check-id` and `data-check-status` (not-run | running |
  * waiting-for-approval | pass | fail) for tests/conformance/conformance-page.spec.mjs.
+ * `#conformance-summary` carries `data-summary-state` (not-run | in-progress | all-passed | some-failed)
+ * for conformance.css only.
  */
 
 import { createElement, requireElement } from "../../js/ui/shell.js";
@@ -50,9 +52,22 @@ function setCheckStatus(checkId, status) {
   parts.card.dataset.checkStatus = status;
   parts.badge.textContent = STATUS_BADGES[status].label;
   parts.badge.dataset.tone = STATUS_BADGES[status].tone;
-  const passedCount = [...statusByCheckId.values()].filter((checkStatus) => checkStatus === "pass").length;
-  const failedCount = [...statusByCheckId.values()].filter((checkStatus) => checkStatus === "fail").length;
-  summaryElement.textContent = `${passedCount} of ${CONFORMANCE_CHECKS.length} checks passed${failedCount ? `, ${failedCount} failed` : ""}.`;
+  const statuses = [...statusByCheckId.values()];
+  const passedCount = statuses.filter((checkStatus) => checkStatus === "pass").length;
+  const failedCount = statuses.filter((checkStatus) => checkStatus === "fail").length;
+  // Until the first run, a count would read as "0 passed", which looks like a failure.
+  const noCheckHasRun = statuses.every((checkStatus) => checkStatus === "not-run");
+  summaryElement.textContent = noCheckHasRun
+    ? "Not run yet"
+    : `${passedCount} of ${CONFORMANCE_CHECKS.length} checks passed${failedCount ? `, ${failedCount} failed` : ""}.`;
+  // Styling hook only (conformance.css colours the summary chip).
+  summaryElement.dataset.summaryState = noCheckHasRun
+    ? "not-run"
+    : failedCount > 0
+      ? "some-failed"
+      : passedCount === CONFORMANCE_CHECKS.length
+        ? "all-passed"
+        : "in-progress";
 }
 
 /** @param {boolean} disabled */

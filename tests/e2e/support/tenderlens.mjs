@@ -6,6 +6,8 @@
  * `window.__tenderLens` hook (site.js) to compare exact values.
  */
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, TENDERLENS_ORIGIN } from "./fixtures.mjs";
 
 /** @typedef {import("playwright/test").Page} Page */
@@ -21,17 +23,56 @@ export async function openTenderLens(page, path = "/") {
   await page.waitForFunction(() => Boolean(/** @type {any} */ (window).__tenderLens), null, { timeout: 60_000 });
 }
 
+const BID_FILE_PATHS = Object.freeze({
+  "bid-a": fileURLToPath(new URL("../../../data/bids/bid_A_thandeka.csv", import.meta.url)),
+  "bid-b": fileURLToPath(new URL("../../../data/bids/bid_B_goldline.csv", import.meta.url)),
+});
+export const BID_B_CSV_PATH = BID_FILE_PATHS["bid-b"];
+export const BID_B_XLSX_PATH = fileURLToPath(new URL("../../unit/fixtures/xlsx/bid_B_goldline.xlsx", import.meta.url));
+
 /**
- * Loads a bundled sample bid from the first-visit screen (Bid B) or the bid choice (Bid A).
+ * Waits until the store holds the schedule read from `fileName`.
  * @param {Page} page
- * @param {'bid-a' | 'bid-b'} sampleId
+ * @param {string} fileName
  */
-export async function chooseSampleBid(page, sampleId) {
-  await page.getByRole("button", { name: "Try it with a sample bid" }).click();
-  await expect(page.locator("#view-check")).toBeVisible();
-  if (sampleId === "bid-a") await page.locator('label[for="check-bid-bid-a"]').click();
-  const expectedFileName = sampleId === "bid-a" ? "bid_A_thandeka.csv" : "bid_B_goldline.csv";
-  await page.waitForFunction((fileName) => /** @type {any} */ (window).__tenderLens.store.getState().schedule?.fileName === fileName, expectedFileName);
+export async function waitForScheduleFile(page, fileName) {
+  await page.waitForFunction((expectedFileName) => /** @type {any} */ (window).__tenderLens.store.getState().schedule?.fileName === expectedFileName, fileName);
+}
+
+/**
+ * "Try a sample bid →" on the first page: loads Bid B and shows "Ready to check".
+ * @param {Page} page
+ */
+export async function loadSampleFromFirstVisit(page) {
+  await page.locator("#first-visit-sample-button").click();
+  await expect(page.locator("#view-ready")).toBeVisible();
+  await waitForScheduleFile(page, "bid_B_goldline.csv");
+}
+
+/**
+ * Chooses a bid file in the first page's drop zone and waits for "Ready to check".
+ * @param {Page} page
+ * @param {string | {name: string, mimeType: string, buffer: Buffer}} file a path or an in-memory file
+ */
+export async function uploadFromFirstVisit(page, file) {
+  await page.locator("#first-visit-schedule-file").setInputFiles(file);
+  await expect(page.locator("#view-ready")).toBeVisible();
+  await waitForScheduleFile(page, typeof file === "string" ? path.basename(file) : file.name);
+}
+
+/**
+ * Loads a bid ready to check: Bid B through "Try a sample bid", Bid A by uploading its CSV
+ * (with the signed-schedule tick an upload needs). "Check prices" is then enabled.
+ * @param {Page} page
+ * @param {'bid-a' | 'bid-b'} bidId
+ */
+export async function loadBid(page, bidId) {
+  if (bidId === "bid-b") {
+    await loadSampleFromFirstVisit(page);
+  } else {
+    await uploadFromFirstVisit(page, BID_FILE_PATHS[bidId]);
+    await page.locator("#ready-signed-schedule").check();
+  }
   await expect(page.locator("#check-start-button")).toBeEnabled();
 }
 
@@ -117,13 +158,15 @@ export async function waitForAgentIdle(page) {
 }
 
 /**
- * Runs Turn 2 from the report view and waits for the draft.
+ * Runs Turn 2 from the report view and waits for the draft. The "ready" news is progress, not
+ * a problem, so it goes to the polite announcer and the visible status bar stays hidden.
  * @param {Page} page
  */
 export async function draftClarificationRequest(page) {
   await page.locator("#view-report").getByRole("button", { name: "Draft clarification request" }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).__tenderLens.store.getState().reportDraft !== null, null, { timeout: RUN_TIMEOUT_MILLISECONDS });
-  await expect(page.locator("#run-status-message")).toHaveText("The draft clarification request is ready for your review.");
+  await expect(page.locator("#run-status-announcer")).toHaveText("The draft clarification request is ready for your review.");
+  await expect(page.locator("#run-status-message")).toBeHidden();
 }
 
 /**

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * TenderLens UI shell: mounts screens 0–3 into index.html, switches views and hosts the
+ * TenderLens UI shell: mounts the views into index.html, switches views and hosts the
  * agent panel. The agent layer (site.js, task 3.2) creates the store, boots the runtime on
  * `#agent-app` and calls `mountTenderLensUi({ store })`.
  *
@@ -8,13 +8,17 @@
  * - `#agent-app` is the runtime boot root. It holds `[data-ns-slot="header"]`,
  *   `[data-ns-slot="chat"]` and `[data-ns-slot="agents"]` (agent panel) and
  *   `[data-ns-slot="settings"]` (inside `#view-settings`).
- * - `#view-first-visit`, `#view-check`, `#view-progress`, `#view-results`, `#view-report`,
- *   `#view-settings`: one container per view; only the active one is visible.
+ * - `#view-first-visit`, `#view-ready`, `#view-progress`, `#view-results`, `#view-report`,
+ *   `#view-settings`: one container per view; only the active one is visible. `<body>`
+ *   carries `data-active-view` so the CSS can lay out a view edge to edge.
+ * - `#run-status-message` (visible bar for problems and actions) and `#run-status-announcer`
+ *   (visually hidden live region for progress news): see mountRunStatusMessage.
+ * - `#app-logo-link` (top bar) returns to the check flow: the view that fits the check.
  * - `#consent-root`: permission card mount (see consent-card.js).
  * - `#activity-log`: an `<ol>` the agent layer appends `<li>` entries to.
  *
  * Events, all dispatched on `document` as CustomEvents:
- * - `tl:start-check` (UI → agent layer), detail `{}`. Fired by "Start price check" only
+ * - `tl:start-check` (UI → agent layer), detail `{}`. Fired by "Check prices" only
  *   when every start requirement is met, so tender, schedule, settings (with reasons) and
  *   market suppliers (with exclusion reasons) are already committed to the store.
  * - `tl:draft-request` (UI → agent layer), detail `{ runId: string }`: the run whose fresh
@@ -35,23 +39,25 @@
  * `require-trusted-types-for 'script'`.
  */
 
-import { mountCheckView } from "./check.js";
 import { mountFirstVisitView } from "./first-visit.js";
-import { describeMarketSupplierStatus, mountProgressView } from "./progress.js";
+import { mountProgressView } from "./progress.js";
+import { mountReadyView } from "./ready-view.js";
 import { findDefaultSelectedLine, mountResultsView } from "./results.js";
 
 /** @typedef {import("../state.js").TenderLensStore} TenderLensStore */
 /** @typedef {import("../state.js").TenderLensState} TenderLensState */
 /** @typedef {import("../state.js").SettingField} SettingField */
 /** @typedef {import("../csv.js").ScheduleError} ScheduleError */
+/** @typedef {import("../csv.js").RequiredTenderFieldName} RequiredTenderFieldName */
 
-/** @typedef {'first-visit'|'check'|'progress'|'results'|'report'|'settings'} ViewName */
-/** @typedef {'all'|'needs_explanation'|'within_range'|'not_checked'} ResultsFilter */
+/** @typedef {'first-visit'|'ready'|'progress'|'results'|'report'|'settings'} ViewName */
+/** @typedef {'all'|'needs_explanation'|'significantly_above'|'above_range'|'within_range'|'not_checked'} ResultsFilter */
 
 /**
  * @typedef {object} TenderDraft
  * @property {string} tenderNumber
  * @property {string} municipality
+ * @property {string} tenderDescription
  * @property {string} deliveryTown
  * @property {string} bidderName
  */
@@ -69,6 +75,7 @@ import { findDefaultSelectedLine, mountResultsView } from "./results.js";
  * @property {string} [message]
  * @property {string} [error]
  * @property {string | null} [runId]
+ * @property {Array<{code: string, message: string}>} [issues] problems the user should know about (e.g. a declined supplier)
  * @property {RecoveryAction} [recoveryAction]
  */
 
@@ -81,6 +88,7 @@ import { findDefaultSelectedLine, mountResultsView } from "./results.js";
  * @property {boolean} signedScheduleConfirmed
  * @property {ScheduleError[]} scheduleFileErrors parsePricingSchedule errors of the last file tried
  * @property {string | null} scheduleFileName last file tried (shown with its errors)
+ * @property {RequiredTenderFieldName[]} missingTenderFields tender details the loaded file left out
  * @property {TenderDraft} tenderDraft
  * @property {Partial<Record<SettingField, {text: string, reason: string}>>} settingDrafts
  * @property {Record<string, {included: boolean, reason: string}>} supplierDrafts by supplier id
@@ -110,7 +118,7 @@ import { findDefaultSelectedLine, mountResultsView } from "./results.js";
 
 /** @typedef {(state: TenderLensState, ui: UiLocalState) => void} ViewUpdater */
 
-export const VIEW_NAMES = /** @type {const} */ (["first-visit", "check", "progress", "results", "report", "settings"]);
+export const VIEW_NAMES = /** @type {const} */ (["first-visit", "ready", "progress", "results", "report", "settings"]);
 
 export const UI_EVENT_NAMES = Object.freeze({
   startCheck: "tl:start-check",
@@ -124,15 +132,13 @@ export const UI_EVENT_NAMES = Object.freeze({
 /** @type {Record<ViewName, string>} */
 const VIEW_DOCUMENT_TITLES = {
   "first-visit": "Check a bid · TenderLens",
-  check: "Check a bid · TenderLens",
+  ready: "Ready to check · TenderLens",
   progress: "Asking market suppliers · TenderLens",
   results: "Check results · TenderLens",
   report: "Evidence report · TenderLens",
   settings: "AI model settings · TenderLens",
 };
 
-/** Views that belong to "Check a bid" in the header navigation. */
-const CHECK_A_BID_VIEWS = new Set(["first-visit", "check", "progress", "results", "report"]);
 /** Views that show the agent panel (runtime chat) next to the content. */
 const AGENT_PANEL_VIEWS = new Set(["progress", "results"]);
 
@@ -179,6 +185,7 @@ const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 /** @type {Record<string, {style: 'stroke' | 'fill', strokeWidth?: string, shapes: Array<[string, Record<string, string>]>}>} */
 const ICON_SHAPES = {
   upload: { style: "stroke", strokeWidth: "1.8", shapes: [["path", { d: "M12 16V4M7 9l5-5 5 5" }], ["path", { d: "M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" }]] },
+  dropArrow: { style: "stroke", strokeWidth: "2.4", shapes: [["path", { d: "M12 3v14" }], ["path", { d: "M5.5 11l6.5 6.5 6.5-6.5" }], ["path", { d: "M4 21h16" }]] },
   octagon: { style: "fill", shapes: [["path", { d: "M8 2h8l6 6v8l-6 6H8l-6-6V8z" }]] },
   triangle: { style: "fill", shapes: [["path", { d: "M12 2l11 20H1z" }]] },
   tick: { style: "stroke", strokeWidth: "3", shapes: [["path", { d: "M4 12l5 5L20 6" }]] },
@@ -333,7 +340,8 @@ function blankCheckUiState() {
     signedScheduleConfirmed: false,
     scheduleFileErrors: [],
     scheduleFileName: null,
-    tenderDraft: { tenderNumber: "", municipality: "", deliveryTown: "", bidderName: "" },
+    missingTenderFields: [],
+    tenderDraft: { tenderNumber: "", municipality: "", tenderDescription: "", deliveryTown: "", bidderName: "" },
     settingDrafts: {},
     supplierDrafts: {},
     resultsFilter: "all",
@@ -385,7 +393,7 @@ export function mountTenderLensUi({ store }) {
   const initialState = store.getState();
   const ui = createUiStateStore({
     ...blankCheckUiState(),
-    activeView: takeInitialViewFromLocationHash() ?? (initialState.schedule ? "check" : "first-visit"),
+    activeView: takeInitialViewFromLocationHash() ?? (initialState.schedule ? "ready" : "first-visit"),
     lastRunStatus: null,
     openPermissionCardOrigin: null,
   });
@@ -399,7 +407,7 @@ export function mountTenderLensUi({ store }) {
     for (const name of VIEW_NAMES) viewContainers[name].hidden = name !== viewName;
     agentPanelElement.hidden = !AGENT_PANEL_VIEWS.has(viewName);
     document.title = VIEW_DOCUMENT_TITLES[viewName];
-    updateHeaderNavigation(viewName);
+    markActiveViewInPage(viewName);
     if (ui.get().activeView !== viewName) ui.update({ activeView: viewName });
     if (moveFocus) focusViewHeading(viewContainers[viewName]);
   }
@@ -414,7 +422,7 @@ export function mountTenderLensUi({ store }) {
   function startNewCheck() {
     store.resetForNewCheck();
     ui.update({ ...blankCheckUiState(), lastRunStatus: null });
-    showView("check");
+    showView("first-visit");
   }
 
   /** @type {UiContext} */
@@ -423,10 +431,10 @@ export function mountTenderLensUi({ store }) {
   /** @type {ViewUpdater[]} */
   const viewUpdaters = [
     mountFirstVisitView(viewContainers["first-visit"], context),
-    mountCheckView(viewContainers.check, context),
+    mountReadyView(viewContainers.ready, context),
     mountProgressView(viewContainers.progress, context),
     mountResultsView(viewContainers.results, context),
-    mountAgentPanel(agentPanelElement, context),
+    mountAgentPanel(agentPanelElement),
     mountRunStatusMessage(requireElement("#run-status-message"), context),
     mountLeavingPageLinks(),
   ];
@@ -460,7 +468,7 @@ export function mountTenderLensUi({ store }) {
 }
 
 /**
- * The static pages (how it works, verify) link to `./#settings` for "AI model settings".
+ * The static pages link to `./#settings` from the top bar's "AI model".
  * Returns "settings" for that hash and removes it from the address bar, so a reload later
  * doesn't jump back to settings; null for any other hash.
  * @returns {ViewName | null}
@@ -501,11 +509,12 @@ function focusViewHeading(viewContainer) {
   heading.focus();
 }
 
-/** @param {ViewName} activeView */
-function updateHeaderNavigation(activeView) {
-  const checkABidLink = requireElement("#nav-check-a-bid");
-  if (CHECK_A_BID_VIEWS.has(activeView)) checkABidLink.setAttribute("aria-current", "page");
-  else checkABidLink.removeAttribute("aria-current");
+/**
+ * Marks the active view on `<body>` (for view-specific layout in the CSS) and on the AI model button.
+ * @param {ViewName} activeView
+ */
+function markActiveViewInPage(activeView) {
+  document.body.dataset.activeView = activeView;
   const aiModelButton = requireElement("#ai-model-button");
   aiModelButton.classList.toggle("is-active", activeView === "settings");
 }
@@ -517,10 +526,9 @@ function wireHeader({ store, showView }) {
     const state = store.getState();
     if (state.run.status === "awaiting_consent" || state.run.status === "running") showView("progress");
     else if (state.results !== null) showView("results");
-    else if (state.schedule !== null) showView("check");
+    else if (state.schedule !== null) showView("ready");
     else showView("first-visit");
   };
-  requireElement("#nav-check-a-bid").addEventListener("click", goToCheckFlow);
   requireElement("#app-logo-link").addEventListener("click", goToCheckFlow);
   requireElement("#ai-model-button").addEventListener("click", () => showView("settings"));
 }
@@ -541,10 +549,30 @@ function mountLeavingPageLinks() {
   };
 }
 
+/** Run states that are progress news, not a problem: the screen itself already shows them. */
+const INFORMATIONAL_RUN_STATUSES = new Set(["awaiting_consent", "running", "done"]);
+
 /**
- * Shows the agent layer's latest `tl:run-status` message in the page-level live region, and
- * its recovery action as a button right after it (outside the live region, so only the
- * message is announced). The region sits above every view, failed-run progress included.
+ * "Say it once": plain progress news ("Results are ready…", "Check what will be sent…", "The
+ * draft … is ready") repeats what the results strip, permission card or report already show,
+ * so only messages that explain a problem or offer an action are shown.
+ * @param {RunStatusDetail | null} runStatus
+ * @returns {boolean}
+ */
+export function runStatusNeedsAttention(runStatus) {
+  if (!runStatus) return false;
+  if (runStatus.recoveryAction) return true;
+  if ((runStatus.issues ?? []).length > 0) return true;
+  return !INFORMATIONAL_RUN_STATUSES.has(runStatus.status ?? "");
+}
+
+/**
+ * Shows the agent layer's latest `tl:run-status` message in the page-level live region when it
+ * needs the user's attention (runStatusNeedsAttention), and its recovery action as a button
+ * right after it (outside the live region, so only the message is announced). The message text
+ * is always kept up to date; informational messages are hidden from sight and go to the visually
+ * hidden `#run-status-announcer` live region instead, so they are announced once, never twice.
+ * The region sits above every view, failed-run progress included.
  * @param {HTMLElement} messageElement
  * @param {UiContext} context
  * @returns {ViewUpdater}
@@ -571,74 +599,136 @@ function mountRunStatusMessage(messageElement, { store, ui, showView }) {
   });
   const actions = createElement("div", { className: "run-status__actions" }, [actionButton]);
   messageElement.after(actions);
+  const announcerElement = requireElement("#run-status-announcer");
 
   return (_state, uiState) => {
     const text = uiState.lastRunStatus?.message ?? uiState.lastRunStatus?.error ?? "";
     if (messageElement.textContent !== text) messageElement.textContent = text;
-    messageElement.hidden = text === "";
+    const isShown = text !== "" && runStatusNeedsAttention(uiState.lastRunStatus);
+    messageElement.hidden = !isShown;
+    const announcedText = isShown ? "" : text;
+    if (announcerElement.textContent !== announcedText) announcerElement.textContent = announcedText;
     messageElement.dataset.status = uiState.lastRunStatus?.status ?? "";
     const recoveryAction = uiState.lastRunStatus?.recoveryAction;
-    actions.hidden = text === "" || !recoveryAction;
+    actions.hidden = !isShown || !recoveryAction;
     if (recoveryAction) actionButton.textContent = recoveryAction.label || (recoveryAction.kind === "retry" ? "Try again" : "Open AI model settings");
   };
 }
 
 /**
- * Agent panel around the runtime slots: header with status, market supplier replies and the
- * "Draft clarification request" action. The slots themselves stay as the runtime filled them.
+ * Agent panel around the runtime slots: a header with the agent's status. Say it once: the
+ * progress list shows each market supplier, and the results band holds "Draft clarification
+ * request", so the panel's actions area stays empty. The runtime's model badge and chat
+ * status line are reworded for visitors (rewordRuntimeTextForVisitors).
  * @param {HTMLElement} panelElement
- * @param {UiContext} context
  * @returns {ViewUpdater}
  */
-function mountAgentPanel(panelElement, { showView }) {
+function mountAgentPanel(panelElement) {
   const statusText = requireElement("#agent-panel-status", panelElement);
   const statusDot = requireElement("#agent-panel-status-dot", panelElement);
   const subtitle = requireElement("#agent-panel-subtitle", panelElement);
   const actionsElement = requireElement("#agent-panel-actions", panelElement);
+  actionsElement.replaceChildren();
+  actionsElement.hidden = true;
 
-  const marketSupplierList = createElement("ul", { className: "partner-list", attributes: { "aria-label": "Market supplier replies" } });
-  // Secondary: the results band's "Draft clarification request" is the one primary next step.
-  const draftButton = createElement("button", {
-    className: "button button--secondary",
-    text: "Draft clarification request",
-    attributes: { type: "button", "aria-describedby": "draft-request-note" },
-  });
-  const draftNote = createElement("p", { className: "field-help", attributes: { id: "draft-request-note" } });
-  actionsElement.replaceChildren(marketSupplierList, createElement("div", { className: "agent-panel__buttons" }, [draftButton]), draftNote);
-
-  /** @type {TenderLensState | null} */
-  let latestState = null;
-  draftButton.addEventListener("click", () => {
-    const state = latestState;
-    if (!state || !canDraftRequest(state) || state.run.id === null) return;
-    dispatchUiEvent(UI_EVENT_NAMES.draftRequest, { runId: state.run.id });
-    showView("report");
+  /** @type {TenderLensState['suppliers']} */
+  let latestSuppliers = [];
+  new MutationObserver(() => rewordRuntimeTextForVisitors(panelElement, latestSuppliers)).observe(panelElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
   });
 
   return (state) => {
-    latestState = state;
+    latestSuppliers = state.suppliers;
     const runIsActive = state.run.status === "awaiting_consent" || state.run.status === "running";
     statusText.textContent = runIsActive ? "Working" : "Ready";
     statusDot.dataset.tone = runIsActive ? "amber" : "green";
     subtitle.textContent = describeAgentPanelSubtitle(state.suppliers.length);
-    marketSupplierList.replaceChildren(
-      ...state.suppliers.map((supplier) => {
-        const { tone, text } = describeMarketSupplierStatus(supplier, state, null);
-        return createElement("li", { className: "partner-list__item" }, [
-          createElement("span", { className: "status-dot", attributes: { "data-tone": tone, "aria-hidden": "true" } }),
-          createElement("span", { className: "partner-list__name", text: supplier.name }),
-          createElement("span", { className: "partner-list__status", text }),
-        ]);
-      }),
-    );
-    const draftAllowed = canDraftRequest(state);
-    draftButton.disabled = !draftAllowed;
-    draftNote.textContent = draftAllowed
-      ? "The agent drafts a neutral request for the lines above the fair range. You approve it before anything is downloaded."
-      : state.resultsAreStale
-        ? "Waiting for the fair ranges to be recalculated."
-        : "Available once the price check has finished.";
   };
+}
+
+/**
+ * The runtime (runtime/ui.js, vendored, not ours to edit) writes its model badge and chat status
+ * line from code names: "● real LLM (alibaba/qwen3-…)", "Website Get Supplier Request finished;
+ * reviewing the result…". This puts visitor wording in their place. Only runtime wording is
+ * rewritten, so the observer's own change never triggers another rewrite.
+ * @param {HTMLElement} panelElement
+ * @param {TenderLensState['suppliers']} suppliers
+ */
+function rewordRuntimeTextForVisitors(panelElement, suppliers) {
+  const modelBadge = panelElement.querySelector(".ns-llmbadge.real");
+  if (modelBadge) {
+    const visitorText = describeModelBadgeForVisitor(modelBadge.textContent ?? "");
+    if (visitorText !== modelBadge.textContent) modelBadge.textContent = visitorText;
+  }
+  const statusLine = panelElement.querySelector(".ns-turn-status-text");
+  if (statusLine) {
+    const visitorText = describeChatStatusForVisitor(statusLine.textContent ?? "", suppliers);
+    if (visitorText !== statusLine.textContent) statusLine.textContent = visitorText;
+  }
+}
+
+/**
+ * "● real LLM (alibaba/qwen3-30b-a3b-instruct-2507)" → "AI model: qwen3-30b-a3b"; and
+ * "LLM active (requested: x)" → "AI model: x". Any other badge text (errors, mock) is kept.
+ * @param {string} runtimeBadgeText
+ * @returns {string}
+ */
+export function describeModelBadgeForVisitor(runtimeBadgeText) {
+  const modelId = /real LLM \((.+)\)\s*$/.exec(runtimeBadgeText)?.[1] ?? /^LLM active \(requested: (.+)\)\s*$/.exec(runtimeBadgeText)?.[1];
+  if (!modelId) return runtimeBadgeText;
+  const modelName = modelId.slice(modelId.lastIndexOf("/") + 1).replace(/-instruct\b.*$/i, "");
+  return `AI model: ${modelName || modelId}`;
+}
+
+/** What each website tool does, for the chat status line (site-actions.js tool names, humanized by the runtime). */
+const WEBSITE_TOOL_STATUS_TEXTS = /** @type {Record<string, {working: string, done: string}>} */ ({
+  "website load schedule": { working: "Reading the bid…", done: "Bid read" },
+  "website get supplier request": { working: "Preparing the supplier request…", done: "Supplier request ready" },
+  "website compute fair range": { working: "Working out the fair ranges…", done: "Fair ranges worked out" },
+  "website get results": { working: "Reading the results…", done: "Results read" },
+  "website build report": { working: "Building the report…", done: "Report built" },
+  "website export files": { working: "Preparing the files…", done: "Files ready" },
+});
+
+/** TenderLens's own agents (tender_lens.hocon), as the runtime humanizes them. */
+const AGENT_NAMES_FOR_VISITORS = /** @type {Record<string, string>} */ ({ "bid checker": "The bid checker", "report writer": "The report writer" });
+
+/**
+ * Rewords the runtime's chat status line (runtime/turn-status.js statusTextForEvent) for
+ * visitors, e.g. "Ask Bulkline finished; reviewing the result…" → "Bulkline Wholesale replied".
+ * Unknown wording is returned unchanged.
+ * @param {string} runtimeStatusText
+ * @param {Array<{name: string, agentName: string}>} suppliers
+ * @returns {string}
+ */
+export function describeChatStatusForVisitor(runtimeStatusText, suppliers) {
+  const patterns = /** @type {Array<[RegExp, 'working' | 'done' | 'failed']>} */ ([
+    [/^(?:Asking|Contacting|Checking|Running) (.+)…$/, "working"],
+    [/^(.+) (?:is working|is still working)…$/, "working"],
+    [/^(.+) finished; (?:reviewing the result|bringing the answer together)…$/, "done"],
+    [/^(.+) could not complete; continuing with available results…$/, "failed"],
+  ]);
+  for (const [pattern, phase] of patterns) {
+    const runtimeName = pattern.exec(runtimeStatusText)?.[1];
+    if (!runtimeName) continue;
+    const lowerCaseName = runtimeName.toLowerCase();
+    // Askers are "ask_<x>" agents; market supplier tools end in "<x>_quotes" (state.js Supplier.agentName).
+    const supplier = suppliers.find((candidate) => {
+      const supplierKey = candidate.agentName.replace(/_quotes$/, "").replace(/_/g, " ").toLowerCase();
+      return lowerCaseName === `ask ${supplierKey}` || lowerCaseName.endsWith(`${supplierKey} quotes`);
+    });
+    if (supplier) {
+      return { working: `Asking ${supplier.name}…`, done: `${supplier.name} replied`, failed: `${supplier.name} did not reply` }[phase];
+    }
+    const websiteTool = WEBSITE_TOOL_STATUS_TEXTS[lowerCaseName];
+    if (websiteTool) return phase === "failed" ? "A step could not complete; carrying on…" : websiteTool[phase];
+    const agentName = AGENT_NAMES_FOR_VISITORS[lowerCaseName];
+    if (agentName) return { working: `${agentName} is working…`, done: `${agentName} is writing the answer…`, failed: `${agentName} could not finish; carrying on…` }[phase];
+    return runtimeStatusText;
+  }
+  return runtimeStatusText;
 }
 
 /**

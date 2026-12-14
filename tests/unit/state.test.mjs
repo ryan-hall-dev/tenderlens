@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { createStore, selectDeclinedOrigins, selectExcludedSuppliers, selectModelSafeView } from "../../sites/tenderlens/js/state.js";
 import { DEFAULT_POLICY, diffSettingsFromPolicy } from "../../sites/tenderlens/js/policy.js";
 import { buildCheckRecord } from "../../sites/tenderlens/js/fingerprint.js";
+import { commitDraftsToStore, listRuleAndSupplierProblems, listStartProblems, loadPricingScheduleFile } from "../../sites/tenderlens/js/ui/check.js";
 
 const BID_B_EXPECTED = JSON.parse(readFileSync(new URL("../../data/expected/bid-b.json", import.meta.url), "utf8"));
 const RECEIPTS_FIXTURE = JSON.parse(readFileSync(new URL("../fixtures/receipts-bid-b.json", import.meta.url), "utf8"));
@@ -750,5 +751,143 @@ describe("contract with fingerprint.js", () => {
     ]);
     assert.deepEqual(record.excludedSuppliers, [{ supplierId: "cartwheel", supplierName: "Cartwheel Online", reason: "Related party" }]);
     assert.equal(record.receipts.length, 1);
+  });
+});
+
+describe("partial tender: file load fills drafts, commit stores the tender (js/ui/check.js)", () => {
+  const SCHEDULE_HEADER_ROW = "line,description,quantity,unit,unit_price_incl_vat";
+  const TABLE_ONLY_CSV = [SCHEDULE_HEADER_ROW, "1,Bucket,10,each,41.20", "2,Mop,5,each,89.50"].join("\r\n");
+  const FULL_CSV = readFileSync(new URL("../../data/bids/bid_B_goldline.csv", import.meta.url));
+  const TENDER_PROBLEMS = ["Tender number", "Delivery town", "Bidder name"];
+
+  /** A UiContext over a real store and a minimal UI state store, recording what it was asked to do. */
+  function makeUiContext(store = makeStore()) {
+    /** @type {any} */
+    let uiState = {
+      activeView: "ready",
+      scheduleSource: null,
+      selectedSampleId: null,
+      signedScheduleConfirmed: false,
+      scheduleFileErrors: [],
+      scheduleFileName: null,
+      missingTenderFields: [],
+      tenderDraft: { tenderNumber: "", municipality: "", tenderDescription: "", deliveryTown: "", bidderName: "" },
+      settingDrafts: {},
+      supplierDrafts: {},
+    };
+    const calls = { startNewCheck: 0, recalculations: /** @type {string[]} */ ([]) };
+    const context = /** @type {any} */ ({
+      store,
+      ui: { get: () => uiState, update: (/** @type {object} */ changes) => (uiState = { ...uiState, ...changes }), subscribe: () => () => {} },
+      showView: () => assert.fail("loading a file must not change the view"),
+      requestRecalculation: (/** @type {string} */ reason) => calls.recalculations.push(reason),
+      startNewCheck: () => {
+        calls.startNewCheck += 1;
+        store.resetForNewCheck();
+      },
+    });
+    return { store, context, calls };
+  }
+
+  /** @param {any} context @param {string | Uint8Array} csv @param {'upload' | 'sample'} [source] */
+  function load(context, csv, source = "upload") {
+    const bytes = typeof csv === "string" ? new TextEncoder().encode(csv) : new Uint8Array(csv);
+    return loadPricingScheduleFile(context, { bytes, fileName: "schedule.csv", source });
+  }
+
+  test("a table-only file loads: schedule stored, tender left out of the store, its details asked for", async () => {
+    const { store, context } = makeUiContext();
+    assert.equal(await load(context, TABLE_ONLY_CSV), true);
+    const ui = context.ui.get();
+    assert.equal(store.getState().tender, null);
+    assert.equal(store.getState().schedule?.lines.length, 2);
+    assert.deepEqual(ui.missingTenderFields, ["tender_number", "delivery_town", "bidder_name"]);
+    assert.deepEqual(ui.tenderDraft, { tenderNumber: "", municipality: "", tenderDescription: "", deliveryTown: "", bidderName: "" });
+    const problems = listStartProblems(store.getState(), ui);
+    for (const problem of TENDER_PROBLEMS) assert.ok(problems.includes(problem), `expected "${problem}" in ${JSON.stringify(problems)}`);
+  });
+
+  test("committing incomplete details never calls setTender (validateTender would throw on \"\")", async () => {
+    const { store, context } = makeUiContext();
+    await load(context, TABLE_ONLY_CSV);
+    context.ui.update({ tenderDraft: { ...context.ui.get().tenderDraft, tenderNumber: "ABC/1", deliveryTown: "  " } });
+    assert.doesNotThrow(() => commitDraftsToStore(context, { includeTender: true }));
+    assert.equal(store.getState().tender, null);
+    assert.throws(() => store.setTender({ tenderNumber: "ABC/1", deliveryTown: "", bidderName: "" }), /setTender: tender\.deliveryTown/);
+  });
+
+  test("filled-in details reach the store on commit, trimmed, and clear the tender problems", async () => {
+    const { store, context } = makeUiContext();
+    await load(context, TABLE_ONLY_CSV);
+    context.ui.update({
+      signedScheduleConfirmed: true,
+      tenderDraft: { ...context.ui.get().tenderDraft, tenderNumber: " ABC/SCM/2026/012 ", deliveryTown: "Exampleton", bidderName: "Example Supplies" },
+    });
+    commitDraftsToStore(context, { includeTender: true });
+    assert.deepEqual(store.getState().tender, { tenderNumber: "ABC/SCM/2026/012", deliveryTown: "Exampleton", bidderName: "Example Supplies" });
+    assert.deepEqual(listStartProblems(store.getState(), context.ui.get()), []);
+  });
+
+  test("a file with header rows fills every draft (description included) and asks for nothing", async () => {
+    const { store, context } = makeUiContext();
+    assert.equal(await load(context, FULL_CSV, "sample"), true);
+    const ui = context.ui.get();
+    assert.deepEqual(ui.missingTenderFields, []);
+    assert.deepEqual(listStartProblems(store.getState(), ui), [], "a sample needs no signed-schedule confirmation");
+    commitDraftsToStore(context, { includeTender: true });
+    assert.deepEqual(store.getState().tender, TENDER);
+  });
+
+  test("an upload needs the signed-schedule confirmation; a sample doesn't", async () => {
+    const { store, context } = makeUiContext();
+    await load(context, FULL_CSV, "upload");
+    assert.deepEqual(listStartProblems(store.getState(), context.ui.get()), ["Confirm it matches the signed schedule"]);
+    context.ui.update({ signedScheduleConfirmed: true });
+    assert.deepEqual(listStartProblems(store.getState(), context.ui.get()), []);
+  });
+
+  test("rule and supplier changes commit without the tender; only the start path stores it", async () => {
+    const { store, context, calls } = makeUiContext();
+    await load(context, FULL_CSV, "sample");
+    context.ui.update({ supplierDrafts: { cartwheel: { included: false, reason: "Related party" } } });
+    commitDraftsToStore(context);
+    assert.equal(store.getState().tender, null, "a supplier change must not store the tender");
+    assert.equal(store.getState().suppliers.find((supplier) => supplier.id === "cartwheel")?.excludeReason, "Related party");
+    assert.deepEqual(calls.recalculations, ["market_supplier"]);
+
+    // A later table-only file can't leave the first file's tender behind.
+    await load(context, TABLE_ONLY_CSV);
+    commitDraftsToStore(context);
+    assert.equal(store.getState().tender, null);
+  });
+
+  test("listRuleAndSupplierProblems reports only rule and supplier drafts (Back to results gate)", async () => {
+    const { store, context } = makeUiContext();
+    await load(context, TABLE_ONLY_CSV);
+    assert.deepEqual(listRuleAndSupplierProblems(store.getState(), context.ui.get()), [], "missing tender details don't block it");
+    context.ui.update({ supplierDrafts: { bulkline: { included: false, reason: " " } } });
+    assert.deepEqual(listRuleAndSupplierProblems(store.getState(), context.ui.get()), [
+      "A reason for leaving out Bulkline Wholesale",
+      "At least 2 market suppliers",
+    ]);
+  });
+
+  test("regression: a table-only file after a finished run starts a new check without throwing", async () => {
+    const { store } = makeStoreWithResults();
+    const { context, calls } = makeUiContext(store);
+    assert.equal(await load(context, TABLE_ONLY_CSV), true);
+    assert.equal(calls.startNewCheck, 1);
+    assert.equal(store.getState().tender, null);
+    assert.equal(store.getState().results, null);
+    assert.equal(store.getState().schedule?.lines.length, 2);
+  });
+
+  test("an invalid file keeps the earlier schedule and reports its errors", async () => {
+    const { store, context } = makeUiContext();
+    await load(context, FULL_CSV, "sample");
+    assert.equal(await load(context, "not,a,schedule"), false);
+    assert.equal(store.getState().schedule?.fileName, "schedule.csv");
+    assert.ok(context.ui.get().scheduleFileErrors.length > 0);
+    assert.ok(listStartProblems(store.getState(), context.ui.get()).includes("Pricing schedule file"));
   });
 });

@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * Screen 4 "Evidence report and clarification request" (DESIGN.md screen 4,
- * docs/design/screens/Report.dc.html), rendered into `#view-report`.
+ * "Evidence report and clarification request" (DESIGN.md "Report and letter"; no v2 mock-up),
+ * rendered into `#view-report`: a dark band header, then the report and letter as sober white
+ * documents (css/report.css) that print in black and white (css/print.css).
  *
  * - The report document: Summary, flagged-line table, Method (delivery rule), Limitations,
  *   changes from policy and exclusions (each with its reason), Integrity, Annex A (market
@@ -89,13 +90,19 @@ function isSampleBid(state) {
 }
 
 /**
- * "Bid B — Goldline Projects (fictional)" for a sample, the bidder name otherwise.
+ * "Bid B — Goldline Projects (fictional)" for a sample, the bidder name otherwise. Shown once,
+ * in the band; the report document names the bidder without repeating it.
  * @param {TenderLensState} state
  */
 function describeBid(state) {
-  const bidderName = state.tender?.bidderName ?? "Bidder not named";
+  const bidderName = bidderNameOf(state);
   const sample = SAMPLE_BIDS.find((candidate) => candidate.fileName === state.schedule?.fileName);
   return sample ? `${sample.label} — ${bidderName} (fictional)` : bidderName;
+}
+
+/** @param {TenderLensState} state */
+function bidderNameOf(state) {
+  return state.tender?.bidderName ?? "Bidder not named";
 }
 
 /**
@@ -133,32 +140,34 @@ export function mountReportView({ store, exportReportFiles }) {
   }
   const container = requireElement("#view-report");
 
-  // Toolbar
-  const bidLabel = createElement("p", { className: "report-toolbar__bid" });
+  // The top bar's logo link routes to results when they exist (ready or the first page otherwise).
+  const goBackToTheCheck = () => requireElement("#app-logo-link").click();
+
+  // Dark band header
+  const bidLabel = createElement("p", { className: "report-band__bid" });
   const backButton = createElement("button", {
-    className: "link-button report-toolbar__back",
+    className: "report-band__back",
     text: "← Back to results",
     attributes: { type: "button" },
-    // The header's "Check a bid" link already routes to results when they exist.
-    listeners: { click: () => requireElement("#nav-check-a-bid").click() },
+    listeners: { click: goBackToTheCheck },
   });
-  const toolbar = createElement("div", { className: "report-toolbar" }, [
+  const toolbar = createElement("header", { className: "report-band" }, [
     backButton,
-    createElement("h1", { className: "report-toolbar__title", text: "Evidence report & clarification request", attributes: { id: "report-heading" } }),
     bidLabel,
+    createElement("h1", { className: "report-band__title", text: "Evidence report & clarification request", attributes: { id: "report-heading" } }),
   ]);
   const staleNotice = createElement("p", { className: "notice notice--info", attributes: { role: "status" }, text: "" });
 
   // Empty state
-  const emptyState = createElement("section", { className: "card report-empty", attributes: { "aria-labelledby": "report-empty-heading" } }, [
+  const emptyState = createElement("section", { className: "report-empty", attributes: { "aria-labelledby": "report-empty-heading" } }, [
     createElement("h2", { className: "card__title", text: "No finished check yet", attributes: { id: "report-empty-heading" } }),
-    createElement("p", { className: "card__text", text: "The evidence report is built from a finished price check. Load a bid and start the price check first." }),
+    createElement("p", { className: "card__text", text: "The report is built from a finished price check." }),
     createElement("div", { className: "button-row report-empty__actions" }, [
       createElement("button", {
         className: "button button--primary",
-        text: "Go to Check a bid",
+        text: "Check a bid",
         attributes: { type: "button" },
-        listeners: { click: () => requireElement("#nav-check-a-bid").click() },
+        listeners: { click: goBackToTheCheck },
       }),
     ]),
   ]);
@@ -187,7 +196,7 @@ export function mountReportView({ store, exportReportFiles }) {
   const approval = createApprovalBox();
   const letterColumn = createElement("section", { className: "report-column report-column--letter", attributes: { "aria-labelledby": "report-letter-heading" } }, [
     createElement("div", { className: "report-column__header" }, [
-      createElement("h2", { className: "report-column__title", text: "Clarification request · draft to bidder", attributes: { id: "report-letter-heading" } }),
+      createElement("h2", { className: "report-column__title", text: "Clarification request · draft to the bidder", attributes: { id: "report-letter-heading" } }),
       letterStatus,
     ]),
     letterElement,
@@ -200,6 +209,8 @@ export function mountReportView({ store, exportReportFiles }) {
   /** @type {TenderLensState} */
   let latestState = store.getState();
   let draftTurnIsRunning = false;
+  /** The check record file this view's button last started downloading (its name carries the fingerprint). */
+  let downloadedRecordFileName = "";
   /** @type {unknown[]} */
   let lastDocumentInputs = [];
 
@@ -225,6 +236,7 @@ export function mountReportView({ store, exportReportFiles }) {
     button.disabled = true;
     try {
       const outcome = await exportReportFiles({ store, fileNames: [fileName] });
+      if (outcome.ok && fileName === CHECK_RECORD_FILE_NAME) downloadedRecordFileName = outcome.downloadStarted;
       approval.showMessage(
         outcome.ok ? `Download started: ${outcome.downloadStarted}. Check your Downloads folder.` : `Nothing was downloaded: ${outcome.reason}`,
         outcome.ok ? "success" : "error",
@@ -263,7 +275,8 @@ export function mountReportView({ store, exportReportFiles }) {
     const recordBlocker = sharedBlocker === null ? findFileBlocker(state, CHECK_RECORD_FILE_NAME) : null;
     approval.recordButton.disabled = sharedBlocker !== null || recordBlocker !== null;
     approval.setFileBlocker(approval.recordButton, recordBlocker);
-    approval.setRecordFileName(sharedBlocker === null && recordBlocker === null ? savedFileNameFor(state, CHECK_RECORD_FILE_NAME) : null);
+    const recordFileName = sharedBlocker === null && recordBlocker === null ? savedFileNameFor(state, CHECK_RECORD_FILE_NAME) : null;
+    approval.setRecordFileName(recordFileName, recordFileName !== null && recordFileName === downloadedRecordFileName);
     approval.copyButton.disabled = !letterAvailable || state.resultsAreStale;
     approval.setVerifyFingerprint(sharedBlocker === null && state.fingerprint ? state.fingerprint.fullHash : null);
   }
@@ -276,16 +289,16 @@ export function mountReportView({ store, exportReportFiles }) {
     // One primary next step: drafting while it is still to do, then the downloads.
     const draftIsTheNextStep = !draftActions.hidden;
     draftButton.className = draftIsTheNextStep ? "button button--primary" : "button button--secondary";
-    approval.setDownloadButtonsArePrimary(!draftIsTheNextStep);
+    approval.setSaveReportIsPrimary(!draftIsTheNextStep);
     draftButton.disabled = !canDraft(state) || draftTurnIsRunning;
     draftNote.textContent = draftTurnIsRunning
       ? "The agent is drafting the neutral paragraphs…"
       : canDraft(state)
-        ? "The agent writes the neutral paragraphs. TenderLens fills in the bidder, the lines and the prices."
+        ? "The agent writes the wording; TenderLens fills in the lines and prices."
         : state.resultsAreStale
           ? "Waiting for the fair ranges to be recalculated."
           : "Available once the price check has finished.";
-    letterStatus.textContent = hasDraft ? "Drafted by agent · prices and lines filled in by TenderLens" : "";
+    letterStatus.textContent = hasDraft ? "Wording by the agent · figures by TenderLens" : "";
   }
 
   /** @param {TenderLensState} state */
@@ -389,7 +402,7 @@ function createApprovalBox() {
     blocker.hidden = true;
     const button = /** @type {HTMLButtonElement} */ (
       createElement("button", {
-        className: "button button--primary",
+        className: "button button--secondary",
         text: buttonText,
         attributes: { type: "button", id, "aria-describedby": `${id}-description ${id}-blocker report-approval-blocker` },
       })
@@ -410,7 +423,7 @@ function createApprovalBox() {
     verifyLink,
     createElement("span", {
       className: "field-help approval-box__verify-help",
-      text: "Opens Verify a report with this report's fingerprint filled in. Choose the check record you downloaded.",
+      text: "Opens in a new tab with this fingerprint filled in; add the check record you downloaded.",
       attributes: { id: "report-verify-help" },
     }),
   ]);
@@ -421,7 +434,7 @@ function createApprovalBox() {
     createElement("h3", { className: "approval-box__title", text: "Approve before export", attributes: { id: "report-approval-heading" } }),
     createElement("p", {
       className: "approval-box__text",
-      text: "The files contain bid prices. They are saved to this device only. TenderLens never sends anything to the bidder; you send the request through your normal channel. Each button saves one file.",
+      text: "Each button saves one file to this device. You send the request to the bidder yourself.",
     }),
     createElement("ul", { className: "approval-box__downloads", attributes: { "aria-label": "Files to save" } }, [reportRow.row, requestRow.row, recordRow.row]),
     sharedBlockerText,
@@ -453,18 +466,29 @@ function createApprovalBox() {
       blockerText.textContent = blocker ?? "";
       blockerText.hidden = blocker === null;
     },
-    /** @param {boolean} downloadButtonsArePrimary false while drafting the request is the next step */
-    setDownloadButtonsArePrimary(downloadButtonsArePrimary) {
-      for (const downloadRow of downloadRows) downloadRow.button.className = downloadButtonsArePrimary ? "button button--primary" : "button button--secondary";
+    /**
+     * One gold button per screen: "Save report (PDF)" once drafting is done; until then the
+     * draft button is the primary and every download is secondary.
+     * @param {boolean} saveReportIsPrimary false while drafting the request is the next step
+     */
+    setSaveReportIsPrimary(saveReportIsPrimary) {
+      for (const downloadRow of downloadRows) {
+        const isPrimary = saveReportIsPrimary && downloadRow === reportRow;
+        downloadRow.button.className = isPrimary ? "button button--primary" : "button button--secondary";
+      }
     },
     /** @param {string | null} fullHash the report's fingerprint, or null while it isn't ready */
     setVerifyFingerprint(fullHash) {
       verifyRow.hidden = fullHash === null;
       if (fullHash !== null) verifyLink.href = `verify.html?fingerprint=${encodeURIComponent(fullHash)}`;
     },
-    /** @param {string | null} savedFileName the name the check record will be saved under, when known */
-    setRecordFileName(savedFileName) {
-      recordRow.description.textContent = savedFileName === null ? recordDescriptionSuffix : `Saved as ${savedFileName}. ${recordDescriptionSuffix}`;
+    /**
+     * @param {string | null} recordFileName the name the check record is saved under, when known
+     * @param {boolean} recordWasDownloaded true once this button started that file's download
+     */
+    setRecordFileName(recordFileName, recordWasDownloaded) {
+      recordRow.description.textContent =
+        recordFileName === null ? recordDescriptionSuffix : `${recordWasDownloaded ? "Saved" : "Saves"} as ${recordFileName}. ${recordDescriptionSuffix}`;
     },
     /**
      * @param {string} text
@@ -556,7 +580,7 @@ function renderDocumentHeader(state) {
     createElement("div", {}, [
       createElement("p", { className: "report-document__org", attributes: { id: "report-document-title" }, text: `${municipality}${isSampleBid(state) ? " (fictional)" : ""}` }),
       createElement("p", { className: "report-document__subtitle", text: "Bid evaluation · price reasonableness evidence" }),
-      createElement("p", { className: "report-document__subtitle", text: `Bidder: ${describeBid(state)}` }),
+      createElement("p", { className: "report-document__subtitle", text: `Bidder: ${bidderNameOf(state)}` }),
     ]),
     createElement("p", { className: "report-document__reference num" }, [
       state.tender?.tenderNumber ?? "",
@@ -575,7 +599,7 @@ function describeSummary(state, results) {
   const { totals } = results;
   const counts = totals.ratingCounts;
   /** @type {Array<Node | string>} */
-  const parts = [`Of ${pluralise(results.lines.length, "line", "lines")} in ${describeBid(state)} (total `, money(formatRandFromCents(totals.bidTotalCents)), " incl. VAT, delivered), "];
+  const parts = [`Of ${pluralise(results.lines.length, "line", "lines")} (total `, money(formatRandFromCents(totals.bidTotalCents)), " incl. VAT, delivered), "];
   if (totals.linesAboveRange > 0) {
     parts.push(
       createElement("strong", { text: `${pluralise(totals.linesAboveRange, "line is", "lines are")} above the fair range` }),
@@ -821,7 +845,7 @@ function renderAnnexLine(state, line) {
     ]),
     comparableRows.length + excludedRows.length === 0
       ? createElement("p", { className: "report-document__note", text: "No market supplier returned a comparable product for this line." })
-      : createElement("div", { className: "table-scroll" }, [
+      : createElement("div", { className: "table-scroll", attributes: { role: "region", "aria-label": `Market supplier evidence for line ${line.line}`, tabindex: "0" } }, [
           createElement("table", { className: "report-table report-table--annex" }, [
             createElement("caption", { className: "visually-hidden", text: `Market supplier evidence for line ${line.line}` }),
             createElement("thead", {}, [

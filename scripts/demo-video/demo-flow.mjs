@@ -1,9 +1,15 @@
 // @ts-check
-/* global window, document, HTMLElement -- used inside evaluate and waitForFunction callbacks, which run in the browser */
-// The demo's click path, beat by beat (docs/submission/video-script.md): opening cards → home
-// → sample bid → permission cards → (cut) results → line 1 evidence → draft and report (cut)
-// → download the check record → Verify (new tab) → conformance (cut) → 9 of 9.
-// Selectors and texts follow tests/e2e (happy-path, report-and-export) and
+/* global document, HTMLElement -- used inside evaluate and waitForFunction callbacks, which run in the browser */
+// The demo's click path, chapter by chapter (docs/submission/video-script.md):
+//   01 opening headlines → first page (your own bid file: the CSV or Excel drop zone)
+//   02 chapter card → agent diagram
+//   03 chapter card → sample bid → Ready to check → permission cards → (cut) results
+//   04 chapter card → line 1 evidence → draft (cut) → report → download the check record
+//   05 chapter card → Verify (new tab) → conformance (cut) → 9 of 9
+//   recap.
+// The opening, chapter cards, diagram and recap are local pages (docs/submission/video-opening,
+// docs/submission/video-chapters) filmed in a second tab. Selectors and texts follow tests/e2e
+// (support/tenderlens.mjs, happy-path, upload-and-ready, report-and-export) and
 // tests/conformance/conformance-page.spec.mjs. Every wait has a timeout; a missing element
 // fails the beat by name.
 
@@ -17,8 +23,11 @@ import { compareWithScript, readLineOneEvidence, readResultsFigures } from "./ru
 /** @typedef {import("playwright").Page} Page */
 /** @typedef {import("playwright").BrowserContext} BrowserContext */
 /** @typedef {import("./stage.mjs").Stage} Stage */
+/** @typedef {import("./beat-script.mjs").Beat} Beat */
 
-const OPENING_PAGE_URL = pathToFileURL(path.join(REPOSITORY_ROOT, "docs", "submission", "video-opening", "index.html")).href;
+const SUBMISSION_DIRECTORY = path.join(REPOSITORY_ROOT, "docs", "submission");
+const OPENING_PAGE_URL = pathToFileURL(path.join(SUBMISSION_DIRECTORY, "video-opening", "index.html")).href;
+const CHAPTERS_PAGE_URL = pathToFileURL(path.join(SUBMISSION_DIRECTORY, "video-chapters", "index.html")).href;
 const PAGE_LOAD_TIMEOUT_MILLISECONDS = 60_000;
 const PRICE_CHECK_TIMEOUT_MILLISECONDS = 90_000;
 const DRAFT_TIMEOUT_MILLISECONDS = 60_000;
@@ -31,8 +40,6 @@ const DRAFT_READY_MESSAGE = "The draft clarification request is ready for your r
 const CONFORMANCE_PASSED_MESSAGE = "9 of 9 checks passed.";
 /** How long the "About N seconds later" caption stays on the progress list before the cut. */
 const WAIT_CAPTION_SECONDS = 1.6;
-/** The footer disclaimer closes the video: held at least this long whatever the beat timing. */
-const FOOTER_HOLD_MILLISECONDS = 3_000;
 
 /**
  * "About 25 seconds later" from a measured wait, rounded to 5 seconds.
@@ -47,20 +54,43 @@ function describeWait(waitedSeconds) {
  * @param {{stage: Stage, context: BrowserContext, siteOrigin: string, checkRecordPath: string}} options
  */
 export async function recordDemo({ stage, context, siteOrigin, checkRecordPath }) {
-  const page = await context.newPage();
-  await playOpening(stage, page);
+  const appPage = await context.newPage();
+  const chaptersPage = await context.newPage();
+  const backToTheApp = () => stage.cutWhile(() => stage.film(appPage));
 
-  await stage.cutWhile(() => openTenderLens(page, siteOrigin));
-  await stage.film(page);
+  // 01 The problem
+  await playOpening(stage, appPage);
+  await stage.cutWhile(async () => {
+    await openTenderLens(appPage, siteOrigin);
+    await stage.film(appPage);
+  });
   await playHome(stage);
+
+  // 02 How it works
+  await playChaptersScene(stage, chaptersPage, BEATS.chapterHowItWorks);
+  await playChaptersScene(stage, chaptersPage, BEATS.agentDiagram);
+
+  // 03 Check a bid
+  await playChaptersScene(stage, chaptersPage, BEATS.chapterCheckABid);
+  await backToTheApp();
   await playSampleBid(stage);
   await playPermissionCards(stage);
   await playSupplierAgents(stage);
   const resultsFigures = await playResults(stage);
+
+  // 04 Evidence and report
+  await playChaptersScene(stage, chaptersPage, BEATS.chapterEvidence);
+  await backToTheApp();
   const lineOneEvidence = await playEvidence(stage);
   await playReport(stage, checkRecordPath);
+
+  // 05 Verify
+  await playChaptersScene(stage, chaptersPage, BEATS.chapterVerify);
+  await backToTheApp();
   const verifyOutcome = await playVerify(stage, context, checkRecordPath);
   const conformanceSummary = await playConformance(stage, context, siteOrigin);
+
+  await playChaptersScene(stage, chaptersPage, BEATS.recap);
   return { resultsFigures, lineOneEvidence, verifyOutcome, conformanceSummary, comparisonWithScript: compareWithScript(resultsFigures, lineOneEvidence) };
 }
 
@@ -79,50 +109,82 @@ async function playOpening(stage, page) {
 }
 
 /**
- * Loads the site and waits until the assistant has started (its chat input bar is mounted),
- * so "Start price check" runs straight away.
+ * Plays one scene of docs/submission/video-chapters (its id is the beat id): loads it during a
+ * cut, starts it as the footage resumes, and holds it for the beat's line.
+ * @param {Stage} stage
+ * @param {Page} chaptersPage
+ * @param {Beat} beat
+ */
+async function playChaptersScene(stage, chaptersPage, beat) {
+  await stage.cutWhile(async () => {
+    await chaptersPage.goto(`${CHAPTERS_PAGE_URL}?scene=${encodeURIComponent(beat.beatId)}`, { timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
+    await chaptersPage.evaluate(() => document.fonts.ready);
+    await stage.film(chaptersPage, { showCursor: false });
+    await pause(300);
+    await chaptersPage.keyboard.press("Space");
+  });
+  await stage.playBeat(beat, async () => {});
+}
+
+/**
+ * Loads the site and waits until the first page and the assistant (its chat input bar) are
+ * ready, so "Check prices" runs straight away.
  * @param {Page} page
  * @param {string} siteOrigin
  */
 async function openTenderLens(page, siteOrigin) {
   await page.goto(`${siteOrigin}/`, { timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
   await page.locator(".ns-inputbar").waitFor({ state: "attached", timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
-  await page.getByRole("button", { name: "Try it with a sample bid" }).waitFor({ state: "visible", timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
+  await page.locator("#first-visit-sample-button").waitFor({ state: "visible", timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** @param {Stage} stage */
+/**
+ * The first page: the headline, then the bring-your-own-data drop zone (CSV or Excel, with
+ * the template links) and the sample link.
+ * @param {Stage} stage
+ */
 async function playHome(stage) {
   const { page, director } = stage;
   await stage.playBeat(BEATS.home, async () => {
-    await pause(900);
-    const headline = page.locator("h1").first();
-    const firstTimeCard = page.getByRole("button", { name: "Try it with a sample bid" });
-    const headlineArea = unionOfRectangles([await boxOf(headline, "The home page headline"), await boxOf(firstTimeCard, "Try it with a sample bid")]);
-    await director.zoomTo(headlineArea, { maxScale: 1.45, paddingPixels: 60, milliseconds: 900 });
-    await stage.holdUntilBeatHasRun(BEATS.home.holdSeconds - 1);
+    await pause(700);
+    await director.zoomTo(await boxOf(page.locator(".first-visit-hero__intro"), "The first page headline"), { maxScale: 1.5, paddingPixels: 60, milliseconds: 900 });
+    await pause(2_400);
+    await director.zoomOut();
+    const dropZoneBox = await boxOf(page.locator(".drop-zone"), "The bid file drop zone");
+    const sampleBox = await boxOf(page.locator("#first-visit-sample-button"), "Try a sample bid");
+    await director.zoomTo(unionOfRectangles([dropZoneBox, await boxOf(page.locator(".first-visit-hero__templates"), "The template links"), sampleBox]), { maxScale: 1.7, paddingPixels: 40 });
+    await director.showRing(dropZoneBox, { dimOthers: true });
+    await pause(2_400);
+    await director.clearRings();
+    await director.showRing(sampleBox, { dimOthers: true });
+    await stage.holdUntilBeatHasRun(BEATS.home.holdSeconds - 0.9);
+    await director.clearRings();
     await director.zoomOut();
   });
 }
 
-/** @param {Stage} stage */
+/**
+ * "Try a sample bid" → Ready to check (the details read from the file) → "Check prices". The
+ * sample needs no signed-schedule tick; only uploads do.
+ * @param {Stage} stage
+ */
 async function playSampleBid(stage) {
   const { page, director } = stage;
   await stage.playBeat(BEATS.sampleBid, async () => {
-    await director.clickWithCursor(page.getByRole("button", { name: "Try it with a sample bid" }), "Try it with a sample bid");
+    await director.clickWithCursor(page.locator("#first-visit-sample-button"), "Try a sample bid");
+    await page.locator("#view-ready").waitFor({ state: "visible", timeout: 15_000 });
     const startButton = page.locator("#check-start-button");
-    await startButton.waitFor({ state: "visible", timeout: 15_000 });
-    await page.locator("#check-start-ready").filter({ hasText: "Ready: Bid B loaded" }).waitFor({ timeout: 15_000 });
+    await page.locator("#check-start-button:enabled").waitFor({ timeout: 15_000 });
     await director.waitForScrollToSettle();
-    const readyArea = unionOfRectangles([await boxOf(startButton, "Start price check"), await boxOf(page.locator("#check-start-ready"), "The ready line")]);
-    // The page scrolls the button to the bottom of the window, under the caption bar; zooming
-    // in lifts it clear of the caption.
-    await director.zoomTo(readyArea, { maxScale: 1.6, paddingPixels: 40 });
-    await director.showRing(readyArea, { dimOthers: true });
-    await stage.holdUntilBeatHasRun(BEATS.sampleBid.holdSeconds - 1.8);
+    await pause(300);
+    await director.showRing(await boxOf(page.locator("#ready-summary"), "The details read from the bid file"), { dimOthers: true });
+    await pause(2_400);
     await director.clearRings();
-    await director.zoomOut({ milliseconds: 500 });
-    await director.clickWithCursor(startButton, "Start price check", { glideMilliseconds: 600 });
+    await director.showRing(await boxOf(startButton, "Check prices"), { dimOthers: true });
+    await stage.holdUntilBeatHasRun(BEATS.sampleBid.holdSeconds - 1.2);
+    await director.clearRings();
+    await director.clickWithCursor(startButton, "Check prices", { glideMilliseconds: 600 });
   });
 }
 
@@ -149,26 +211,50 @@ async function playPermissionCards(stage) {
   await stage.playBeat(BEATS.permissionCards, async () => {
     let previousHeading = await waitForNextPermissionCard(page, "");
     const card = page.locator("#consent-root .permission-card");
-    await pause(500);
+    await pause(400);
     const payload = card.locator(".permission-card__payload");
     const lineOneBox = await boxOfTextInside(payload, LINE_ONE_REQUEST_TEXT);
     const tilesBox = await boxOf(card.locator(".permission-card__tiles"), "The Sent / Not sent boxes");
     const labelBox = await boxOf(card.locator(".permission-card__label"), "Exactly what will be sent");
     await director.zoomTo(unionOfRectangles([labelBox, lineOneBox, tilesBox]), { maxScale: 2.2, paddingPixels: 30 });
     await director.showRing(lineOneBox, { dimOthers: true });
-    await pause(3_600);
+    await pause(2_600);
     await director.clearRings();
     await director.showRing(tilesBox, { dimOthers: true });
-    await pause(3_400);
+    await pause(2_400);
     await director.clearRings();
     await director.zoomOut();
     await director.clickWithCursor(card.locator('[data-consent-choice="allow"]'), "Allow on the first permission card", { glideMilliseconds: 600 });
     for (let cardNumber = 2; cardNumber <= MARKET_SUPPLIER_COUNT; cardNumber += 1) {
       previousHeading = await waitForNextPermissionCard(page, previousHeading);
-      await pause(350);
+      await pause(300);
       await director.clickWithCursor(card.locator('[data-consent-choice="allow"]'), `Allow on permission card ${cardNumber}`, { glideMilliseconds: 350 });
     }
   });
+}
+
+/**
+ * "results" once the verdict band is on screen, "failed: …" with the progress screen's error,
+ * or (if `progressCounts`) "progress" while the market supplier list is showing.
+ * @param {Page} page
+ * @param {{progressCounts: boolean}} options
+ */
+async function readPriceCheckOutcome(page, { progressCounts }) {
+  const outcome = await page.waitForFunction(
+    (progressIsAnOutcome) => {
+      const resultsView = document.querySelector("#view-results");
+      const verdict = document.querySelector("#view-results .results-band__title")?.textContent?.trim();
+      if (resultsView instanceof HTMLElement && !resultsView.hidden && verdict) return "results";
+      const failure = document.querySelector("#view-progress .progress-failure");
+      if (failure instanceof HTMLElement && failure.offsetParent !== null && failure.textContent?.trim()) return `failed: ${failure.textContent.trim()}`;
+      const progressList = document.querySelector("#view-progress .progress-list");
+      if (progressIsAnOutcome && progressList instanceof HTMLElement && progressList.offsetParent !== null) return "progress";
+      return false;
+    },
+    progressCounts,
+    { timeout: PRICE_CHECK_TIMEOUT_MILLISECONDS, polling: 250 },
+  );
+  return String(await outcome.jsonValue());
 }
 
 /**
@@ -176,31 +262,22 @@ async function playPermissionCards(stage) {
  * @param {Page} page
  */
 async function waitForPriceCheckResults(page) {
-  const outcome = await page.waitForFunction(
-    () => {
-      const resultsView = document.querySelector("#view-results");
-      const amount = document.querySelector("#view-results .amount-card__value")?.textContent?.trim();
-      if (resultsView instanceof HTMLElement && !resultsView.hidden && amount) return "done";
-      const failure = document.querySelector("#view-progress .notice--error");
-      if (failure instanceof HTMLElement && failure.offsetParent !== null && failure.textContent?.trim()) return `failed: ${failure.textContent.trim()}`;
-      return false;
-    },
-    null,
-    { timeout: PRICE_CHECK_TIMEOUT_MILLISECONDS, polling: 250 },
-  );
-  const outcomeText = String(await outcome.jsonValue());
-  if (outcomeText !== "done") throw new Error(`The price check did not finish: ${outcomeText}`);
+  const outcome = await readPriceCheckOutcome(page, { progressCounts: false });
+  if (outcome !== "results") throw new Error(`The price check did not finish: ${outcome}`);
 }
 
 /** @param {Stage} stage */
 async function playSupplierAgents(stage) {
   const { page, director } = stage;
   await stage.playBeat(BEATS.supplierAgents, async () => {
-    const progressList = page.locator("#view-progress .progress-list");
-    await progressList.waitFor({ state: "visible", timeout: 10_000 });
-    await director.zoomTo(await boxOf(progressList, "The market supplier progress list"), { maxScale: 1.6, paddingPixels: 60 });
-    await stage.holdUntilBeatHasRun(BEATS.supplierAgents.holdSeconds - WAIT_CAPTION_SECONDS);
-    await director.zoomOut({ milliseconds: 500 });
+    const outcome = await readPriceCheckOutcome(page, { progressCounts: true });
+    if (outcome.startsWith("failed")) throw new Error(`The price check did not finish: ${outcome}`);
+    // A fast run (the local scripted router) may already be on the results.
+    if (outcome === "progress") {
+      await director.zoomTo(await boxOf(page.locator("#view-progress .progress-list"), "The market supplier progress list"), { maxScale: 1.6, paddingPixels: 60 });
+      await stage.holdUntilBeatHasRun(BEATS.supplierAgents.holdSeconds - WAIT_CAPTION_SECONDS);
+      await director.zoomOut({ milliseconds: 500 });
+    }
     const waitCaption = stage.timeline.markCaption("About 25 seconds later");
     await stage.holdUntilBeatHasRun(BEATS.supplierAgents.holdSeconds);
     const { waitedSeconds } = await stage.cutWhile(() => waitForPriceCheckResults(page));
@@ -215,23 +292,34 @@ async function playResults(stage) {
   let resultsFigures = null;
   await stage.playBeat(BEATS.results, async () => {
     resultsFigures = await readResultsFigures(page);
-    const summaryCards = page.locator("#view-results .summary-cards");
-    const amountFigures = page.locator("#view-results .amount-card__figures");
-    await director.scrollIntoViewIfNeeded(summaryCards, "start");
-    await pause(500);
-    const summaryBox = await boxOf(summaryCards, "The summary cards");
-    const amountCardBox = await boxOf(page.locator("#view-results .amount-card"), "The amount above the fair range");
-    await director.zoomTo(unionOfRectangles([summaryBox, amountCardBox]), { maxScale: 1.8, paddingPixels: 30 });
-    await director.showRing(summaryBox, { dimOthers: true });
-    await pause(3_800);
+    const results = page.locator("#view-results");
+    await director.scrollToSmoothly(0);
+    await pause(400);
+    const chipsBox = await boxOf(results.locator(".filter-chips"), "The rating filter chips");
+    const sublineBox = await boxOf(results.locator(".results-band__subline"), "The amount above the fair range");
+    const titleBox = await boxOf(results.locator(".results-band__title"), "The verdict headline");
+    await director.zoomTo(unionOfRectangles([titleBox, sublineBox, chipsBox]), { maxScale: 1.7, paddingPixels: 30 });
+    await director.showRing(chipsBox, { dimOthers: true });
+    await pause(3_600);
     await director.clearRings();
-    await director.showRing(await boxOf(amountFigures, "The total above the fair range"), { dimOthers: true });
+    await director.showRing(sublineBox, { dimOthers: true });
     await stage.holdUntilBeatHasRun(BEATS.results.holdSeconds - 0.9);
     await director.clearRings();
     await director.zoomOut();
   });
   if (!resultsFigures) throw new Error("The results figures were not read.");
   return resultsFigures;
+}
+
+/**
+ * A figure row of the evidence panel (its term and value), e.g. "Top of fair range".
+ * @param {import("playwright").Locator} panel
+ * @param {RegExp} termPattern
+ * @param {string} description
+ */
+async function boxOfEvidenceFigure(panel, termPattern, description) {
+  const term = panel.locator(".evidence-figures dt").filter({ hasText: termPattern });
+  return unionOfRectangles([await boxOf(term, description), await boxOf(term.locator("xpath=following-sibling::dd[1]"), description)]);
 }
 
 /** @param {Stage} stage */
@@ -242,35 +330,27 @@ async function playEvidence(stage) {
   await stage.playBeat(BEATS.evidence, async () => {
     await director.clickWithCursor(page.locator('#view-results button[data-line="1"]'), "Line 1 in the results table");
     const panel = page.locator("#evidence-panel");
-    await panel.locator("h2").filter({ hasText: "Evidence · Line 1" }).waitFor({ timeout: 10_000 });
+    await panel.locator("#evidence-heading").filter({ hasText: "Evidence · Line 1" }).waitFor({ timeout: 10_000 });
     lineOneEvidence = await readLineOneEvidence(page);
-    const evidence = lineOneEvidence;
+    if (!lineOneEvidence.amountAboveAcrossAllUnits) throw new Error(`Line 1's verdict has no amount across all units: ${lineOneEvidence.verdict}`);
 
-    const evidenceTable = panel.locator(".evidence-table");
-    await director.scrollIntoViewIfNeeded(evidenceTable);
-    const deliveredCells = await panel.locator(".evidence-table tbody td.is-strong").all();
-    if (deliveredCells.length === 0) throw new Error("Line 1's evidence table shows no delivered prices.");
-    const deliveredColumnBox = unionOfRectangles(await Promise.all(deliveredCells.map((cell) => boxOf(cell, "A delivered price"))));
-    await director.zoomTo(unionOfRectangles([await boxOf(panel.locator(".evidence__header"), "The evidence heading"), await boxOf(evidenceTable, "The evidence table")]), { maxScale: 1.9, paddingPixels: 24 });
-    await director.showRing(deliveredColumnBox, { dimOthers: true });
-    await pause(4_200);
+    const marketPrices = panel.locator(".market-prices");
+    await director.scrollIntoViewIfNeeded(panel, "start");
+    const priceBoxes = await Promise.all((await panel.locator(".market-prices__figures").all()).map((figures) => boxOf(figures, "A match tag and delivered price")));
+    if (priceBoxes.length === 0) throw new Error("Line 1's evidence shows no delivered prices.");
+    await director.zoomTo(unionOfRectangles([await boxOf(panel.locator(".evidence__header"), "The evidence heading"), await boxOf(marketPrices, "The market prices")]), { maxScale: 1.9, paddingPixels: 24 });
+    await director.showRing(unionOfRectangles(priceBoxes), { dimOthers: true });
+    await pause(3_800);
     await director.clearRings();
     await director.zoomOut({ milliseconds: 500 });
 
-    const tiles = panel.locator(".evidence-tiles");
     const verdict = panel.locator(".evidence__verdict");
     await director.scrollIntoViewIfNeeded(verdict);
-    const tileBoxes = await Promise.all((await tiles.locator(".evidence-tile").all()).map((tile) => boxOf(tile, "An evidence tile")));
-    if (tileBoxes.length !== 4) throw new Error(`Expected 4 evidence tiles for line 1, found ${tileBoxes.length}.`);
-    await director.zoomTo(unionOfRectangles([await boxOf(tiles, "The evidence tiles"), await boxOf(verdict, "The verdict")]), { maxScale: 1.9, paddingPixels: 24 });
-    await director.showRing(unionOfRectangles(tileBoxes.slice(1, 3)), { dimOthers: true });
-    await pause(3_400);
+    await director.zoomTo(unionOfRectangles([await boxOf(panel.locator(".evidence-figures"), "The evidence figures"), await boxOf(verdict, "The verdict")]), { maxScale: 1.9, paddingPixels: 24 });
+    await director.showRing(await boxOfEvidenceFigure(panel, /^Top of fair range/, "The top of the fair range"), { dimOthers: true });
+    await pause(2_400);
     await director.clearRings();
-    await director.showRing(tileBoxes[3], { dimOthers: true });
-    await pause(2_000);
-    await director.clearRings();
-    if (!evidence.amountAboveAcrossAllUnits) throw new Error(`Line 1's verdict has no amount across all units: ${evidence.verdict}`);
-    await director.showRing(await boxOfTextInside(verdict, `${evidence.amountAboveAcrossAllUnits} across ${evidence.unitsInAmountAbove} units`), { dimOthers: true });
+    await director.showRing(unionOfRectangles([await boxOfEvidenceFigure(panel, /^Bid$/, "The bid price"), await boxOf(verdict, "The verdict")]), { dimOthers: true });
     await stage.holdUntilBeatHasRun(BEATS.evidence.holdSeconds - 0.9);
     await director.clearRings();
     await director.zoomOut();
@@ -280,13 +360,14 @@ async function playEvidence(stage) {
 }
 
 /**
+ * The "ready" news goes to the polite announcer; the visible status bar shows only problems.
  * @param {Page} page
  */
 async function waitForDraft(page) {
   try {
-    await page.locator("#run-status-message").filter({ hasText: DRAFT_READY_MESSAGE }).waitFor({ timeout: DRAFT_TIMEOUT_MILLISECONDS });
+    await page.locator("#run-status-announcer").filter({ hasText: DRAFT_READY_MESSAGE }).waitFor({ state: "attached", timeout: DRAFT_TIMEOUT_MILLISECONDS });
   } catch (error) {
-    const statusText = (await page.locator("#run-status-message").textContent().catch(() => null)) ?? "(no status)";
+    const statusText = (await page.locator("#run-status-message").textContent().catch(() => null)) || "(no status)";
     throw new Error(`The clarification request was not drafted within ${DRAFT_TIMEOUT_MILLISECONDS / 1000} s. Status: ${statusText.trim()}`, { cause: error });
   }
 }
@@ -301,9 +382,9 @@ async function playReport(stage, checkRecordPath) {
     await director.scrollToSmoothly(0);
     await director.clickWithCursor(page.locator("#view-results .results-band").getByRole("button", { name: "Draft clarification request" }), "Draft clarification request");
     await page.locator("#view-report").waitFor({ state: "visible", timeout: 10_000 });
-    await pause(1_200);
+    await pause(500);
     await stage.cutWhile(() => waitForDraft(page));
-    await pause(1_800);
+    await pause(500);
 
     const letterLine = page.locator("#report-letter").getByText(LINE_ONE_DESCRIPTION).first();
     await letterLine.waitFor({ state: "visible", timeout: 10_000 });
@@ -311,20 +392,18 @@ async function playReport(stage, checkRecordPath) {
     const letterLineBox = await boxOf(letterLine, "Line 1 in the clarification request");
     await director.zoomTo(letterLineBox, { maxScale: 1.9, paddingPixels: 160 });
     await director.showRing(letterLineBox, { dimOthers: true });
-    await pause(3_400);
+    await pause(2_400);
     await director.clearRings();
     await director.zoomOut({ milliseconds: 500 });
 
     const approvalBox = page.locator(".approval-box");
     const downloadRecordButton = page.getByRole("button", { name: "Download check record" });
     await director.scrollIntoViewIfNeeded(approvalBox);
-    await director.zoomTo(await boxOf(approvalBox, "The Approve before export box"), { maxScale: 1.7, paddingPixels: 30 });
-    await director.showRing(await boxOf(downloadRecordButton, "Download check record"), { dimOthers: true });
-    await pause(2_200);
+    await director.showRing(await boxOf(approvalBox, "The Approve before export box"), { dimOthers: true });
+    await pause(1_400);
     await director.clearRings();
-    await director.zoomOut({ milliseconds: 500 });
     const downloadStarted = page.waitForEvent("download", { timeout: 15_000 });
-    await director.clickWithCursor(downloadRecordButton, "Download check record");
+    await director.clickWithCursor(downloadRecordButton, "Download check record", { glideMilliseconds: 500 });
     await (await downloadStarted).saveAs(checkRecordPath);
     await page.locator(".approval-box__message").filter({ hasText: "Download started" }).waitFor({ timeout: 10_000 });
   });
@@ -352,12 +431,12 @@ async function playVerify(stage, context, checkRecordPath) {
       return openedPage;
     });
     const { director } = stage;
-    await pause(700);
+    await pause(200);
     const fileChooserPromise = verifyPage.waitForEvent("filechooser", { timeout: 10_000 });
     await director.clickWithCursor(verifyPage.locator("#verify-record-file"), "Choose the check record");
     await (await fileChooserPromise).setFiles(checkRecordPath);
-    await pause(500);
-    await director.clickWithCursor(verifyPage.locator("#verify-submit"), "Verify");
+    await pause(200);
+    await director.clickWithCursor(verifyPage.locator("#verify-submit"), "Verify", { glideMilliseconds: 450 });
     const heading = verifyPage.locator("#verify-outcome-heading");
     await heading.filter({ hasText: "Matches the fingerprint you entered" }).waitFor({ timeout: 15_000 });
     outcomeHeading = (await heading.innerText()).trim();
@@ -365,7 +444,7 @@ async function playVerify(stage, context, checkRecordPath) {
     await director.scrollIntoViewIfNeeded(outcome, "start");
     await director.zoomTo(await boxOf(outcome, "The verify outcome"), { maxScale: 1.6, paddingPixels: 30 });
     await director.showRing(await boxOf(heading, "The verify outcome"), { dimOthers: true });
-    await pause(2_400);
+    await pause(1_200);
     await stage.holdUntilBeatHasRun(BEATS.verify.holdSeconds - 0.9);
     await director.clearRings();
     await director.zoomOut();
@@ -395,7 +474,7 @@ async function approveAndWaitForConformance(conformancePage) {
  */
 async function playConformance(stage, context, siteOrigin) {
   let summaryText = "";
-  const conformancePage = await stage.cutWhile(async () => {
+  const { result: page } = await stage.cutWhile(async () => {
     const openedPage = await context.newPage();
     await openedPage.goto(`${siteOrigin}/conformance.html`, { timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
     await openedPage.locator("#conformance-run-all:enabled").waitFor({ timeout: PAGE_LOAD_TIMEOUT_MILLISECONDS });
@@ -403,34 +482,22 @@ async function playConformance(stage, context, siteOrigin) {
     await stage.film(openedPage);
     return openedPage;
   });
-  const page = conformancePage.result;
   await stage.playBeat(BEATS.conformance, async () => {
     const { director } = stage;
-    await pause(500);
+    await pause(300);
     await director.clickWithCursor(page.locator("#conformance-run-all"), "Run all checks");
-    await pause(600);
+    await pause(500);
     await stage.cutWhile(() => approveAndWaitForConformance(page));
     const summary = page.locator("#conformance-summary");
     summaryText = (await summary.innerText()).trim();
     await director.scrollIntoViewIfNeeded(summary);
-    await pause(400);
-    await director.zoomTo(await boxOf(summary, "The conformance summary"), { maxScale: 2, paddingPixels: 140 });
-    await director.showRing(await boxOf(summary, "The conformance summary"), { dimOthers: true });
-    await pause(2_600);
+    await pause(300);
+    const summaryBox = await boxOf(summary, "The conformance summary");
+    await director.zoomTo(summaryBox, { maxScale: 2, paddingPixels: 140 });
+    await director.showRing(summaryBox, { dimOthers: true });
+    await stage.holdUntilBeatHasRun(BEATS.conformance.holdSeconds - 0.9);
     await director.clearRings();
     await director.zoomOut({ milliseconds: 500 });
-    // The footer sits at the very bottom, where the caption bar is: hide the caption for it.
-    stage.timeline.markCaption(null);
-    // The page is several screens long: jump to the end (a smooth scroll that far looks frantic).
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    await director.waitForScrollToSettle();
-    const disclaimer = page.locator(".app-footer strong").filter({ hasText: "Decision support only; the committee decides." });
-    const disclaimerBox = await boxOf(disclaimer, "The footer disclaimer");
-    await director.zoomTo(disclaimerBox, { maxScale: 1.8, paddingPixels: 60 });
-    await director.showRing(disclaimerBox, { dimOthers: true });
-    // Always leave the closing line ("The committee decides.") time on screen, then end.
-    await pause(FOOTER_HOLD_MILLISECONDS);
-    await stage.holdUntilBeatHasRun(BEATS.conformance.holdSeconds + 0.8);
   });
   return summaryText;
 }

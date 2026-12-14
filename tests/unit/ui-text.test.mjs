@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 
 import { MAXIMUM_ACTIVITY_LOG_ENTRIES, mountActivityLog } from "../../sites/tenderlens/js/agent/activity.js";
 import { describeMarketSupplierStatus } from "../../sites/tenderlens/js/ui/progress.js";
+import { describeChatStatusForVisitor, describeModelBadgeForVisitor, runStatusNeedsAttention } from "../../sites/tenderlens/js/ui/shell.js";
 import { asText, describeRecordedData, findCheckRecordFileProblem, readFingerprintFromQueryString } from "../../sites/tenderlens/js/ui/verify-page.js";
 import { savedFileNameFor } from "../../sites/tenderlens/js/agent/export.js";
 
@@ -132,5 +133,60 @@ test("the activity log keeps only the newest entries", () => {
     assert.match(listElement.children[0].children.at(-1), /\(26 tokens\)/);
   } finally {
     globalThis.document = originalDocument;
+  }
+});
+
+test("the run status bar shows only problems and actions, never plain progress news", () => {
+  assert.equal(runStatusNeedsAttention(null), false);
+  for (const status of ["awaiting_consent", "running", "done"]) {
+    assert.equal(runStatusNeedsAttention({ status, message: "progress news" }), false, status);
+    assert.equal(runStatusNeedsAttention({ status, message: "progress news", issues: [] }), false, `${status} with no issues`);
+  }
+  for (const status of ["failed", "busy", "not_ready"]) {
+    assert.equal(runStatusNeedsAttention({ status, message: "a problem" }), true, status);
+  }
+  assert.equal(runStatusNeedsAttention({}), true, "an unknown status is shown, not hidden");
+});
+
+test("finished results with a supplier issue or a recovery action keep the bar visible", () => {
+  const declinedIssue = { code: "declined_supplier", message: "Halo Hygiene Distributors: declined, not used." };
+  assert.equal(runStatusNeedsAttention({ status: "done", message: "Results are ready.", issues: [declinedIssue] }), true);
+  const retry = /** @type {const} */ ({ kind: "retry", label: "Try again", eventName: "tl:start-check" });
+  assert.equal(runStatusNeedsAttention({ status: "done", message: "Results are ready.", recoveryAction: retry }), true);
+  const openSettings = /** @type {const} */ ({ kind: "open_settings", label: "Use your own key", view: "settings" });
+  assert.equal(runStatusNeedsAttention({ status: "running", message: "Asking…", recoveryAction: openSettings }), true);
+});
+
+test("the model badge names the AI model without provider or jargon, and keeps error and mock wording", () => {
+  assert.equal(describeModelBadgeForVisitor("● real LLM (alibaba/qwen3-30b-a3b-instruct-2507)"), "AI model: qwen3-30b-a3b");
+  assert.equal(describeModelBadgeForVisitor("● real LLM (gpt-4o-mini)"), "AI model: gpt-4o-mini");
+  assert.equal(describeModelBadgeForVisitor("LLM active (requested: openai/gpt-4o)"), "AI model: gpt-4o");
+  assert.equal(describeModelBadgeForVisitor("LLM ERROR — not verified"), "LLM ERROR — not verified");
+  assert.equal(describeModelBadgeForVisitor("⚠ MOCK LLM — no real model"), "⚠ MOCK LLM — no real model");
+  assert.equal(describeModelBadgeForVisitor("AI model: qwen3-30b-a3b"), "AI model: qwen3-30b-a3b");
+});
+
+test("the chat status line names market suppliers and steps in plain words, and leaves unknown wording alone", () => {
+  const suppliers = [
+    { name: "Bulkline Wholesale", agentName: "bulkline_quotes" },
+    { name: "Umzimvelo Hardware", agentName: "umzimvelo_hardware_quotes" },
+  ];
+  const cases = [
+    ["Ask Bulkline finished; reviewing the result…", "Bulkline Wholesale replied"],
+    ["Asking Ask Umzimvelo Hardware…", "Asking Umzimvelo Hardware…"],
+    ["Ask Umzimvelo Hardware is working…", "Asking Umzimvelo Hardware…"],
+    ["Contacting Http://Localhost:8081/Bulkline Quotes…", "Asking Bulkline Wholesale…"],
+    ["Ask Bulkline could not complete; continuing with available results…", "Bulkline Wholesale did not reply"],
+    ["Website Get Supplier Request finished; reviewing the result…", "Supplier request ready"],
+    ["Running Website Compute Fair Range…", "Working out the fair ranges…"],
+    ["Bid Checker finished; bringing the answer together…", "The bid checker is writing the answer…"],
+    ["Planning your request…", "Planning your request…"],
+    ["Running Something New…", "Running Something New…"],
+  ];
+  for (const [runtimeText, visitorText] of cases) {
+    const reworded = describeChatStatusForVisitor(runtimeText, suppliers);
+    assert.equal(reworded, visitorText, runtimeText);
+    // The reworded text is stable: the page's observer never rewrites its own text.
+    assert.equal(describeChatStatusForVisitor(reworded, suppliers), reworded, reworded);
   }
 });

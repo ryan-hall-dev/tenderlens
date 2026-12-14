@@ -1,0 +1,259 @@
+/* TenderLens results view (v2-03): check-record strip, verdict band, bid lines (filter chips,
+   table, stacked cards below 700px), evidence panel, and the agent panel with the restyled
+   runtime chat. Colours, fonts and spacing come from tokens.css only. */
+
+/* ---------- Page frame: the strip and band run edge to edge under the top bar ---------- */
+body[data-active-view="results"] .app-layout { max-width: none; padding: 0; }
+body[data-active-view="results"] .run-status { margin: var(--space-16) var(--space-32) 0; }
+body[data-active-view="results"] .run-status__actions { margin-inline: var(--space-32); }
+#view-results { gap: 0; }
+/* Keyboard focus never lands under the sticky strip (WCAG 2.4.11); it is static on phones. */
+html:has(body[data-active-view="results"]) { scroll-padding-top: 88px; }
+
+/* ---------- Check-record strip (sticky; below the permission overlay at z-index 60) ---------- */
+.results-strip {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--color-dark-band); color: var(--color-on-dark-muted);
+  border-bottom: 1px solid var(--color-on-dark-line); padding: 0 var(--space-32);
+}
+.results-strip__inner {
+  max-width: var(--width-wide); margin: 0 auto; padding: var(--space-8) 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-24);
+  font-size: 13px; line-height: 1.5;
+}
+.results-strip strong { color: var(--color-on-dark); font-weight: 600; }
+.results-strip__rules { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.results-strip__rules-button, .results-strip__rules-button:hover {
+  min-height: 32px; color: var(--color-on-dark); font-family: var(--font-ui); font-size: 14px; font-weight: 600; text-underline-offset: 3px;
+}
+.results-strip__fingerprint { display: inline-flex; align-items: center; gap: var(--space-8); margin-left: auto; text-transform: uppercase; letter-spacing: 0.04em; }
+.results-strip__fingerprint-value { color: var(--color-on-dark); }
+
+/* ---------- Verdict band ---------- */
+.results-band { background: var(--color-dark-band); color: var(--color-on-dark); padding: 0 var(--space-32); }
+.results-band__inner { max-width: var(--width-wide); margin: 0 auto; padding: clamp(28px, 3.2vw, 44px) 0 clamp(32px, 3.4vw, 48px); }
+.results-band__eyebrow { margin-bottom: var(--space-14); font-family: var(--font-number); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-on-dark-muted); }
+.results-band__title { font-size: clamp(36px, 4.4vw, 60px); font-weight: 900; line-height: 1.02; letter-spacing: -0.025em; }
+.results-band__subline { margin-top: var(--space-14); font-size: clamp(19px, 1.8vw, 26px); line-height: 1.35; color: var(--color-on-dark-muted); }
+.results-band__subline strong { color: var(--color-on-dark); font-family: var(--font-ui); font-weight: 900; }
+.results-band__actions { margin-top: var(--space-24); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12) var(--space-20); }
+.results-band .button--primary.results-band__primary { min-height: 56px; padding: 0 var(--space-24); font-size: 18px; font-weight: 900; border-color: var(--color-gold-primary-action); }
+.results-band .button--secondary-on-dark { min-height: 52px; font-size: 16px; font-weight: 800; }
+.results-band__new-check, .results-band__new-check:hover { min-height: 44px; color: var(--color-on-dark-muted); font-size: 17px; font-weight: 600; text-underline-offset: 4px; }
+
+/* ---------- Content and columns ---------- */
+.results-content {
+  max-width: var(--width-wide); margin: 0 auto; width: 100%;
+  padding: var(--space-32) var(--space-32) var(--space-40);
+  display: flex; flex-direction: column; gap: var(--space-20);
+}
+.results-columns { display: flex; flex-wrap: wrap; gap: var(--space-32) var(--space-40); align-items: flex-start; }
+.results-lines { flex: 999 1 640px; min-width: 0; }
+.results-aside { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-24); }
+.results-lines__heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-14); margin-bottom: var(--space-14); }
+.results-section-title { font-size: 24px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.2; }
+.results-mono-label { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+
+/* ---------- Filter chips ---------- */
+.filter-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-bottom: var(--space-16); }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0 var(--space-14);
+  background: var(--color-surface); color: var(--color-ink); border: 2px solid var(--color-ink); border-radius: var(--radius-pill);
+  font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.filter-chip:hover { background: var(--color-surface-subtle); }
+.filter-chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-on-dark); }
+.filter-chip__count { font-size: 13px; font-weight: 600; }
+.filter-chip__swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid transparent; }
+
+/* ---------- Rating chips and swatches (text plus colour, never colour alone) ---------- */
+.rating-chip {
+  display: inline-flex; align-items: center; gap: var(--space-6); padding: 3px 9px; border-radius: 4px;
+  border: 2px solid transparent; font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+}
+.rating-chip svg { flex: none; }
+[data-rating="significantly_above"].rating-chip, [data-rating="significantly_above"].filter-chip__swatch {
+  background: var(--color-verdict-significantly-above-bg); color: var(--color-verdict-significantly-above-fg); border-color: var(--color-verdict-significantly-above-bg);
+}
+[data-rating="above_range"].rating-chip, [data-rating="above_range"].filter-chip__swatch {
+  background: var(--color-verdict-above-range-bg); color: var(--color-verdict-above-range-fg); border-color: var(--color-verdict-above-range-bg);
+}
+[data-rating="within_range"].rating-chip { background: var(--color-verdict-within-range-bg); color: var(--color-verdict-within-range-fg); border-color: var(--color-verdict-within-range-bg); }
+[data-rating="within_range"].filter-chip__swatch { background: var(--color-verdict-within-range-bg); border-color: var(--color-verdict-within-range-fg); }
+[data-rating="not_checked"].rating-chip, [data-rating="not_checked"].filter-chip__swatch {
+  background: var(--color-verdict-not-checked-bg); color: var(--color-verdict-not-checked-fg); border: 2px dashed var(--color-verdict-not-checked-border);
+}
+
+/* ---------- Lines table ---------- */
+.line-table-frame { border: 4px solid var(--color-ink); border-radius: var(--radius-card); overflow-x: auto; }
+.line-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.line-table thead th {
+  padding: var(--space-12) var(--space-14); background: var(--color-surface-subtle); border-bottom: 2px solid var(--color-ink);
+  font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; white-space: nowrap;
+}
+.line-table tbody th, .line-table td { padding: var(--space-12) var(--space-14); vertical-align: middle; border-top: 1px solid var(--color-line); text-align: left; }
+.line-table tbody tr:first-child th, .line-table tbody tr:first-child td { border-top: 0; }
+.line-table__number { font-size: 14px; font-weight: 600; width: 4em; }
+.line-table td.num { font-size: 14px; white-space: nowrap; }
+.line-table tr.is-selected th, .line-table tr.is-selected td { background: var(--color-line-faint); }
+.line-table tr.is-selected .line-button { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.line-table__card-label { display: none; }
+.line-table-empty { padding: var(--space-16); color: var(--color-ink-muted); }
+.line-table-note { margin-top: var(--space-8); font-size: 13px; color: var(--color-ink-muted); }
+.is-number { text-align: right !important; }
+.is-strong { font-weight: 600; }
+.is-muted { color: var(--color-ink-muted); }
+.line-button {
+  display: block; width: 100%; min-height: 24px; padding: var(--space-4) 0; background: none; border: 0; border-radius: 2px;
+  color: var(--color-ink); font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer;
+}
+.line-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Evidence panel ---------- */
+.evidence { background: var(--color-surface); border: 4px solid var(--color-ink); border-radius: var(--radius-card); padding: var(--space-20) var(--space-20) var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); scroll-margin-top: 64px; }
+.evidence__header { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+.evidence__back { display: none; }
+.evidence__title { display: flex; flex-direction: column; gap: var(--space-8); scroll-margin-top: 64px; }
+.evidence__eyebrow { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+.evidence__item { font-size: 22px; font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.evidence__verdict-text { font-size: 16px; }
+.market-prices { display: flex; flex-direction: column; gap: var(--space-8); }
+.market-prices__list { list-style: none; padding: 0; border-top: 2px solid var(--color-ink); }
+.market-prices__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-12); padding: var(--space-10) 0; border-bottom: 2px solid var(--color-line); }
+.market-prices__product { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; }
+.market-prices__supplier { font-size: 15px; font-weight: 800; }
+.market-prices__detail { font-size: 14px; line-height: 1.4; color: var(--color-ink-muted); }
+.market-prices__sku { display: block; font-size: 12px; }
+.market-prices__figures { flex: none; display: flex; align-items: center; gap: var(--space-8); }
+.market-prices__price { font-size: 15px; font-weight: 600; }
+.market-prices__row.is-muted .market-prices__supplier { color: var(--color-ink-muted); }
+.market-prices__row.is-excluded .market-prices__price { text-decoration: line-through; color: var(--color-ink-muted); }
+.market-prices__excluded { flex-basis: 100%; font-size: 14px; color: var(--color-status-amber-fg); font-weight: 600; }
+.match-tag { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px var(--space-6); border-radius: 4px; border: 1px solid var(--color-ink-muted); color: var(--color-ink-muted); }
+.match-tag[data-match="exact"] { border-color: var(--color-accent-green); color: var(--color-accent-green); }
+.evidence-figures { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6) var(--space-12); font-size: 15px; }
+.evidence-figures dt { color: var(--color-ink-muted); }
+.evidence-figures dd { text-align: right; font-weight: 600; }
+.evidence-figures .is-bid { color: var(--color-ink); font-weight: 800; }
+.evidence__verdict { padding: var(--space-12) var(--space-14); background: var(--color-dark-band); color: var(--color-on-dark); border-radius: var(--radius-control); font-size: 16px; line-height: 1.4; }
+.evidence__verdict strong { font-family: var(--font-ui); font-weight: 900; }
+.evidence__actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+.evidence__exclude-link { min-height: 44px; font-size: 14px; font-weight: 600; }
+.exclude-form { align-self: stretch; border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: var(--space-16); background: var(--color-surface-subtle); display: flex; flex-direction: column; gap: var(--space-8); }
+.exclude-form__choices { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.exclude-form__choices .checkbox-row { font-size: 14px; }
+
+/* ---------- Agent panel (hosts the runtime slots; shown on progress and results) ---------- */
+.agent-panel {
+  flex: 1 1 360px; max-width: 460px; min-width: 0; background: var(--color-surface); border: 2px solid var(--color-ink); border-radius: var(--radius-card);
+  display: flex; flex-direction: column;
+  /* Chat bubbles: user = ink, agent = subtle (DESIGN.md "Chat panel"). */
+  --ns-primary: var(--color-ink);
+  --ns-accent: var(--color-ink);
+  --ns-user-bg: var(--color-ink);
+  --ns-user-fg: var(--color-on-dark);
+  --ns-msgbg: var(--color-surface-subtle);
+}
+.agent-panel__head { padding: var(--space-14) var(--space-16); border-bottom: 1px solid var(--color-line); display: flex; align-items: center; gap: var(--space-10); }
+.agent-panel__head .status-dot { width: 10px; height: 10px; }
+.agent-panel__titles { flex: 1; min-width: 0; }
+.agent-panel__title { font-size: 16px; font-weight: 800; }
+.agent-panel__subtitle, .agent-panel__state { font-size: 13px; color: var(--color-ink-subtle); }
+.agent-panel__chat-label { display: block; padding: var(--space-12) var(--space-16) 0; font-size: 13px; color: var(--color-ink-subtle); font-weight: 600; }
+.agent-panel [data-ns-slot="chat"] { padding: var(--space-8) var(--space-16) var(--space-16); }
+.agent-panel [data-ns-slot="header"] { padding: 0 var(--space-16); }
+.agent-panel__agents { border-top: 1px solid var(--color-line); }
+.agent-panel__agents > summary { padding: var(--space-12) var(--space-16); cursor: pointer; font-size: 14px; font-weight: 600; min-height: 44px; }
+.agent-panel__agents [data-ns-slot="agents"] { padding: 0 var(--space-16) var(--space-16); }
+
+/* In the results aside: compact "Ask about this bid" (v2-03). */
+.results-aside .agent-panel { flex: none; max-width: none; }
+.results-aside .agent-panel__head { border-bottom: 0; padding: var(--space-16) var(--space-20) 0; }
+.results-aside .agent-panel__title { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+.results-aside .agent-panel__subtitle { display: none; }
+/* Visual order: the "Ask about this bid" heading (results.js), then the agent line. The heading
+   also names the chat box here (results.js), so index.html's label is not repeated. */
+.chat-heading, .chat-suggestions { display: none; }
+.results-aside .chat-heading { display: block; order: -2; padding: var(--space-16) var(--space-20) 0; font-size: 18px; font-weight: 900; line-height: 1.3; }
+.results-aside .agent-panel__head { order: -1; padding-top: var(--space-4); }
+.results-aside .agent-panel__chat-label { display: none; }
+.results-aside .agent-panel [data-ns-slot="header"] { padding: 0 var(--space-20); }
+.results-aside .agent-panel [data-ns-slot="chat"] { padding: var(--space-12) var(--space-20) var(--space-16); }
+.results-aside .agent-panel .ns-title, .results-aside .agent-panel .ns-breadcrumb { display: none; }
+.results-aside .agent-panel .ns-chat,
+.results-aside .agent-panel [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
+.results-aside .agent-panel .ns-msgs { max-height: 300px; }
+.results-aside .agent-panel__agents > summary { padding: var(--space-12) var(--space-20); }
+/* Under the conversation, just above the chat box (results.js). */
+.results-aside .chat-suggestions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-bottom: var(--space-12); }
+.chat-suggestion {
+  /* Outlined pills, so they never read as agent bubbles just above them. */
+  min-height: 40px; padding: 0 var(--space-14); background: var(--color-surface); color: var(--color-ink);
+  border: 2px solid var(--color-ink); border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.chat-suggestion:hover { background: var(--color-surface-subtle); }
+
+/* Runtime components restyled to the tokens (runtime/ui.js class names). */
+.app-layout .ns-header { border-bottom: 0; padding: var(--space-8) 0 0; flex-wrap: wrap; gap: var(--space-8); }
+.app-layout .ns-title { font-size: 13px; font-weight: 600; color: var(--color-ink-subtle); }
+.app-layout .ns-breadcrumb { font-family: var(--font-number); color: var(--color-ink-subtle); }
+/* Technical bits visitors do not need: the runtime's Developer toggle (the trace still opens with ?dev=1)
+   and its neutral "awaiting verification" badge. Error, mock and "real LLM" badges stay visible. */
+.app-layout .ns-devtoggle, .app-layout .ns-llmbadge.pending { display: none; }
+.app-layout .ns-chat { border: 0; border-radius: 0; min-height: 320px; overflow: visible; }
+.app-layout .ns-composed-app [data-ns-slot="chat"] > .ns-chat, .app-layout[data-ns-layout="composed"] [data-ns-slot="chat"] > .ns-chat { min-height: 320px; }
+.app-layout .ns-msgs { padding: 0 0 var(--space-12); font-size: 14px; line-height: 1.5; }
+.app-layout .ns-msg { padding: var(--space-8) var(--space-12); }
+.app-layout .ns-msg.user { border-radius: var(--radius-card) var(--radius-card) 2px var(--radius-card); }
+.app-layout .ns-msg.bot { border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 2px; }
+/* The runtime truncates its status line to one line; ours wraps (worded by shell.js). */
+.app-layout .ns-turn-status-text { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+/* js/agent/download-claim.js: under an agent reply that claims a download that never started. */
+.app-layout .chat-download-notice { align-self: flex-start; max-width: 85%; }
+.app-layout .ns-inputbar { padding: 0; border-top: 0; }
+/* The input takes the full row so the runtime's longer "Add guidance while the agents work…"
+   placeholder fits; its buttons sit on the row below. */
+.app-layout .ns-inputbar input { flex-basis: 100%; min-height: 48px; font-size: 16px; padding: 0 var(--space-12); border: 2px solid var(--color-ink); border-radius: var(--radius-control); background: var(--color-surface); text-overflow: ellipsis; }
+.app-layout .ns-inputbar input::placeholder { font-size: 15px; }
+.app-layout .ns-inputbar button { min-height: 48px; border-radius: var(--radius-control); font-weight: 800; }
+.app-layout .ns-inputbar #ns-send { background: var(--color-dark-band); color: var(--color-on-dark); }
+.app-layout .ns-inputbar #ns-newchat { color: var(--color-ink-muted) !important; border-color: var(--color-line-strong) !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  body[data-active-view="results"] .run-status { margin-inline: var(--space-16); }
+  body[data-active-view="results"] .run-status__actions { margin-inline: var(--space-16); }
+  .results-strip, .results-band { padding-left: var(--space-16); padding-right: var(--space-16); }
+  .results-strip__inner { gap: 0 var(--space-16); }
+  .results-strip__fingerprint { margin-left: 0; }
+  .results-content { padding: var(--space-24) var(--space-16) var(--space-32); }
+  .agent-panel { max-width: none; }
+}
+/* Phones: one stacked card per line (item, bid price, rating); tapping opens its evidence. */
+@media (max-width: 699px) {
+  /* The wrapped strip would cover a sixth of a phone screen; it scrolls away here. */
+  .results-strip { position: static; }
+  html:has(body[data-active-view="results"]) { scroll-padding-top: 0; }
+  .evidence, .evidence__title { scroll-margin-top: var(--space-16); }
+  .line-table-frame { border: 0; border-radius: 0; overflow: visible; }
+  .line-table, .line-table tbody { display: block; }
+  .line-table thead { display: none; }
+  .line-table tbody tr {
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6) var(--space-12); align-items: center;
+    margin-bottom: var(--space-10); padding: var(--space-12) var(--space-14); border: 2px solid var(--color-ink); border-radius: var(--radius-card);
+  }
+  .line-table tbody tr.is-selected { outline: 3px solid var(--color-ink); outline-offset: 0; background: var(--color-line-faint); }
+  .line-table tbody th, .line-table td { display: block; padding: 0; border: 0; background: none !important; text-align: left !important; }
+  .line-table__number { grid-column: 1 / -1; width: auto; font-size: 12px; color: var(--color-ink-muted); }
+  .line-table__item { grid-column: 1 / -1; }
+  .line-table__qty, .line-table__range, .line-table__above { display: none !important; }
+  .line-table__card-label { display: inline; font-family: var(--font-ui); font-weight: 400; color: var(--color-ink-muted); }
+  .line-table__number .line-table__card-label { font-family: var(--font-number); }
+  .line-button { font-size: 16px; font-weight: 800; }
+  /* A long bid price wraps its label instead of running into the rating chip. */
+  .line-table td.line-table__bid { white-space: normal; }
+  /* The evidence sits below every line card: a way back to the card. */
+  .evidence__back { display: inline-flex; align-items: center; gap: var(--space-6); min-height: 44px; font-size: 15px; font-weight: 600; }
+  /* The whole card is the button's hit area. */
+  .line-button::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+}

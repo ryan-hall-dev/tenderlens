@@ -32,8 +32,9 @@ const SCROLL_SETTLE_TIMEOUT_MILLISECONDS = 4_000;
 function installDemoOverlays() {
   if (window.top !== window) return;
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-  const PRIMARY_COLOUR = "#1D4E89";
-  const INK_COLOUR = "#16191D";
+  // DESIGN.md v2: gold marks the action, with an ink edge so it reads on the dark band and on white.
+  const HIGHLIGHT_COLOUR = "#F4C20D";
+  const INK_COLOUR = "#111311";
   /** @type {HTMLDivElement | null} */
   let overlayLayer = null;
   /** @type {HTMLDivElement | null} */
@@ -104,7 +105,8 @@ function installDemoOverlays() {
         width: "52px",
         height: "52px",
         borderRadius: "50%",
-        border: `4px solid ${PRIMARY_COLOUR}`,
+        border: `4px solid ${HIGHLIGHT_COLOUR}`,
+        outline: `2px solid ${INK_COLOUR}`,
         boxSizing: "border-box",
       });
       ensureOverlayLayer().insertBefore(ripple, cursor);
@@ -124,10 +126,10 @@ function installDemoOverlays() {
         top: `${rectangle.y - padding}px`,
         width: `${rectangle.width + padding * 2}px`,
         height: `${rectangle.height + padding * 2}px`,
-        border: `4px solid ${PRIMARY_COLOUR}`,
+        border: `4px solid ${HIGHLIGHT_COLOUR}`,
         borderRadius: "10px",
         boxSizing: "border-box",
-        boxShadow: dimOthers ? "0 0 0 6px rgba(29,78,137,0.22), 0 0 0 200vmax rgba(22,25,29,0.30)" : "0 0 0 6px rgba(29,78,137,0.22)",
+        boxShadow: dimOthers ? `0 0 0 3px ${INK_COLOUR}, 0 0 0 200vmax rgba(17,19,17,0.32)` : `0 0 0 3px ${INK_COLOUR}`,
       });
       ensureOverlayLayer().insertBefore(ring, cursorElement?.isConnected ? cursorElement : null);
       ring.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "scale(1)" }], { duration: 380, easing: "ease-out" });

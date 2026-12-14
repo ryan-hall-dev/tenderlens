@@ -1,13 +1,17 @@
 // @ts-check
 // Records the TenderLens demo video, ready for a voiceover: 1920×1080, 30 fps, H.264, no audio.
 //
-// Usage: npm run record:video [-- --environment production]
-//   Default environment: staging. Each run makes real model calls (a few cents).
+// Usage: npm run record:video [-- --environment local|staging|production]
+//   Default environment: staging. Staging and production make real model calls (a few cents).
+//   local is a dry run against the local stack with the scripted model router (no model
+//   calls): start it as tests/e2e does (playwright.config.js webServer: the router on 8790,
+//   tests/e2e/support/start-worker.mjs, `npm run build:local && node scripts/serve-all.mjs local`).
 //
 // Output (dist/video/, gitignored):
-//   tenderlens-demo.mp4  the video: opening cards, then the app with a cursor, highlight rings,
-//                        zooms and numbered captions; waits (price check, draft, conformance)
-//                        are cut out
+//   tenderlens-demo.mp4  the video in chapters: the opening headlines (01), chapter cards and the
+//                        agent diagram (docs/submission/video-chapters), the app with a cursor,
+//                        highlight rings, zooms and chapter-numbered captions, then the recap;
+//                        waits (price check, draft, conformance, page switches) are cut out
 //   cue-sheet.md         when to say each narration line, with the on-screen caption
 //   run-figures.json     the figures the run showed, compared with the numbers in the script
 //
@@ -37,7 +41,7 @@ import {
   writeCueSheet,
 } from "./demo-video/video-assembler.mjs";
 
-const RECORDABLE_ENVIRONMENT_NAMES = ["staging", "production"];
+const RECORDABLE_ENVIRONMENT_NAMES = ["local", "staging", "production"];
 const DEFAULT_ENVIRONMENT_NAME = "staging";
 const USAGE = `Usage: node scripts/record-demo-video.mjs [--environment ${RECORDABLE_ENVIRONMENT_NAMES.join("|")}]`;
 const VIDEO_FRAME_SIZE = { width: 1920, height: 1080 };
@@ -45,6 +49,12 @@ const TARGET_MAXIMUM_VIDEO_SECONDS = 115;
 const OUTPUT_DIRECTORY = path.join(REPOSITORY_ROOT, "dist", "video");
 const WORK_DIRECTORY = path.join(OUTPUT_DIRECTORY, "work");
 const FRAMES_DIRECTORY = path.join(WORK_DIRECTORY, "frames");
+/**
+ * The scripted router answers at once, so on local the progress screen would only flash. Its
+ * bid checker's last price-check step is held back this long, as a real model takes a while.
+ */
+const LOCAL_SCRIPTED_ROUTER_FOLLOW_UP_DELAY_MILLISECONDS = 6_000;
+const ROUTER_CONTROL_TIMEOUT_MILLISECONDS = 5_000;
 
 /** @param {string[]} commandLineArguments */
 function parseCommandLine(commandLineArguments) {
@@ -69,7 +79,7 @@ function parseCommandLine(commandLineArguments) {
  * @param {{siteOrigin: string, checkRecordPath: string}} options
  */
 async function filmDemo({ siteOrigin, checkRecordPath }) {
-  // Lets the opening page (file://) load its fonts from the repository's sites folder.
+  // Lets the opening and chapter pages (file://) load their fonts from the repository's sites folder.
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const timeline = new Timeline();
   const recorder = new ScreencastRecorder(FRAMES_DIRECTORY);
@@ -88,16 +98,43 @@ async function filmDemo({ siteOrigin, checkRecordPath }) {
   }
 }
 
+/**
+ * Sets the local scripted router's price-check delay (tests/mock-router/scripted-router.mjs,
+ * POST /mock-router/control); null clears it. Fails fast if the router is not running.
+ * @param {string} byokRouterBaseUrl e.g. http://localhost:8790/v1
+ * @param {number | null} delayMilliseconds
+ */
+async function setScriptedRouterDelay(byokRouterBaseUrl, delayMilliseconds) {
+  const controlUrl = new URL("/mock-router/control", byokRouterBaseUrl);
+  let response;
+  try {
+    response = await fetch(controlUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ delayPriceCheckFollowUpRepliesMilliseconds: delayMilliseconds }),
+      signal: AbortSignal.timeout(ROUTER_CONTROL_TIMEOUT_MILLISECONDS),
+    });
+  } catch (error) {
+    throw new Error(`The local scripted router is not reachable at ${controlUrl.origin}; start the local stack first (see the usage at the top of this file).`, { cause: error });
+  }
+  if (!response.ok) throw new Error(`The local scripted router refused the control request (HTTP ${response.status}).`);
+}
+
 async function main() {
   const { environmentName } = parseCommandLine(process.argv.slice(2));
   const { settings } = await loadEnvironmentConfiguration(environmentName);
   const siteOrigin = settings.siteOrigins.tenderlens;
+  const isLocalDryRun = environmentName === "local";
   rmSync(WORK_DIRECTORY, { recursive: true, force: true });
   mkdirSync(FRAMES_DIRECTORY, { recursive: true });
   const checkRecordPath = path.join(WORK_DIRECTORY, "check-record.json");
 
-  console.log(`Recording the TenderLens demo on ${environmentName} (${siteOrigin}). This takes about 3 minutes.`);
-  const { browser, timeline, frames, figures } = await filmDemo({ siteOrigin, checkRecordPath });
+  console.log(`Recording the TenderLens demo on ${environmentName} (${siteOrigin})${isLocalDryRun ? ", a dry run with the scripted router" : ""}. This takes about 3 minutes.`);
+  if (isLocalDryRun) await setScriptedRouterDelay(settings.byokRouterBaseUrl, LOCAL_SCRIPTED_ROUTER_FOLLOW_UP_DELAY_MILLISECONDS);
+  const filmed = await filmDemo({ siteOrigin, checkRecordPath }).finally(async () => {
+    if (isLocalDryRun) await setScriptedRouterDelay(settings.byokRouterBaseUrl, null);
+  });
+  const { browser, timeline, frames, figures } = filmed;
   try {
     const runFiguresPath = path.join(OUTPUT_DIRECTORY, "run-figures.json");
     writeFileSync(runFiguresPath, `${JSON.stringify({ environmentName, siteOrigin, ...figures }, null, 2)}\n`);

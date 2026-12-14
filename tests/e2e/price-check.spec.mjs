@@ -7,13 +7,13 @@
 
 import { computeFingerprint } from "../../sites/tenderlens/js/fingerprint.js";
 import { EXPECTED_BID_A, EXPECTED_BID_B, expect, readRouterRecords, test } from "./support/fixtures.mjs";
-import { chooseSampleBid, formatRand, goldenView, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck } from "./support/tenderlens.mjs";
+import { loadBid, formatRand, goldenView, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck } from "./support/tenderlens.mjs";
 import { readDefaultModelFromWranglerConfig } from "../mock-router/scripted-router.mjs";
 import { SUPPLIER_REQUEST_PLACEHOLDER } from "../../sites/tenderlens/js/agent/request-placeholder.js";
 
 test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   const { outcome, cards } = await runPriceCheck(page);
   expect(outcome).toBe("done");
   expect(cards.map((card) => card.supplierName)).toEqual(MARKET_SUPPLIER_NAMES);
@@ -30,7 +30,7 @@ test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) =
   const resultsView = page.locator("#view-results");
   await expect(resultsView).toBeVisible();
   await expect(resultsView.locator(".results-band__figure")).toHaveText(formatRand(EXPECTED_BID_B.totals.bidTotalCents));
-  await expect(resultsView.locator(".amount-card__value")).toHaveText(formatRand(EXPECTED_BID_B.totals.amountAboveCents));
+  await expect(resultsView.locator(".results-band__amount-above")).toHaveText(formatRand(EXPECTED_BID_B.totals.amountAboveCents));
   await expect(resultsView.locator(".line-table tbody tr")).toHaveCount(EXPECTED_BID_B.lines.length);
   // After a model reply the chat's model badge leaves the hidden pending state and is shown.
   await expect(page.locator("#agent-app .ns-llmbadge")).toBeVisible();
@@ -43,15 +43,16 @@ test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) =
   expect(nodeFingerprint).toEqual(state.fingerprint);
   await expect(resultsView.locator(".fingerprint")).toHaveText(state.fingerprint.shortCode);
 
-  // Evidence panel for line 1: every market supplier's product and delivered price.
+  // Evidence panel for line 1: every market supplier's product, match tag and delivered price.
   await resultsView.locator('button[data-line="1"]').click();
   const evidencePanel = page.locator("#evidence-panel");
   await expect(evidencePanel.locator("h2")).toContainText("Evidence · Line 1");
   const expectedLineOne = EXPECTED_BID_B.lines[0];
   for (const comparable of expectedLineOne.comparables) {
-    const row = evidencePanel.locator("tr", { hasText: comparable.sku });
+    const row = evidencePanel.locator(".market-prices__row", { hasText: comparable.sku });
     await expect(row).toContainText(comparable.productName);
     await expect(row).toContainText(formatRand(comparable.deliveredInclVatCents));
+    await expect(row.locator(".match-tag")).toHaveText(comparable.match === "exact" ? "Exact" : "Close");
   }
   await expect(evidencePanel).toContainText(formatRand(expectedLineOne.bottomCents));
   await expect(evidencePanel).toContainText(formatRand(expectedLineOne.topCents));
@@ -84,7 +85,7 @@ test("Bid B: golden results, evidence panel and fingerprint", async ({ page }) =
 
 test("Bid A: golden results, every rated line within range", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-a");
+  await loadBid(page, "bid-a");
   const { outcome } = await runPriceCheck(page);
   expect(outcome).toBe("done");
   const state = await readState(page);
@@ -99,7 +100,7 @@ test("Bid A: golden results, every rated line within range", async ({ page }) =>
 
 test("permission cards show the exact request, never the bidder, bid prices or tender number", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   const { cards } = await runPriceCheck(page);
   const state = await readState(page);
   expect(cards).toHaveLength(4);

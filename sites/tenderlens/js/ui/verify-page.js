@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * Screen 8 "Verify a report" (DESIGN.md screen 8, docs/design/screens/Verify.dc.html), the
- * script of verify.html. Everything happens in the browser: the fingerprint (short code or
- * full hash), the check record (.json) and the optional original bid CSV go to
- * fingerprint.js `verify()`; nothing is uploaded.
+ * "Verify a report", the script of verify.html (v2 look: DESIGN.md, no separate mock-up).
+ * Everything happens in the browser: the fingerprint (short code or full hash), the check
+ * record (.json) and the optional original bid file (CSV or .xlsx) go to fingerprint.js
+ * `verify()`; nothing is uploaded.
  *
  * - "Matches": the record is the one the fingerprint was made from, so its recorded
  *   settings changes, exclusions and declines are shown as fact.
@@ -50,7 +50,7 @@ const LINE_FIELD_LABELS = /** @type {Record<string, string>} */ ({
 });
 
 /**
- * Parses the original bid CSV for diffWithBidFile; a file that doesn't parse is an error
+ * Parses the original bid file (CSV or .xlsx) for diffWithBidFile; a file that doesn't parse is an error
  * with the parser's row-numbered messages (they never repeat cell values).
  * @param {string} fileName
  * @returns {(bidFileBytes: Uint8Array) => { lines: import("../fingerprint.js").ScheduleLine[] }}
@@ -267,7 +267,7 @@ async function readVerifyInputs({ fingerprintInput, recordInput, bidInput }) {
   }
   const bidFile = bidInput.files?.[0] ?? null;
   if (bidFile && bidFile.size > MAXIMUM_BID_FILE_BYTES) {
-    return { problem: `The bid file is larger than ${MAXIMUM_BID_FILE_BYTES / (1024 * 1024)} MB. Choose the original pricing schedule CSV.`, invalidInput: bidInput };
+    return { problem: `The bid file is larger than ${MAXIMUM_BID_FILE_BYTES / (1024 * 1024)} MB. Choose the original pricing schedule (CSV or Excel).`, invalidInput: bidInput };
   }
   const recordJsonText = await recordFile.text();
   const recordFileProblem = findCheckRecordFileProblem({ fileName: recordFile.name, recordText: recordJsonText });
@@ -303,51 +303,75 @@ function renderOutcome(result, recordJsonText, bidFileName) {
     const checkRecord = /** @type {Partial<CheckRecord>} */ (JSON.parse(recordJsonText));
     const recordedStatements = describeRecordedData(result.recordedData);
     return createElement("section", { className: "verify-outcome verify-outcome--match", attributes: { "aria-labelledby": "verify-outcome-heading" } }, [
-      createElement("div", { className: "verify-outcome__header" }, [
-        createIcon("tick", 24),
-        createElement("h2", { className: "verify-outcome__title", text: "Matches the fingerprint you entered", attributes: { id: "verify-outcome-heading", tabindex: "-1" } }),
+      renderOutcomeHeader({ iconName: "tick", title: "Matches the fingerprint you entered", detail: recomputed }),
+      createElement("div", { className: "verify-outcome__body" }, [
+        createElement("p", { className: "verify-outcome__text", text: "This check record is the one the fingerprint was made from." }),
+        createElement("dl", { className: "verify-record" }, [
+          renderRecordFact("Checked on", formatCreatedAt(asText(checkRecord.createdAt))),
+          renderRecordFact("Tender", asText(checkRecord.tender?.tenderNumber)),
+          renderRecordFact("Bidder", asText(checkRecord.tender?.bidderName)),
+          renderRecordFact("Bid file", `${asText(checkRecord.bidFile?.fileName)} · ${asList(checkRecord.scheduleLines).length} lines`),
+          renderRecordFact("Market supplier replies", String(asList(checkRecord.receipts).length)),
+        ]),
+        createElement("h3", { className: "verify-outcome__subtitle", text: "Recorded changes, exclusions and declines" }),
+        recordedStatements.length === 0
+          ? createElement("p", { className: "verify-outcome__text", text: "None: allowances at policy defaults, no market supplier excluded or declined, no matches excluded." })
+          : createElement("ul", { className: "verify-outcome__list" }, recordedStatements.map((statement) => createElement("li", { text: statement }))),
+        result.bidFileDiff ? renderBidFileComparison(result.bidFileDiff, bidFileName) : null,
+        shortCodeNotice,
       ]),
-      createElement("p", {
-        className: "verify-outcome__text",
-        text: `This check record is the one the fingerprint was made from: the check run on ${formatCreatedAt(asText(checkRecord.createdAt))}, tender ${asText(checkRecord.tender?.tenderNumber)}, bidder ${asText(checkRecord.tender?.bidderName)}, bid file ${asText(checkRecord.bidFile?.fileName)} (${asList(checkRecord.scheduleLines).length} lines), ${asList(checkRecord.receipts).length} market supplier replies recorded.`,
-      }),
-      createElement("h3", { className: "verify-outcome__subtitle", text: "Recorded changes, exclusions and declines" }),
-      recordedStatements.length === 0
-        ? createElement("p", { className: "verify-outcome__text", text: "None: allowances at policy defaults, no market supplier excluded or declined, no matches excluded." })
-        : createElement("ul", { className: "verify-outcome__list" }, recordedStatements.map((statement) => createElement("li", { text: statement }))),
-      result.bidFileDiff ? renderBidFileComparison(result.bidFileDiff, bidFileName) : null,
-      shortCodeNotice,
-      recomputed,
     ]);
   }
 
   const untrustedStatements = describeRecordedData(result.untrustedRecordedData);
   return createElement("section", { className: "verify-outcome verify-outcome--mismatch", attributes: { "aria-labelledby": "verify-outcome-heading" } }, [
-    createElement("div", { className: "verify-outcome__header" }, [
-      createIcon("octagon", 22),
-      createElement("h2", { className: "verify-outcome__title", text: "Does not match", attributes: { id: "verify-outcome-heading", tabindex: "-1" } }),
-    ]),
-    createElement("p", {
-      className: "verify-outcome__text",
-      text: "The check record you loaded doesn't give the fingerprint you entered. Either the record was changed after the check, it belongs to a different check, or the fingerprint was mistyped.",
-    }),
-    result.bidFileDiff
-      ? renderBidFileComparison(result.bidFileDiff, bidFileName)
-      : createElement("p", { className: "verify-outcome__text", text: "Add the original bid file (CSV) and verify again to see which lines and prices differ." }),
-    createElement("div", { className: "verify-untrusted" }, [
-      createElement("h3", { className: "verify-outcome__subtitle", text: "What the loaded record claims (not verified)" }),
+    renderOutcomeHeader({ iconName: "octagon", title: "Does not match", detail: null }),
+    createElement("div", { className: "verify-outcome__body" }, [
       createElement("p", {
-        className: "verify-untrusted__note",
-        text: "Because the fingerprint doesn't match, none of this can be trusted. It is shown only to help you find what changed.",
+        className: "verify-outcome__text",
+        text: "The check record you loaded doesn't give the fingerprint you entered. Either the record was changed after the check, it belongs to a different check, or the fingerprint was mistyped.",
       }),
-      untrustedStatements.length === 0
-        ? createElement("p", { className: "verify-untrusted__note", text: "The record claims no settings changes, exclusions or declines." })
-        : createElement("ul", { className: "verify-outcome__list" }, untrustedStatements.map((statement) => createElement("li", { text: `Claimed: ${statement}` }))),
+      result.bidFileDiff
+        ? renderBidFileComparison(result.bidFileDiff, bidFileName)
+        : createElement("p", { className: "verify-outcome__text", text: "Add the original bid file (CSV or Excel) and verify again to see which lines and prices differ." }),
+      createElement("div", { className: "verify-untrusted" }, [
+        createElement("h3", { className: "verify-outcome__subtitle", text: "What the loaded record claims (not verified)" }),
+        createElement("p", {
+          className: "verify-untrusted__note",
+          text: "Because the fingerprint doesn't match, none of this can be trusted. It is shown only to help you find what changed.",
+        }),
+        untrustedStatements.length === 0
+          ? createElement("p", { className: "verify-untrusted__note", text: "The record claims no settings changes, exclusions or declines." })
+          : createElement("ul", { className: "verify-outcome__list" }, untrustedStatements.map((statement) => createElement("li", { text: `Claimed: ${statement}` }))),
+      ]),
+      shortCodeNotice,
+      recomputed,
+      createElement("p", { className: "verify-outcome__next", text: "Re-run the check from the original bid file to see the unaltered result." }),
     ]),
-    shortCodeNotice,
-    recomputed,
-    createElement("p", { className: "verify-outcome__next", text: "Re-run the check from the original bid file to see the unaltered result." }),
   ]);
+}
+
+/**
+ * The outcome's coloured header band: icon, "Result" label and the focusable heading.
+ * @param {{ iconName: "tick" | "octagon", title: string, detail: HTMLElement | null }} header
+ */
+function renderOutcomeHeader({ iconName, title, detail }) {
+  return createElement("div", { className: "verify-outcome__header" }, [
+    createElement("span", { className: "verify-outcome__icon" }, [createIcon(iconName, 28)]),
+    createElement("div", { className: "verify-outcome__heading" }, [
+      createElement("p", { className: "verify-outcome__eyebrow", text: "Result" }),
+      createElement("h2", { className: "verify-outcome__title", text: title, attributes: { id: "verify-outcome-heading", tabindex: "-1" } }),
+      detail,
+    ]),
+  ]);
+}
+
+/**
+ * @param {string} label
+ * @param {string} value
+ */
+function renderRecordFact(label, value) {
+  return createElement("div", { className: "verify-record__fact" }, [createElement("dt", { text: label }), createElement("dd", { text: value })]);
 }
 
 /**

@@ -1,59 +1,70 @@
 // @ts-check
+/* global window -- used inside page.evaluate callbacks, which run in the browser */
 /**
- * First visit: "Start price check" stays disabled until every requirement is met, and a
- * broken pricing schedule shows line-numbered errors that never echo cell values.
+ * The first page, "Check a bid" (v2-01): the gold drop zone takes a CSV or .xlsx, the Excel and
+ * CSV templates download, "Try a sample bid →" and the four route steps; a broken file shows
+ * row-numbered errors under the zone that never echo cell values, and an old .xls is refused
+ * with a clear message. The page stays put until a file loads.
  */
 
 import { readFileSync } from "node:fs";
-import { EXPECTED_BID_B, expect, test } from "./support/fixtures.mjs";
-import { openTenderLens } from "./support/tenderlens.mjs";
+import { EXPECTED_BID_B, expect, TENDERLENS_ORIGIN, test } from "./support/fixtures.mjs";
+import { BID_B_CSV_PATH, openTenderLens } from "./support/tenderlens.mjs";
 
-const BID_B_CSV_TEXT = readFileSync(new URL("../../data/bids/bid_B_goldline.csv", import.meta.url), "utf8");
+const BID_B_CSV_TEXT = readFileSync(BID_B_CSV_PATH, "utf8");
+/** The agreed step copy (plan "say it once"), as [title, text]. */
+const ROUTE_STEPS = [
+  ["The bidder's price list.", "Upload it. The tender details are read from the file."],
+  ["Market suppliers quote.", "Each supplier's agent prices the same items."],
+  ["Fixed rules set a fair range.", "Sensible defaults you can adjust."],
+  ["Report and draft letter.", "Nothing is sent without your approval."],
+];
+/** The first bytes of an old binary Excel (OLE compound) file. */
+const OLE_SIGNATURE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]);
 
 /** @param {string} name @param {string} text */
 const csvFile = (name, text) => ({ name, mimeType: "text/csv", buffer: Buffer.from(text, "utf8") });
 
-test("first visit: start is gated on tender details, the schedule file and the signed-schedule tick", async ({ page }) => {
+test("first page: drop zone for CSV or Excel, both templates, the sample bid and the four route steps", async ({ page }) => {
   await openTenderLens(page);
   const view = page.locator("#view-first-visit");
   await expect(view).toBeVisible();
-  const startButton = page.locator("#first-visit-start-button");
-  const checklist = page.locator("#first-visit-start-checklist");
-  await expect(startButton).toBeDisabled();
-  for (const missing of ["Tender number", "Delivery town", "Bidder name", "Pricing schedule file", "Confirm it matches the signed schedule"]) {
-    await expect(checklist).toContainText(missing);
+  await expect(view.locator("h1")).toHaveText("Check the prices.Then decide.");
+  await expect(view.locator(".drop-zone")).toContainText("Drop the bidder's price list here");
+  await expect(page.locator("#first-visit-schedule-file")).toHaveAttribute("accept", ".csv,.xlsx");
+  await expect(page.locator("#first-visit-sample-button")).toHaveText("Try a sample bid →");
+  await expect(view.locator("#first-visit-schedule-errors")).toBeHidden();
+
+  // The Excel template is a real workbook (a zip), the CSV template is the CSV one.
+  const excelTemplateLink = view.getByRole("link", { name: "Download the Excel template" });
+  await expect(excelTemplateLink).toHaveAttribute("download", "pricing_schedule_template.xlsx");
+  const excelTemplate = await page.request.get(`${TENDERLENS_ORIGIN}/${await excelTemplateLink.getAttribute("href")}`);
+  expect(excelTemplate.status()).toBe(200);
+  expect((await excelTemplate.body()).subarray(0, 2).toString("latin1")).toBe("PK");
+  const csvTemplateLink = view.getByRole("link", { name: "CSV template" });
+  await expect(csvTemplateLink).toHaveAttribute("download", "pricing_schedule_template.csv");
+  const csvTemplate = await page.request.get(`${TENDERLENS_ORIGIN}/${await csvTemplateLink.getAttribute("href")}`);
+  expect(csvTemplate.status()).toBe(200);
+  expect(await csvTemplate.text()).toContain("line,description,quantity,unit,unit_price_incl_vat");
+
+  const steps = view.locator(".route__step");
+  await expect(steps).toHaveCount(ROUTE_STEPS.length);
+  for (const [stepIndex, [title, text]] of ROUTE_STEPS.entries()) {
+    await expect(steps.nth(stepIndex).locator(".route__title")).toHaveText(title);
+    await expect(steps.nth(stepIndex).locator(".route__text")).toHaveText(text);
   }
 
-  await view.getByLabel("Tender number").fill("TEST/SCM/2026/001");
-  await view.getByLabel("Delivery town").fill("Umzimvelo");
-  await view.getByLabel("Bidder name").fill("Test Bidder");
-  await expect(checklist).not.toContainText("Tender number");
-  await expect(checklist).not.toContainText("Bidder name");
-  await expect(startButton).toBeDisabled();
-
-  await page.locator("#first-visit-schedule-file").setInputFiles(csvFile("bid_B_goldline.csv", BID_B_CSV_TEXT));
-  await expect(page.locator("#first-visit-schedule-status")).toHaveText(`Loaded bid_B_goldline.csv · ${EXPECTED_BID_B.lines.length} lines`);
-  // The file's own tender details replace what was typed.
-  await expect(view.getByLabel("Tender number")).toHaveValue(EXPECTED_BID_B.tender.tenderNumber);
-  await expect(checklist).not.toContainText("Pricing schedule file");
-  await expect(checklist).toContainText("Confirm it matches the signed schedule");
-  await expect(startButton).toBeDisabled();
-
-  await view.getByLabel("I have checked that this file matches the bidder's signed pricing schedule").check();
-  await expect(startButton).toBeEnabled();
-  await expect(checklist).toBeHidden();
-
-  // Clearing a required field disables it again.
-  await view.getByLabel("Bidder name").fill("");
-  await expect(startButton).toBeDisabled();
-  await expect(checklist).toContainText("Bidder name");
+  // The shared top bar and footer.
+  await expect(page.locator(".app-header__nav").getByRole("link", { name: "How it works" })).toBeVisible();
+  await expect(page.locator(".app-header__nav").getByRole("link", { name: "Verify a report" })).toBeVisible();
+  await expect(page.locator("#ai-model-button")).toBeVisible();
+  await expect(page.locator(".app-footer")).toContainText("Decision support only. The committee decides.");
 });
 
-test("CSV errors: line-numbered, no cell values echoed, start stays disabled", async ({ page }) => {
+test("CSV errors: row-numbered, no cell values echoed, the first page stays", async ({ page }) => {
   await openTenderLens(page);
   const fileInput = page.locator("#first-visit-schedule-file");
   const errors = page.locator("#first-visit-schedule-errors");
-  const startButton = page.locator("#first-visit-start-button");
 
   const brokenCsvText = BID_B_CSV_TEXT
     .replace("2,\"Mop, cotton, 400 g, with handle\",80,each,89.50", "2,\"Mop, cotton, 400 g, with handle\",80,each,abc-price")
@@ -68,18 +79,42 @@ test("CSV errors: line-numbered, no cell values echoed, start stays disabled", a
   await expect(errorItems.nth(1)).toHaveText("Row 10: the quantity for line 3 is blank.");
   await expect(errors).not.toContainText("abc-price");
   await expect(errors).not.toContainText(EXPECTED_BID_B.tender.bidderName);
-  await expect(startButton).toBeDisabled();
-  await expect(page.locator("#first-visit-start-checklist")).toContainText("Pricing schedule file");
+  await expect(page.locator("#view-first-visit")).toBeVisible();
+  await expect(page.locator("#view-ready")).toBeHidden();
 
+  // One whole-file problem reads as a sentence, not a one-item list.
   await fileInput.setInputFiles(csvFile("empty.csv", ""));
-  await expect(errorItems).toHaveCount(1);
-  await expect(errorItems.first()).toHaveText("The file is empty. Upload the bidder's filled-in pricing schedule.");
+  await expect(errors.locator(".file-errors__heading")).toHaveText("empty.csv couldn't be loaded.");
+  await expect(errors.locator(".file-errors__message")).toHaveText("The file is empty. Upload the bidder's filled-in pricing schedule.");
+  await expect(errorItems).toHaveCount(0);
 
   await fileInput.setInputFiles(csvFile("no_header.csv", "tender_number,X\r\n1,Bucket,120,each,10.00"));
-  await expect(errorItems.first()).toContainText("Couldn't find the header row");
-  await expect(startButton).toBeDisabled();
+  await expect(errors).toContainText("Couldn't find the header row");
+  await expect(page.locator("#view-first-visit")).toBeVisible();
 
-  // A valid file clears the errors.
+  // A valid file goes on to "Ready to check".
   await fileInput.setInputFiles(csvFile("bid_B_goldline.csv", BID_B_CSV_TEXT));
+  await expect(page.locator("#view-ready")).toBeVisible();
   await expect(errors).toBeHidden();
+});
+
+test("an old Excel .xls is refused with a clear message, by name and by content", async ({ page }) => {
+  await openTenderLens(page);
+  const fileInput = page.locator("#first-visit-schedule-file");
+  const errors = page.locator("#first-visit-schedule-errors");
+  const expectedMessage =
+    'This is an old Excel .xls file, a password-protected workbook or an .xlsb file, which TenderLens can\'t read. In Excel choose File > Save As > "Excel Workbook (.xlsx)" or "CSV UTF-8 (Comma delimited)", then upload that file.';
+
+  await fileInput.setInputFiles({ name: "bid_B_goldline.xls", mimeType: "application/vnd.ms-excel", buffer: OLE_SIGNATURE });
+  await expect(errors.locator(".file-errors__heading")).toHaveText("bid_B_goldline.xls couldn't be loaded.");
+  await expect(errors.locator(".file-errors__message")).toHaveText(expectedMessage);
+  await expect(errors.locator("li")).toHaveCount(0);
+  await expect(page.locator("#view-ready")).toBeHidden();
+
+  // An .xls renamed to .csv is still recognised by its content.
+  await fileInput.setInputFiles({ name: "renamed.csv", mimeType: "text/csv", buffer: OLE_SIGNATURE });
+  await expect(errors.locator(".file-errors__heading")).toHaveText("renamed.csv couldn't be loaded.");
+  await expect(errors.locator(".file-errors__message")).toHaveText(expectedMessage);
+  await expect(page.locator("#view-first-visit")).toBeVisible();
+  expect(await page.evaluate(() => /** @type {any} */ (window).__tenderLens.store.getState().schedule)).toBeNull();
 });

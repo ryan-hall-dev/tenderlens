@@ -5,7 +5,7 @@
 //    frame shows the last screencast frame at or before its wall time.
 // 2. ffmpeg pass 1: frames → near-lossless base video (frame sizes can differ by a pixel while
 //    zoomed, so everything is scaled to 1920×1080 here).
-// 3. ffmpeg pass 2: caption bars (transparent PNGs rendered with Public Sans) faded in and out
+// 3. ffmpeg pass 2: caption bars (transparent PNGs rendered with Overpass) faded in and out
 //    over the base, encoded as H.264 yuv420p, CRF 18, no audio.
 
 import { spawnSync } from "node:child_process";
@@ -105,8 +105,8 @@ function escapeHtml(text) {
 }
 
 /**
- * One transparent 1920×1080 PNG per caption span, styled after DESIGN.md (ink bar, primary
- * number badge, Public Sans, dialog shadow).
+ * One transparent 1920×1080 PNG per caption span, styled after DESIGN.md v2 (dark band bar,
+ * gold chapter-number tile like the logo tile, Overpass and Overpass Mono, no shadow).
  * @param {import("playwright").Browser} browser
  * @param {CaptionSpan[]} spans
  * @param {string} outputDirectory
@@ -116,24 +116,26 @@ export async function renderCaptionImages(browser, spans, outputDirectory, frame
   const context = await browser.newContext({ viewport: frameSize, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const fontFaces = `
-    @font-face { font-family: "Public Sans"; font-weight: 600; src: url("${fontAsDataUrl("PublicSans-SemiBold.woff2")}") format("woff2"); }
-    @font-face { font-family: "Public Sans"; font-weight: 700; src: url("${fontAsDataUrl("PublicSans-Bold.woff2")}") format("woff2"); }`;
+    @font-face { font-family: "Overpass"; font-weight: 800; src: url("${fontAsDataUrl("Overpass-ExtraBold.woff2")}") format("woff2"); }
+    @font-face { font-family: "Overpass Mono"; font-weight: 600; src: url("${fontAsDataUrl("OverpassMono-SemiBold.woff2")}") format("woff2"); }`;
   /** @type {string[]} */
   const imagePaths = [];
   try {
     for (const [index, span] of spans.entries()) {
-      const numberBadge = span.captionNumber === null ? "" : `<span class="number">${span.captionNumber}</span>`;
+      const numberBadge = span.captionNumber === null ? "" : `<span class="number">${String(span.captionNumber).padStart(2, "0")}</span>`;
       await page.setContent(`<!DOCTYPE html><html><head><style>${fontFaces}
         html, body { margin: 0; background: transparent; }
         .bar { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px;
-          padding: 16px 30px 16px ${span.captionNumber === null ? 30 : 16}px; border-radius: 8px; white-space: nowrap;
-          background: rgba(22, 25, 29, 0.94); color: #FFFFFF; font: 600 34px/1.1 "Public Sans", sans-serif; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
-        .number { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 999px;
-          background: #1D4E89; font: 700 25px/1 "Public Sans", sans-serif; }
+          padding: 14px 32px 14px ${span.captionNumber === null ? 32 : 14}px; border-radius: 8px; white-space: nowrap;
+          background: rgba(22, 24, 26, 0.96); border: 2px solid #3D4440; color: #FFFFFF; font: 800 34px/1.1 "Overpass", sans-serif; }
+        .bar > span:last-child { padding-top: 4px; }
+        .number { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; padding-top: 3px; box-sizing: border-box;
+          border-radius: 6px; background: #F4C20D; color: #111311; font: 600 26px/1 "Overpass Mono", monospace; }
       </style></head><body><div class="bar">${numberBadge}<span>${escapeHtml(span.captionText)}</span></div></body></html>`);
-      await page.evaluate(() => document.fonts.ready);
-      const fontIsLoaded = await page.evaluate(() => document.fonts.check('600 34px "Public Sans"'));
-      if (!fontIsLoaded) throw new Error("Public Sans did not load for the caption images.");
+      // A caption without a number badge uses no mono text, so load both faces explicitly.
+      await page.evaluate(() => Promise.all([document.fonts.load('800 34px "Overpass"'), document.fonts.load('600 26px "Overpass Mono"')]));
+      const fontIsLoaded = await page.evaluate(() => document.fonts.check('800 34px "Overpass"') && document.fonts.check('600 26px "Overpass Mono"'));
+      if (!fontIsLoaded) throw new Error("Overpass did not load for the caption images.");
       const imagePath = path.join(outputDirectory, `caption-${String(index).padStart(2, "0")}.png`);
       await page.screenshot({ path: imagePath, omitBackground: true });
       imagePaths.push(imagePath);
@@ -217,7 +219,7 @@ export function writeCueSheet({ timeline, beatCaptions, totalVideoSeconds, envir
     "",
     `Recorded on ${environmentName}. Video length ${formatMinutesSeconds(totalVideoSeconds)} (${totalVideoSeconds.toFixed(1)} s), 1920×1080, 30 fps, no audio.`,
     "",
-    "Start each line at its time. Each beat is held about as long as the line takes at a calm pace (2.5 words a second), so there is a little room at the end of each one.",
+    "Start each line at its time, in your own voice. Each beat is held about as long as the line takes at a calm pace (2.5 words a second), so there is a little room at the end of each one. Chapter cards hold at least 1.5 s: read the title or leave them silent.",
     "In iMovie: drop tenderlens-demo.mp4 on the timeline, put the playhead on a start time, then record the voiceover line by line (Window → Record Voiceover).",
     "",
     "| Start | On-screen caption | Say |",

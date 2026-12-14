@@ -8,7 +8,7 @@
 //   every site:      shared/request-format.js                             → shared/   (cleared first)
 //   every supplier:  shared/quote-engine.js                               → shared/
 //                    data/catalogues/<siteId>.json                        → data/catalogue.json
-//   tenderlens:      data/bids/*.csv, data/template/*.csv                 → samples/  (cleared first)
+//   tenderlens:      data/bids/*.{csv,xlsx}, data/template/*.{csv,xlsx}   → samples/  (cleared first)
 // local: a missing site folder or source is skipped with a warning.
 // staging/production: anything missing is an error, so a deploy can never ship without it.
 // Always an error: a source that exists but is broken (empty, not a file, invalid JSON,
@@ -32,10 +32,12 @@ const RUNTIME_ENTRY_FILE_NAME = "index.js";
 const QUOTE_ENGINE_SOURCE = path.join(REPOSITORY_ROOT, "shared", "quote-engine.js");
 const REQUEST_FORMAT_SOURCE = path.join(REPOSITORY_ROOT, "shared", "request-format.js");
 const CATALOGUES_SOURCE_DIRECTORY = path.join(REPOSITORY_ROOT, "data", "catalogues");
-const SAMPLE_CSV_SOURCE_DIRECTORIES = [
+const SAMPLE_SOURCE_DIRECTORIES = [
   path.join(REPOSITORY_ROOT, "data", "bids"),
   path.join(REPOSITORY_ROOT, "data", "template"),
 ];
+/** Pricing schedules the page can load or offer for download: CSV files and Excel workbooks. */
+const SAMPLE_FILE_EXTENSIONS = [".csv", ".xlsx"];
 
 /** @param {string} absolutePath */
 function relativeToRepository(absolutePath) {
@@ -106,20 +108,22 @@ async function copyFrozenRuntime(siteDirectory) {
  * @param {string} siteDirectory
  * @param {boolean} isStrict
  */
-async function copySampleCsvFiles(siteDirectory, isStrict) {
+async function copySampleFiles(siteDirectory, isStrict) {
   const samplesDestination = path.join(siteDirectory, "samples");
   await clearGeneratedDirectory(samplesDestination);
-  for (const sampleSourceDirectory of SAMPLE_CSV_SOURCE_DIRECTORIES) {
+  for (const sampleSourceDirectory of SAMPLE_SOURCE_DIRECTORIES) {
     if (!(await pathExists(sampleSourceDirectory))) {
       reportMissing(`${relativeToRepository(sampleSourceDirectory)}/ does not exist yet; no samples copied from it.`, isStrict);
       continue;
     }
-    const csvFileNames = (await readdir(sampleSourceDirectory)).filter((fileName) => fileName.endsWith(".csv"));
-    if (csvFileNames.length === 0) {
+    const sampleFileNames = (await readdir(sampleSourceDirectory)).filter((fileName) =>
+      SAMPLE_FILE_EXTENSIONS.some((extension) => fileName.endsWith(extension)),
+    );
+    if (!sampleFileNames.some((fileName) => fileName.endsWith(".csv"))) {
       reportMissing(`${relativeToRepository(sampleSourceDirectory)}/ has no .csv files yet.`, isStrict);
     }
-    for (const csvFileName of csvFileNames) {
-      await copyFileIfPresent(path.join(sampleSourceDirectory, csvFileName), path.join(samplesDestination, csvFileName), isStrict);
+    for (const sampleFileName of sampleFileNames) {
+      await copyFileIfPresent(path.join(sampleSourceDirectory, sampleFileName), path.join(samplesDestination, sampleFileName), isStrict);
     }
   }
 }
@@ -145,7 +149,7 @@ async function copyAllAssets(environmentName) {
       await copyFileIfPresent(QUOTE_ENGINE_SOURCE, path.join(sharedDestination, "quote-engine.js"), isStrict);
       await copyFileIfPresent(path.join(CATALOGUES_SOURCE_DIRECTORY, `${site.siteId}.json`), path.join(siteDirectory, "data", "catalogue.json"), isStrict);
     } else {
-      await copySampleCsvFiles(siteDirectory, isStrict);
+      await copySampleFiles(siteDirectory, isStrict);
     }
   }
 }

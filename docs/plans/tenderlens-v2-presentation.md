@@ -1,5 +1,5 @@
 # TenderLens v2: presentation redesign for judging
-Status: planned
+Status: in-progress
 Branch: feature/tenderlens-v2-presentation (from feature/tenderlens-v1)
 
 ## Goal
@@ -129,12 +129,12 @@ Approved designs:
 
 ## Tasks
 ### Phase 1: Foundations (parallel)
-- [ ] 1.1 **Tokens and fonts.**
+- [x] 1.1 **Tokens and fonts.**
   - Add Overpass 400/600/800/900 and Overpass Mono 500/600 woff2 from the official release, plus the OFL text; update `fonts/README.md`.
   - Rewrite `css/tokens.css` with the v2 palette, status colours and `@font-face` for Overpass. Keep the Public Sans and Plex files.
   - Text contrast ≥ 4.5:1.
   - agent: implementer · files: `sites/tenderlens/fonts/*`, `sites/tenderlens/css/tokens.css`
-- [ ] 1.2 **Excel input and optional details.**
+- [x] 1.2 **Excel input and optional details.**
   - Vendor fflate as `js/vendor/fflate.js`, with LICENSE and VERSION notes; it must contain no `%%`.
   - Add `js/xlsx.js` (`readFirstSheetAsRows(bytes)`) per Decisions.
   - Refactor `js/csv.js` so the pipeline takes rows; detect xlsx (zip magic) and .xls (OLE magic, rejected); return `missingTenderFields` instead of failing.
@@ -146,13 +146,13 @@ Approved designs:
     - a table-only file reports its missing fields;
     - hostile fixtures: a lying size header, too many entries, too many rows, a formula without a value, a missing sheet, .xls.
   - agent: implementer · files: `sites/tenderlens/js/csv.js`, `sites/tenderlens/js/xlsx.js`, `sites/tenderlens/js/vendor/*`, `scripts/make-pricing-template-xlsx.mjs`, `scripts/copy-assets.mjs`, `eslint.config.js`, `jsconfig.json`, `data/template/*`, `tests/unit/csv.test.mjs`, `tests/unit/xlsx.test.mjs`, `tests/unit/fixtures/xlsx/*`
-- [ ] 1.3 **DESIGN.md v2.**
+- [x] 1.3 **DESIGN.md v2.**
   - Principles, tokens, type scale, components and screen links; the "say it once" copy rule.
   - Update the theme colour in the TenderLens agent manifest.
   - agent: general · files: `DESIGN.md`, `sites/tenderlens/agent-manifest.json`
 
 ### Phase 2: Shell, first page and Ready to check (parallel)
-- [ ] 2.1 **Shared chrome, CSS split and first page.**
+- [x] 2.1 **Shared chrome, CSS split and first page.**
   - The top bar and footer on `index.html`, `how-it-works.html`, `verify.html`, `404.html` and `conformance.html`.
   - In `index.html`: add `#view-ready`, remove `#view-check`, and link `progress.css`, `results.css` and `ready.css`. Split `app.css` per Decisions, verbatim.
   - In `shell.js`:
@@ -166,7 +166,7 @@ Approved designs:
     - the route steps with the agreed copy.
   - Chrome and first-page CSS.
   - agent: implementer · files: `sites/tenderlens/{index,how-it-works,verify,404,conformance}.html`, `sites/tenderlens/js/ui/shell.js`, `sites/tenderlens/js/ui/first-visit.js`, `sites/tenderlens/css/app.css`, new `sites/tenderlens/css/{progress,results}.css` (moved rules only), `sites/tenderlens/css/pages.css`
-- [ ] 2.2 **Ready to check view.**
+- [x] 2.2 **Ready to check view.**
   - `js/ui/ready-view.js` to v2-02, per the contract:
     - the read-from-file box (id `#ready-summary`);
     - inputs for missing details;
@@ -181,7 +181,7 @@ Approved designs:
   - agent: implementer · files: `sites/tenderlens/js/ui/ready-view.js`, `sites/tenderlens/js/ui/check.js`, `sites/tenderlens/js/ui/results.js` (that line only), `sites/tenderlens/css/ready.css` (new; 2.2 creates it, and 2.1 only adds the `<link>`), `tests/unit/state.test.mjs` (partial-tender commit case)
 
 ### Phase 3: Results and the remaining screens (parallel)
-- [ ] 3.1 **Results.**
+- [x] 3.1 **Results.**
   - `results.js` to v2-03:
     - the verdict band;
     - the sticky strip (z-index < 60);
@@ -191,17 +191,17 @@ Approved designs:
     - the rules link calls `openRulesEditor()`.
   - Restyle the chat panel (`.ns-*`) and add suggested-question buttons that fill `#ns-input`.
   - agent: implementer · files: `sites/tenderlens/js/ui/results.js`, `sites/tenderlens/css/results.css`
-- [ ] 3.2 **Progress, permission card, report and print.**
+- [x] 3.2 **Progress, permission card, report and print.**
   - Restyle these screens, keep the classes and `describeMarketSupplierStatus`, keep the privacy line on the permission card, and do the copy pass.
   - The report and letter become a sober document with clean print.
   - agent: implementer · files: `sites/tenderlens/js/ui/{progress,consent-card,report-view}.js`, `sites/tenderlens/css/{progress,report,print}.css`
-- [ ] 3.3 **Verify, How it works, conformance and 404.**
+- [x] 3.3 **Verify, How it works, conformance and 404.**
   - Restyle and do the copy pass; keep the verify-page exports.
   - How it works becomes the single home for the detail (what's shared, the rules maths).
   - agent: implementer · files: `sites/tenderlens/js/ui/verify-page.js`, page bodies of `verify.html`, `how-it-works.html` and `404.html`, `sites/tenderlens/css/pages.css`, `sites/tenderlens/conformance/conformance.css`, `sites/tenderlens/conformance/js/page.js` (styling hooks only)
 
 ### Phase 4: Tests and docs (parallel)
-- [ ] 4.1 **E2E and accessibility.**
+- [x] 4.1 **E2E and accessibility.**
   - Update `tests/e2e/support/tenderlens.mjs` and the specs; rewrite `first-visit.spec`.
   - New specs:
     - CSV upload with full details through to results;
@@ -215,12 +215,12 @@ Approved designs:
     - the rules changed from results recalculating.
   - Run axe AA on first-visit, ready, results (desktop and phone), report and verify.
   - agent: implementer · files: `tests/e2e/**`
-- [ ] 4.2 **Docs.**
+- [x] 4.2 **Docs.**
   - `README.md` (Excel input, new flow), `docs/submission/description.md`, `docs/conformance.md` (screen references).
   - agent: general · files: `README.md`, `docs/submission/description.md`, `docs/conformance.md`
 
 ### Phase 5: Demo video v2 (after 4.1 is green; the cut-line item if time runs short)
-- [ ] 5.1 **Recorder and video assets.**
+- [x] 5.1 **Recorder and video assets.**
   - Update `scripts/demo-video/*` for the new screens and ids.
   - Chapter title cards and an animated agent-diagram scene, as local self-playing HTML in `docs/submission/video-chapters/`.
   - Move the video opening and caption assembler to Overpass, then remove the Public Sans and Plex files and rules.
@@ -229,7 +229,7 @@ Approved designs:
   - agent: implementer · files: `scripts/demo-video/*`, `scripts/record-demo-video.mjs`, `docs/submission/video-chapters/*`, `docs/submission/video-opening/index.html`, `docs/submission/video-script.md`, `sites/tenderlens/fonts/{PublicSans,IBMPlexMono}*`, `sites/tenderlens/fonts/README.md`, `sites/tenderlens/css/tokens.css` (removing the old `@font-face` rules only)
 
 ### Phase 6: Verify and release (Claude, with Ryan's OKs)
-- [ ] 6.1 Run `/quality-check`: lint, typecheck, unit, agents, e2e, conformance, npm audit.
+- [x] 6.1 Run `/quality-check`: lint, typecheck, unit, agents, e2e, conformance, npm audit.
 - [ ] 6.2 Claude walks through it in the browser on desktop and phone: sample, CSV, Excel, a table-only file, results, evidence, exclude, rules change, report, verify, conformance. Screenshots go to Ryan for approval.
 - [ ] 6.3 Deploy to staging **(Ryan's OK)**: smoke test on laptop and phone, including an Excel upload, plus `check:conformance`.
 - [ ] 6.4 Deploy to production **(separate OK from Ryan)**: smoke test, retake the screenshots, record the video take on production.
@@ -248,3 +248,37 @@ Approved designs:
 - **Post-release verification:** the judge path on laptop and phone, an Excel upload, `check:conformance` 9/9 against production, and a spend check.
 
 ## Log
+- 2026-12-13 · Phase 1 done.
+  - 1.1: Overpass 3.0.5 (official release, OFL) self-hosted; v2 tokens, with all v1 token names kept. Overpass Mono ships 400/600 only.
+  - 1.2: fflate 0.8.4 vendored (hash-checked). xlsx.js reads the zip directory itself and decompresses parts with streaming Inflate up to the declared size (≤ 10 MB); a lying header is rejected. Excel raw numbers are normalised. csv.js runs on rows, tender fields are optional (`missingTenderFields`), and .xls is rejected. There's a static .xlsx template plus generator. The wording test skips vendor/ and the `Inflate` identifier.
+  - 1.3: DESIGN.md v2; manifest theme colour updated.
+  - Review: no security blockers. All should-fixes applied (number normalisation, stray-text reset, invalid char refs). The blocker (a table-only upload throws in setTender) is fixed by 2.2.
+  - Checks: unit 430/430, agents 68/68, lint and typecheck pass.
+- 2026-12-14 · Phase 2 done.
+  - 2.1: shared top bar and footer on all 5 pages; v2-01 first page (drop zone with drag-and-drop, Excel and CSV template links, sample); app.css split into progress.css and results.css; gold `.button--primary`; ink + gold focus ring.
+  - 2.2: Ready to check view. The file load fills drafts only, and the tender is stored only from Check prices. Missing-detail inputs, supplier reasons, the inline rules row, the signed tick box (uploads only); `openRulesEditor` from results, with Back to results gated on valid drafts.
+  - Review: no blockers. Should-fixes applied (stale drafts on Back, file input reset, label-in-name, tender commit only on start, shared `.fingerprint`, drops outside the zone).
+  - Checks: unit 439/439, lint and typecheck clean.
+- 2026-12-14 · Phase 3 + 4.2 done.
+  - 3.1: results v2: verdict band, sticky strip with Change rules, filter chips, lines table with phone cards below 700px, evidence panel (Exact/Close tags, Exclude a match), chat moved into the results aside with suggested questions.
+  - 3.2: dark progress band, permission card, sober report with one gold action, print styles for results and report.
+  - 3.3: Verify (CSV or Excel), How it works (the one home for detail), conformance and 404 in the v2 style.
+  - 4.2: README and the Devpost description updated for v2.
+  - Review: no blockers. Should-fixes applied:
+    - a polite status announcer for hidden run-status messages, with unit tests;
+    - scroll-padding so the sticky strip doesn't hide focus;
+    - chat scroll kept;
+    - suggested questions send straight away and never overwrite typed text;
+    - results print black on white;
+    - accessibility labels.
+  - Confirmed: only one gold button is active on conformance.
+  - Checks: unit 441/441, lint and typecheck clean, `check:conformance` 9/9, and Playwright on results at 1440 and 390.
+- 2026-12-14 · Phase 4 done (4.1).
+  - E2E updated for the v2 flow, plus new specs for CSV and Excel uploads, a table-only file, .xls rejection, "Wrong file", unticked-supplier reasons, the signed tick box, phone cards with exclude, and rule changes. axe now fails on any WCAG 2.1 A/AA violation across first-visit, Ready, the permission card, results (1440 and 390), report, verify and how-it-works.
+  - Checks: `npm run test:e2e` 43/43, twice in a row. No app bugs found.
+  - Open point for the 6.2 walkthrough: on a 390 px phone, "Try a sample bid" sits below the first screen.
+- 2026-12-14 · Phases 5 and 6.1–6.2 done.
+  - 5.1: recorder v2 (local dry run 1:53.8), chapter cards and agent diagram page, opening and assembler on Overpass, old fonts removed, video-script rewritten.
+  - 6.1: lint, typecheck, unit 443/443, agents 68/68, conformance, e2e 43/43, npm audit 0 vulnerabilities.
+  - 6.2: browser walkthrough at 1440 and 390 found 20 defects; 18 fixed, 2 partly fixed (chat greeting and status spinner live in the vendored runtime and agent manifest), plus phone polish (permission card order, annex fade, chat input).
+  - Open: tab title in the rules state; 6.3 staging and 6.4 production wait for Ryan's OKs.

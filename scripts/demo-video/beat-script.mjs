@@ -1,10 +1,14 @@
 // @ts-check
 // What each beat of the demo video says and shows, from docs/submission/video-script.md
-// (Beats table). Each beat is held on screen about as long as its line takes to say, so the
-// user's voiceover fits without editing the video.
+// (Beats table). Each beat is held on screen about as long as its line takes to say, so Ryan's
+// own voiceover fits without editing the video. The video runs in chapters: 01 the problem
+// (the opening), 02 how it works (agent diagram), 03 check a bid, 04 evidence and report,
+// 05 verify, then a recap. A caption's number is its chapter's number.
 
 const WORDS_SPOKEN_PER_SECOND = 2.5;
 const BREATH_SECONDS_PER_BEAT = 0.6;
+/** A chapter title card stays up at least this long, however short its line. */
+const CHAPTER_CARD_MINIMUM_SECONDS = 1.5;
 
 /** @typedef {{beatId: string, narration: string, captionText: string | null, captionNumber: number | null, holdSeconds: number}} Beat */
 
@@ -27,6 +31,17 @@ function defineBeat(beatId, captionText, captionNumber, narration) {
   return { beatId, narration, captionText, captionNumber, holdSeconds: holdSecondsForNarration(narration) };
 }
 
+/**
+ * A chapter title card (docs/submission/video-chapters, scene `chapter-<…>`): no caption; the
+ * line is the chapter's title, which Ryan may read or leave silent.
+ * @param {string} sceneId
+ * @param {string} narration
+ * @returns {Beat}
+ */
+function defineChapterCard(sceneId, narration) {
+  return { beatId: sceneId, narration, captionText: null, captionNumber: null, holdSeconds: Math.max(CHAPTER_CARD_MINIMUM_SECONDS, holdSecondsForNarration(narration)) };
+}
+
 export const BEATS = {
   opening: defineBeat(
     "opening",
@@ -36,47 +51,53 @@ export const BEATS = {
   ),
   home: defineBeat(
     "home",
-    null,
-    null,
-    "Bid committees see every price, but have no quick way to test it against the market. TenderLens does that, before the contract is signed.",
+    "Your bid file: CSV or Excel",
+    1,
+    "Bid committees see every price, but can't test it against the market. TenderLens can. Drop in the price list, Excel or CSV.",
   ),
-  sampleBid: defineBeat("sample-bid", "Load a bid", 1, "Here's a fictional 400 thousand rand bid. I'll follow one line: a ten-litre bucket, bid at 412 rand."),
+  chapterHowItWorks: defineChapterCard("chapter-how-it-works", "How it works"),
+  agentDiagram: defineBeat(
+    "agent-diagram",
+    null,
+    null,
+    "TenderLens runs in your browser. Its agent asks four market supplier websites, each with its own agent. You approve every request. Fixed rules, not the AI, set the fair range.",
+  ),
+  chapterCheckABid: defineChapterCard("chapter-check-a-bid", "Check a bid"),
+  sampleBid: defineBeat("sample-bid", "Load a bid", 3, "Here's a fictional bid. I'll follow one line: a ten-litre bucket, bid at 412 rand."),
   permissionCards: defineBeat(
     "permission-cards",
     "You see exactly what is shared",
-    2,
-    "Its agent asks four market supplier websites for prices. Before each one, I see exactly what is sent: the bucket's description, quantity and town. Never the bidder, the prices or the tender number.",
-  ),
-  supplierAgents: defineBeat(
-    "supplier-agents",
-    "Each supplier's own agent quotes",
     3,
-    "Each market supplier's own agent matches the bucket from its own website and quotes, in my browser.",
+    "Before each supplier is asked, I see exactly what is sent: the bucket, its quantity and the town. Never the bidder, the prices or the tender number.",
   ),
+  supplierAgents: defineBeat("supplier-agents", "Each supplier's own agent quotes", 3, "Each supplier's own agent matches the items and quotes, in my browser."),
   results: defineBeat(
     "results",
     "Fixed rules rate every line",
-    4,
-    "Fixed rules, not the AI, rate every line. Three are significantly above, two above: 129 thousand rand over the fair range, 32 percent of the bid.",
+    3,
+    "Fixed rules rate every line. Three are significantly above, two above: 129 thousand rand over the fair range, 32 percent of the bid.",
   ),
+  chapterEvidence: defineChapterCard("chapter-evidence", "Evidence and report"),
   evidence: defineBeat(
     "evidence",
     "Evidence behind every flag",
-    5,
-    "Four suppliers matched the bucket, delivered from 38 rand 70 to 51 rand 08. The median plus allowances puts the top of the fair range at 54 rand 91. The bid is 650 percent above: 42 thousand rand over, for 120 buckets.",
+    4,
+    "Four suppliers matched the bucket, from 38 rand 70 to 51 rand 08 delivered. The fair range tops out at 54 rand 91. The bid is 650 percent above.",
   ),
   report: defineBeat(
     "report",
-    "Report and neutral draft — you approve",
-    6,
-    "I get an evidence report for the file, and the agent drafts a neutral request that lists the bucket. Nothing downloads until I approve, and nothing goes to the bidder.",
+    "Neutral draft · you approve",
+    4,
+    "The agent drafts a neutral clarification request listing the bucket. Nothing is exported until I approve.",
   ),
-  verify: defineBeat("verify", "Anyone can verify", 7, "And anyone can verify what the report was based on."),
-  conformance: defineBeat(
-    "conformance",
-    "9 of 9 conformance checks",
-    8,
-    "Five independent agentic websites, and a public conformance check: nine of nine pass. TenderLens flags prices, not people. The committee decides.",
+  chapterVerify: defineChapterCard("chapter-verify", "Verify"),
+  verify: defineBeat("verify", "Anyone can verify", 5, "Anyone can check what the report was based on."),
+  conformance: defineBeat("conformance", "9 of 9 conformance checks", 5, "And a public conformance check: nine of nine pass."),
+  recap: defineBeat(
+    "recap",
+    null,
+    null,
+    "Five agentic websites, and your approval at every step. TenderLens flags prices, not people. The committee decides.",
   ),
 };
 
@@ -87,9 +108,12 @@ export function cueSheetCaptions() {
   );
 }
 
-/** The figures the narration quotes (docs/submission/video-script.md), to compare with the run. */
+/**
+ * The figures the narration and the agent diagram quote (docs/submission/video-script.md,
+ * docs/submission/video-chapters/index.html), to compare with the run.
+ */
 export const FIGURES_IN_THE_SCRIPT = {
-  summaryCardCounts: { "Significantly above": "3", "Above range": "2", "Within range": "14", "Not checked": "1" },
+  ratingCounts: { "Significantly above": "3", "Above range": "2", "Within range": "14", "Not checked": "1" },
   amountAboveFairRange: "R129,474.80",
   percentOfBidTotal: "32%",
   lineOneDeliveredPricesLowestFirst: ["R38.70", "R44.99", "R50.51", "R51.08"],

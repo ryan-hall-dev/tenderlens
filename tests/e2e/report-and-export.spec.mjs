@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { computeFingerprint } from "../../sites/tenderlens/js/fingerprint.js";
 import { NEUTRAL_OPENING_PARAGRAPH } from "../mock-router/scripted-router.mjs";
 import { EXPECTED_BID_B, expect, readRouterRecords, TENDERLENS_ORIGIN, test } from "./support/fixtures.mjs";
-import { chooseSampleBid, draftClarificationRequest, openTenderLens, readState, runPriceCheck, waitForAgentIdle } from "./support/tenderlens.mjs";
+import { loadBid, draftClarificationRequest, openTenderLens, readState, runPriceCheck, waitForAgentIdle } from "./support/tenderlens.mjs";
 
 /** @typedef {import("playwright/test").Page} Page */
 /** @typedef {import("playwright/test").TestInfo} TestInfo */
@@ -74,7 +74,7 @@ async function downloadWithButton(page, allDownloads, buttonName, testInfo) {
  */
 async function runCheckDraftAndDownloadRecord(page, testInfo) {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
   await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
@@ -83,7 +83,9 @@ async function runCheckDraftAndDownloadRecord(page, testInfo) {
 
 test("changed settings, an excluded supplier and an excluded match are on the report with reasons; draft, approve and download", async ({ page }, testInfo) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
+  await page.locator("#ready-rules-toggle").click();
+  await expect(page.locator("#ready-rules-panel")).toBeVisible();
   await page.locator("#check-allowance-handlingAllowanceBp").fill("7");
   await page.locator("#check-allowance-handlingAllowanceBp-reason").fill(HANDLING_REASON);
   await page.locator("#check-allowance-significantlyAboveThresholdBp").fill("30");
@@ -169,7 +171,7 @@ test("changed settings, an excluded supplier and an excluded match are on the re
 
 test("chat exports one file per request: Cancel downloads nothing, each Approve downloads one file", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
   await page.getByRole("button", { name: "Evidence report", exact: true }).click();
   await draftClarificationRequest(page);
@@ -226,7 +228,7 @@ test("chat exports one file per request: Cancel downloads nothing, each Approve 
 
 test("a chat reply that claims a download no export started gets a notice; real exports and Cancel get none", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   expect((await runPriceCheck(page)).outcome).toBe("done");
   await expect(page.locator("#agent-panel")).toBeVisible();
 

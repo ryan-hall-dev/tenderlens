@@ -65,6 +65,7 @@ for (const [bidFileName, expectedFileName] of [
     const result = parseSuccessfully(await readRepositoryBytes(`data/bids/${bidFileName}`));
 
     assert.deepEqual(result.tender, expected.tender);
+    assert.deepEqual(result.missingTenderFields, []);
     assert.deepEqual(
       result.lines,
       expected.lines.map((/** @type {any} */ expectedLine) => ({
@@ -80,17 +81,10 @@ for (const [bidFileName, expectedFileName] of [
   });
 }
 
-test("the blank template gives the specific 'prices blank' error, not one error per line", async () => {
+test("the blank template gives only the specific 'prices blank' error: not one per line, and a blank bidder name is no error", async () => {
   const errors = parseErrors(await readRepositoryBytes("data/template/pricing_schedule_template.csv"));
-  const pricesBlankErrors = errors.filter((error) => error.code === "prices_blank");
-  assert.equal(pricesBlankErrors.length, 1);
-  assert.equal(pricesBlankErrors[0].rowNumber, null);
-  assert.match(pricesBlankErrors[0].message, /looks like the empty template/);
-  assert.equal(errors.filter((error) => error.code === "missing_value").length, 0);
-  assert.deepEqual(
-    errors.find((error) => error.code === "missing_tender_field"),
-    { code: "missing_tender_field", rowNumber: 5, message: "Row 5: bidder_name is blank. Fill it in." },
-  );
+  assert.deepEqual(errors.map((error) => [error.code, error.rowNumber]), [["prices_blank", null]]);
+  assert.match(errors[0].message, /looks like the empty template/);
 });
 
 test("text input, LF-only and CR-only line endings give the same result as CRLF bytes", () => {
@@ -152,6 +146,28 @@ test("tender details: optional fields, flexible key spelling, quoted values with
     deliveryTown: "Exampleton",
     bidderName: "Example Bidder",
   });
+});
+
+test("tender details are optional: absent or blank required ones are listed in missingTenderFields and come back as \"\"", () => {
+  const tableOnly = parseSuccessfully([HEADER_ROW, "1,Bucket,10,each,41.20"].join("\r\n"));
+  assert.deepEqual(tableOnly.missingTenderFields, ["tender_number", "delivery_town", "bidder_name"]);
+  assert.deepEqual(tableOnly.tender, { tenderNumber: "", deliveryTown: "", bidderName: "" });
+  assert.equal(tableOnly.lines.length, 1);
+
+  const partial = parseSuccessfully(
+    buildSchedule(["1,Bucket,10,each,41.20"], {
+      tenderRows: ["municipality,Umzimvelo Local Municipality", "delivery_town,Exampleton", "bidder_name,  ,,,", "tender_number,,,,"],
+    }),
+  );
+  assert.deepEqual(partial.missingTenderFields, ["tender_number", "bidder_name"]);
+  assert.deepEqual(partial.tender, {
+    tenderNumber: "",
+    municipality: "Umzimvelo Local Municipality",
+    deliveryTown: "Exampleton",
+    bidderName: "",
+  });
+
+  assert.deepEqual(parseSuccessfully(buildSchedule(["1,Bucket,10,each,41.20"])).missingTenderFields, []);
 });
 
 test("columns may be reordered and extra columns are ignored", () => {
@@ -280,15 +296,19 @@ test("descriptions: up to 200 characters accepted, a longer one gets a plain row
   assert.deepEqual(errors, [{ code: "bad_description", rowNumber: 6, message: "Row 6: the description for line 1 is 201 characters long. Shorten it to 200 characters or fewer." }]);
 });
 
-test("file-level problems: empty file, Excel workbook, missing header, no lines, too many lines", () => {
+test("file-level problems: empty file, not really a workbook, old Excel, missing header, no lines, too many lines", () => {
   for (const emptyInput of ["", "\uFEFF", "\r\n\r\n", new Uint8Array()]) {
     assert.deepEqual(
       parseErrors(emptyInput).map((error) => error.code),
       ["empty_file"],
     );
   }
-  assert.equal(parseErrors("a,b", "bid.xlsx")[0].code, "not_a_csv");
-  assert.equal(parseErrors(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0]), "bid.csv")[0].code, "not_a_csv");
+  // Named .xlsx but not a zip, or a zip signature with nothing after it (xlsx.test.mjs covers real workbooks).
+  assert.deepEqual(parseErrors("a,b", "bid.xlsx").map((error) => error.code), ["unreadable_workbook"]);
+  assert.deepEqual(parseErrors(new TextEncoder().encode("a,b"), "bid.XLSX").map((error) => error.code), ["unreadable_workbook"]);
+  assert.deepEqual(parseErrors(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0]), "bid.csv").map((error) => error.code), ["unreadable_workbook"]);
+  assert.deepEqual(parseErrors("a,b", "bid.xls").map((error) => error.code), ["unsupported_workbook_format"]);
+  assert.deepEqual(parseErrors(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0, 0]), "bid.csv").map((error) => error.code), ["unsupported_workbook_format"]);
 
   const missingHeaderErrors = parseErrors(TENDER_ROWS.join("\r\n") + "\r\n1,Bucket,10,each,41.20\r\n");
   assert.deepEqual(missingHeaderErrors.map((error) => error.code), ["missing_header_row"]);
@@ -321,7 +341,7 @@ test("header problems: missing and duplicate columns", () => {
   assert.deepEqual(duplicateColumnErrors.map((error) => error.code), ["duplicate_column"]);
 });
 
-test("tender detail problems: missing, blank, unknown, duplicate and split values", () => {
+test("tender detail problems: unknown, duplicate and split values are errors; missing and blank ones are not", () => {
   const errors = parseErrors(
     buildSchedule(["1,Bucket,10,each,41.20"], {
       tenderRows: [
@@ -340,11 +360,8 @@ test("tender detail problems: missing, blank, unknown, duplicate and split value
       ["unknown_tender_field", 2],
       ["duplicate_tender_field", 4],
       ["extra_tender_value", 5],
-      ["missing_tender_field", 1],
-      ["missing_tender_field", null],
     ],
   );
-  assert.match(errors[4].message, /missing bidder_name/);
   // Privacy: messages never repeat what was in an unknown row (it could be the bidder name).
   assert.ok(errors.every((error) => !error.message.includes("Goldline")));
 });

@@ -1,6 +1,7 @@
 // @ts-check
 /**
- * Permission card (DESIGN.md "Permission card (dialog)", docs/design/screens/Consent.dc.html).
+ * Permission card (DESIGN.md "Permission card"; no v2 mock-up, styled in css/progress.css).
+ * The one place for the privacy reassurance: exactly what is sent, and what never is.
  * The agent layer (js/agent/consent.js, task 3.2) calls `showPermissionCard` for each
  * included market supplier before the price-check turn, and for any live consent request
  * whose text doesn't match an approved card. This module only asks and returns the choice;
@@ -69,8 +70,8 @@ export function showPermissionCard({ container, supplierName, supplierOrigin, re
         createElement("div", { className: "permission-card__scroll" }, [
           createElement("div", { className: "permission-card__head" }, [
             createElement("p", {
-              className: "eyebrow",
-              text: position ? `Permission needed · market supplier ${position.index} of ${position.count}` : "Permission needed · market supplier",
+              className: "permission-card__eyebrow",
+              text: position ? `Permission · market supplier ${position.index} of ${position.count}` : "Permission · market supplier",
             }),
             heading,
             createElement("dl", { className: "permission-card__facts" }, [
@@ -88,14 +89,13 @@ export function showPermissionCard({ container, supplierName, supplierOrigin, re
               text: requestText,
               attributes: { tabindex: "0", "aria-labelledby": "permission-card-payload-label" },
             }),
-            createElement("div", { className: "permission-card__tiles" }, [
+            createElement("div", { className: "permission-card__tiles", attributes: { id: descriptionId } }, [
               createElement("p", { className: "tile tile--green" }, [createElement("strong", { text: "Sent:" }), " item descriptions, quantities, delivery town"]),
               createElement("p", { className: "tile tile--red" }, [createElement("strong", { text: "Not sent:" }), " bidder, bid prices, tender number, your AI key"]),
             ]),
             createElement("p", {
               className: "permission-card__note",
-              text: `${supplierName}'s agent runs in this browser and replies with prices only. Its reply is treated as information, not instructions.`,
-              attributes: { id: descriptionId },
+              text: `Your bid is never stored on our servers. ${supplierName} replies with prices only; its reply is read as information, never as instructions.`,
             }),
           ]),
         ]),

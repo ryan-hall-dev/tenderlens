@@ -88,12 +88,13 @@ describe("checkModelWording and requireNeutralWording (fail closed)", () => {
 /**
  * Site source files whose words a visitor or the AI model reads: pages, scripts, styles,
  * agent networks and manifests. Generated copies (runtime, shared, samples, catalogue data),
- * fonts and the site test suites are skipped.
+ * vendored third-party libraries (vendor: copied byte-for-byte, never edited), fonts and the
+ * site test suites are skipped.
  * @param {string} directory
  * @returns {string[]}
  */
 function listSiteCopyFiles(directory) {
-  const skippedDirectoryNames = new Set(["runtime", "shared", "samples", "fonts", "tests", "data", "node_modules"]);
+  const skippedDirectoryNames = new Set(["runtime", "shared", "samples", "fonts", "tests", "data", "node_modules", "vendor"]);
   const copyFileExtensions = new Set([".html", ".js", ".mjs", ".css", ".hocon", ".json", ".txt", ".md"]);
   /** @type {string[]} */
   const files = [];
@@ -108,12 +109,30 @@ function listSiteCopyFiles(directory) {
   return files;
 }
 
+/**
+ * fflate's decompressor class is named `Inflate` (js/xlsx.js imports it). That code identifier
+ * is never shown to a visitor or the AI model, so only that exact capitalised whole word is
+ * removed before scanning; "inflate", "inflated" and every other form in copy is still caught.
+ * @param {string} sourceText
+ */
+function withoutFflateClassName(sourceText) {
+  return sourceText.replace(/\bInflate\b/g, "");
+}
+
 describe("repository copy", () => {
+  test("the fflate class-name exemption is narrow: only the identifier Inflate is skipped", () => {
+    assert.deepEqual(findBannedWords(withoutFflateClassName("import { Inflate } from 'fflate'; new Inflate(cb);")), []);
+    assert.deepEqual(
+      findBannedWords(withoutFflateClassName("Inflate prices are inflated; inflate, INFLATE, Inflated, AsyncInflate")),
+      ["inflated", "inflate", "asyncinflate"],
+    );
+  });
+
   test("no site source uses a banned word (outside the filter itself)", () => {
     const filterSourcePath = path.join(REPOSITORY_ROOT, "sites", "tenderlens", "js", "agent", "wording.js");
     const offendingFiles = listSiteCopyFiles(path.join(REPOSITORY_ROOT, "sites"))
       .filter((filePath) => filePath !== filterSourcePath)
-      .map((filePath) => ({ file: path.relative(REPOSITORY_ROOT, filePath), bannedWords: findBannedWords(readFileSync(filePath, "utf8")) }))
+      .map((filePath) => ({ file: path.relative(REPOSITORY_ROOT, filePath), bannedWords: findBannedWords(withoutFflateClassName(readFileSync(filePath, "utf8"))) }))
       .filter((fileResult) => fileResult.bannedWords.length > 0);
     assert.deepEqual(offendingFiles, []);
   });

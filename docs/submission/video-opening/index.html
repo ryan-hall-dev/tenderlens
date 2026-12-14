@@ -7,11 +7,13 @@
 <!--
   Local recording aid for the demo video (not deployed). Open in Chrome, go full screen
   (Cmd+Ctrl+F), start screen recording, then press Space. R replays. About 9 seconds.
+  It is chapter 01 ("The problem"); the other chapters are in ../video-chapters/.
   Headlines are quoted exactly; sources are in ../video-script.md.
 -->
 <style>
-  @font-face { font-family: "Public Sans"; font-weight: 700; src: url("../../../sites/tenderlens/fonts/PublicSans-Bold.woff2") format("woff2"); }
-  @font-face { font-family: "Public Sans"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/PublicSans-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/Overpass-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass"; font-weight: 900; src: url("../../../sites/tenderlens/fonts/Overpass-Black.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Mono"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/OverpassMono-SemiBold.woff2") format("woff2"); }
   @font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("../../../sites/tenderlens/fonts/SourceSerif4-Semibold.woff2") format("woff2"); }
 
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
@@ -26,14 +28,14 @@
 
   #hint {
     position: absolute; left: 0; right: 0; bottom: 40px; text-align: center;
-    font: 600 22px "Public Sans", system-ui, sans-serif; color: #333;
+    font: 600 22px "Overpass", system-ui, sans-serif; color: #333;
   }
   .playing #hint { display: none; }
 
   #title {
     position: absolute; inset: 0;
     display: flex; align-items: center; justify-content: center; gap: 36px;
-    color: #fff; font: 700 150px/1 "Public Sans", system-ui, sans-serif; letter-spacing: -0.02em;
+    color: #fff; font: 900 150px/1 "Overpass", system-ui, sans-serif; letter-spacing: -0.02em;
     opacity: 0;
   }
   #title svg { width: 150px; height: 150px; }
@@ -55,7 +57,7 @@
 
   .card {
     position: absolute; box-sizing: border-box;
-    background: #F6F5F1; color: #16191D;
+    background: #FFFFFF; color: #111311;
     padding: 34px 44px 30px; border-radius: 4px;
     box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 4px 10px rgba(0,0,0,0.4);
     opacity: 0;
@@ -73,19 +75,33 @@
   }
   .card .headline { font: 600 50px/1.15 "Source Serif 4", Georgia, serif; margin: 0 0 18px; }
   .card .source {
-    font: 600 22px/1 "Public Sans", system-ui, sans-serif;
-    text-transform: uppercase; letter-spacing: 0.08em; color: #59606A;
+    font: 600 22px/1 "Overpass Mono", ui-monospace, monospace;
+    text-transform: uppercase; letter-spacing: 0.1em; color: #3D4440;
   }
   .card.big .headline { font-size: 76px; }
-  .card.big { border-top: 10px solid #A4231B; }
+  .card.big { border-top: 10px solid #7F1D1D; }
+
+  /* Chapter 01 label: the opening is the first chapter of the video. */
+  #chapter-label {
+    position: absolute; left: 80px; bottom: 44px; z-index: 1; opacity: 0;
+    display: flex; align-items: center; gap: 18px;
+    font: 600 26px/1 "Overpass Mono", ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #DCEBE3;
+  }
+  #chapter-label .number {
+    display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; padding-top: 4px; box-sizing: border-box;
+    border-radius: 8px; background: #F4C20D; color: #111311; letter-spacing: 0;
+  }
+  .playing #chapter-label { animation: label-in 0.4s ease 2.1s forwards; }
+  @keyframes label-in { to { opacity: 1; } }
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="title" aria-label="TenderLens">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#16191D" stroke="#3a3f46"/><g transform="translate(4 4)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 10.5l2 2 3.5-3.5"/></g></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#F4C20D"/><g transform="translate(4 4)" fill="none" stroke="#111311" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg>
     <span>TenderLens</span>
   </div>
+  <div id="chapter-label"><span class="number">01</span>The problem</div>
   <div id="wall"></div>
   <div id="hint">Space to play · R to replay</div>
 </div>

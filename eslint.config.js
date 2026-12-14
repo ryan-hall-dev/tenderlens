@@ -38,6 +38,7 @@ export default [
     ignores: [
       "node_modules/",
       "vendor/",
+      "sites/tenderlens/js/vendor/",
       "**/runtime/",
       "dist/",
       "spikes/",

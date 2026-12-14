@@ -1,0 +1,116 @@
+/* "Ready to check" (DESIGN.md screen 2, docs/design/screens/v2-02-ready-to-check.html),
+   built by js/ui/ready-view.js. Colours, fonts and spacing come from tokens.css only. */
+
+/* The dark band runs edge to edge under the top bar (shell.js sets the attribute). */
+body[data-active-view="ready"] .app-layout { max-width: none; padding: 0; }
+#view-ready { gap: 0; }
+
+.ready-view { display: flex; flex-direction: column; }
+.ready-view .text-input:focus-visible {
+  outline: 3px solid var(--color-focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-ink); border-color: var(--color-ink);
+}
+
+/* ---------- Dark band: title, details read from the file, "Wrong file?" ---------- */
+.ready-band { background: var(--color-dark-band); color: var(--color-on-dark); padding: var(--space-48) var(--space-32); }
+/* One container for the band and the section below, lined up with the top bar and the first page (app.css .route__inner). */
+.ready-container { width: 100%; max-width: var(--width-wide); margin: 0 auto; }
+.ready-band__inner { display: flex; flex-direction: column; align-items: flex-start; }
+.ready-band__inner > .ready-summary, .ready-band__inner > .file-errors { align-self: stretch; }
+.ready-band__title { margin-bottom: var(--space-24); font-size: clamp(36px, 4.4vw, 60px); font-weight: 900; line-height: 1.02; letter-spacing: -0.025em; }
+
+/* DESIGN.md "Details box": quiet outline, not gold. */
+.ready-summary {
+  display: block; background: var(--color-surface); color: var(--color-ink);
+  border: 4px solid var(--color-ink); border-radius: var(--radius-card); padding: clamp(18px, 2.4vw, 28px);
+}
+.ready-summary__title,
+.ready-summary dt {
+  font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted);
+}
+.ready-summary__title { margin-bottom: var(--space-16); font-size: 13px; }
+.ready-summary__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 28px; }
+.ready-summary__item { min-width: 0; }
+.ready-summary dd { margin-top: var(--space-6); }
+.ready-summary__value { display: block; font-size: 24px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.ready-summary__value--code { font-size: 18px; font-weight: 600; line-height: 1.45; }
+.ready-summary__value.num { font-variant-numeric: tabular-nums; }
+.ready-summary dt label { color: var(--color-ink); cursor: pointer; }
+.ready-summary__input { margin-top: 0; border: 2px solid var(--color-ink); font-size: 17px; min-height: 48px; }
+
+.ready-band__file-link {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-10);
+  font-size: 16px; color: var(--color-on-dark-muted); text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.ready-band__file-link:hover { color: var(--color-on-dark); }
+.ready-band__file-link:has(input:focus-visible) { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; border-radius: 2px; }
+.ready-band .file-errors { margin-top: var(--space-12); }
+
+/* ---------- Body: suppliers, rules, check prices ---------- */
+.ready-section { padding: var(--space-48) var(--space-32); }
+.ready-body {
+  display: flex; flex-wrap: wrap; gap: var(--space-32) 56px; align-items: flex-start;
+}
+
+.ready-section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-14); margin-bottom: var(--space-14); padding: 0; }
+.ready-section-heading__title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.01em; }
+.ready-section-heading__fictional { font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--color-ink-muted); }
+.ready-section-heading__tag { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+
+.ready-suppliers { flex: 1 1 520px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ready-suppliers__list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 4px solid var(--color-ink); border-radius: var(--radius-card); overflow: hidden; }
+.ready-suppliers__item + .ready-suppliers__item { border-top: 2px solid var(--color-line); }
+.ready-suppliers__row { display: flex; align-items: center; gap: var(--space-16); min-height: 64px; padding: var(--space-8) var(--space-20); font-size: 18px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+.ready-suppliers__row input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--color-accent-green); cursor: pointer; }
+.ready-suppliers__item .ready-reason { padding: 0 var(--space-20) var(--space-16) 62px; }
+
+.ready-reason { margin-top: var(--space-4); }
+.ready-reason__input { max-width: 520px; }
+
+.ready-actions { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-24); padding-top: var(--space-4); }
+
+/* DESIGN.md "Rules row": one collapsible control, edited in place. */
+.ready-rules { background: var(--color-surface); border: 4px solid var(--color-ink); border-radius: var(--radius-card); }
+.ready-rules__heading { margin: 0; font-size: inherit; font-weight: inherit; }
+.ready-rules__toggle {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); width: 100%; min-height: 64px;
+  padding: var(--space-10) var(--space-20); background: none; border: 0; border-radius: 4px; text-align: left; color: var(--color-ink); cursor: pointer;
+}
+.ready-rules__label { font-family: var(--font-number); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted); }
+.ready-rules__state-row { display: inline-flex; align-items: center; gap: var(--space-8); font-size: 18px; font-weight: 800; }
+.ready-rules__chevron {
+  width: 10px; height: 10px; margin-top: -4px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg);
+}
+.ready-rules__toggle[aria-expanded="true"] .ready-rules__chevron { margin-top: 4px; transform: rotate(-135deg); }
+.ready-rules__summary { padding: 0 var(--space-20) var(--space-16); font-size: 15px; line-height: 1.45; color: var(--color-ink-muted); }
+.ready-rules__panel { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16) var(--space-20) var(--space-20); border-top: 2px solid var(--color-line); }
+.ready-rule__input-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-6); }
+.ready-rule__unit { font-size: 15px; }
+.ready-rules .text-input--percent { border: 2px solid var(--color-ink); }
+
+.ready-signed { font-size: 15px; }
+.ready-signed input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--color-accent-green); }
+
+/* DESIGN.md "Primary button": gold, one per screen; disabled = subtle with the reason beside it. */
+.ready-actions .start-panel { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-12); }
+.ready-actions .button--primary { width: 100%; min-height: 64px; border-width: 4px; border-radius: 10px; font-size: 24px; font-weight: 900; }
+.ready-actions .button--primary::after { content: "→" / ""; font-size: 26px; line-height: 1; }
+.ready-actions .start-checklist__title, .ready-actions .start-panel__hint { font-size: 15px; font-weight: 700; }
+.ready-actions .start-checklist__items { list-style: none; padding: 0; margin-top: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); font-size: 15px; color: var(--color-ink); }
+.ready-actions .start-checklist__items li::before { content: "○" / ""; margin-right: var(--space-8); color: var(--color-ink-muted); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .ready-band { padding: var(--space-32) var(--space-16); }
+  .ready-section { padding: var(--space-32) var(--space-16); }
+  .ready-summary__grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .ready-summary__value { font-size: 20px; }
+  .ready-suppliers, .ready-actions { flex-basis: 100%; }
+  .ready-suppliers__row { font-size: 17px; padding: var(--space-8) var(--space-16); }
+  .ready-suppliers__item .ready-reason { padding: 0 var(--space-16) var(--space-16); }
+  .ready-actions .button--primary { font-size: 22px; }
+}
+@media (max-width: 480px) {
+  /* A detail typed in needs the full width on a phone. */
+  .ready-summary__item:has(dd:not([hidden]) .ready-summary__input),
+  .ready-summary__item[data-detail="tenderNumber"] { grid-column: 1 / -1; }
+}

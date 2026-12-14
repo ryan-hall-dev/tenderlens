@@ -2,19 +2,21 @@
 /* global window, document -- used inside page.evaluate callbacks, which run in the browser */
 /**
  * Permissions: a declined market supplier is "declined, not used" and the fair ranges are
- * computed without it; an excluded market supplier gets no card and no request at all.
+ * computed without it; a market supplier unticked on "Ready to check" needs a reason, gets no
+ * card and no request at all, and its reason is printed on the report.
  */
 
 import { computeFairRange } from "../../sites/tenderlens/js/fair-range.js";
 import { EXPECTED_BID_B, expect, LOCAL_SITE_ORIGINS, readRouterRecords, test } from "./support/fixtures.mjs";
-import { chooseSampleBid, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck, waitForRunToSettle } from "./support/tenderlens.mjs";
+import { loadBid, MARKET_SUPPLIER_NAMES, openTenderLens, readState, runPriceCheck, waitForRunToSettle } from "./support/tenderlens.mjs";
 
 const HALO_NAME = "Halo Hygiene Distributors";
 const HALO_ORIGIN = LOCAL_SITE_ORIGINS["halo-hygiene"];
+const HALO_EXCLUSION_REASON = "Not on the approved supplier list this year (e2e)";
 
 test("decline: the supplier is 'declined, not used' and the ranges are recomputed without it", async ({ page, guards }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   const startedAt = Date.now();
   const { outcome, cards } = await runPriceCheck(page, { chooseFor: (supplierName) => (supplierName === HALO_NAME ? "decline" : "allow") });
   expect(outcome).toBe("done");
@@ -44,8 +46,9 @@ test("decline: the supplier is 'declined, not used' and the ranges are recompute
   expect(lineOne.topCents).toBe(5174);
   expect(state.results.lines).not.toEqual(EXPECTED_BID_B.lines);
 
-  const haloPanelRow = page.locator("#agent-panel .partner-list__item", { hasText: HALO_NAME });
-  await expect(haloPanelRow).toContainText("Declined, not used");
+  const resultsView = page.locator("#view-results");
+  await expect(resultsView.locator(".results-strip")).toContainText("3 of 4 market suppliers used");
+  await expect(resultsView.locator(".changes-list")).toContainText(`${HALO_NAME} declined on the permission card, not asked.`);
   await expect(page.locator("#run-status-message")).toContainText(`${HALO_NAME}: declined, not used.`);
 
   // The declined site was never contacted for prices, and the model was never told to ask it.
@@ -55,12 +58,17 @@ test("decline: the supplier is 'declined, not used' and the ranges are recompute
   expect(askerCalls).not.toContain("halo_hygiene_quotes");
 });
 
-test("an excluded market supplier gets no permission card and no request", async ({ page, guards }) => {
+test("an unticked market supplier needs a reason, gets no permission card and no request, and the reason is on the report", async ({ page, guards }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
+  const reasonInput = page.locator("#check-market-supplier-halo-hygiene-reason");
+  await expect(reasonInput).toBeHidden();
   await page.locator("#check-market-supplier-halo-hygiene").uncheck();
+  await expect(reasonInput).toBeVisible();
   await expect(page.locator("#check-start-button")).toBeDisabled();
-  await page.locator("#check-market-supplier-halo-hygiene-reason").fill("Not on the approved supplier list this year (e2e)");
+  await expect(page.locator("#check-start-checklist")).toContainText(`A reason for leaving out ${HALO_NAME}`);
+  await reasonInput.fill(HALO_EXCLUSION_REASON);
+  await expect(page.locator("#check-start-button")).toBeEnabled();
   const startedAt = Date.now();
   const { outcome, cards } = await runPriceCheck(page, { includedSupplierCount: 3 });
   expect(outcome).toBe("done");
@@ -73,6 +81,10 @@ test("an excluded market supplier gets no permission card and no request", async
   expect(await guards.requestsTo(HALO_ORIGIN, startedAt)).toEqual([]);
   const supplierCalls = (await readRouterRecords()).filter((record) => record.role === "supplier" && record.replyToolCalls.length > 0);
   expect(supplierCalls).toHaveLength(3);
+
+  await expect(page.locator("#view-results .changes-list")).toContainText(`${HALO_NAME} left out. Reason: ${HALO_EXCLUSION_REASON}`);
+  await page.getByRole("button", { name: "Evidence report", exact: true }).click();
+  await expect(page.locator(".report-document__list--changes")).toContainText(`Market supplier ${HALO_NAME} excluded. Reason: ${HALO_EXCLUSION_REASON}`);
 });
 
 /**
@@ -105,7 +117,7 @@ test("every permission choice is visible without scrolling when the card opens, 
   ];
   const everyChoiceVisible = ["allow", "always", "decline"].map((choice) => ({ choice, isInsideViewport: true, isInsideCard: true }));
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-b");
+  await loadBid(page, "bid-b");
   await page.setViewportSize(viewportSizes[0]);
   await page.locator("#check-start-button").click();
 
@@ -126,7 +138,7 @@ test("every permission choice is visible without scrolling when the card opens, 
 // R380.65, +0.35%), whose whole percent rounds to 0 and read as "+0%" everywhere.
 test("a line above the range by under half a percent shows +<1%, never +0%; the stored percent stays 0", async ({ page }) => {
   await openTenderLens(page);
-  await chooseSampleBid(page, "bid-a");
+  await loadBid(page, "bid-a");
   const { outcome } = await runPriceCheck(page, { chooseFor: (supplierName) => (supplierName === HALO_NAME ? "decline" : "allow") });
   expect(outcome).toBe("done");
   const lineFive = (await readState(page)).results.lines.find((/** @type {any} */ line) => line.line === 5);
