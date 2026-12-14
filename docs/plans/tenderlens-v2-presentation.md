@@ -1,5 +1,5 @@
 # TenderLens v2: presentation redesign for judging
-Status: in-progress
+Status: done
 Branch: feature/tenderlens-v2-presentation (from feature/tenderlens-v1)
 
 ## Goal
@@ -230,9 +230,9 @@ Approved designs:
 
 ### Phase 6: Verify and release (Claude, with Ryan's OKs)
 - [x] 6.1 Run `/quality-check`: lint, typecheck, unit, agents, e2e, conformance, npm audit.
-- [ ] 6.2 Claude walks through it in the browser on desktop and phone: sample, CSV, Excel, a table-only file, results, evidence, exclude, rules change, report, verify, conformance. Screenshots go to Ryan for approval.
-- [ ] 6.3 Deploy to staging **(Ryan's OK)**: smoke test on laptop and phone, including an Excel upload, plus `check:conformance`.
-- [ ] 6.4 Deploy to production **(separate OK from Ryan)**: smoke test, retake the screenshots, record the video take on production.
+- [x] 6.2 Claude walks through it in the browser on desktop and phone: sample, CSV, Excel, a table-only file, results, evidence, exclude, rules change, report, verify, conformance. Screenshots go to Ryan for approval.
+- [x] 6.3 Deploy to staging **(Ryan's OK)**: smoke test on laptop and phone, including an Excel upload, plus `check:conformance`.
+- [x] 6.4 Deploy to production **(separate OK from Ryan)**: smoke test, retake the screenshots, record the video take on production.
 
 ## Test plan
 - **Unit:** the xlsx reader, including hostile fixtures; CSV/xlsx parity on Bid B; missing details; the partial-tender commit; the golden pipeline unchanged.
@@ -282,3 +282,7 @@ Approved designs:
   - 6.1: lint, typecheck, unit 443/443, agents 68/68, conformance, e2e 43/43, npm audit 0 vulnerabilities.
   - 6.2: browser walkthrough at 1440 and 390 found 20 defects; 18 fixed, 2 partly fixed (chat greeting and status spinner live in the vendored runtime and agent manifest), plus phone polish (permission card order, annex fade, chat input).
   - Open: tab title in the rules state; 6.3 staging and 6.4 production wait for Ryan's OKs.
+- 2026-12-14 · Released (Ryan's OK for staging and production).
+  - Staging: deployed; asset checks pass (template .xlsx, fonts, Ready view); full flow with the real model ran in 1:53 with every figure matching.
+  - Production: deployed; the previous production was the v1 app (commit 088a6e0 on feature/tenderlens-v1, the rollback point: check it out, build:production and `node scripts/deploy.mjs production --confirm`). Same full-flow run on production: 1:53, figures match.
+  - Open: the tab title in the rules state; Ryan records the voiceover, uploads to YouTube (Public) and submits on Devpost.
