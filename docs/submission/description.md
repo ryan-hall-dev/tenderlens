@@ -8,7 +8,7 @@
 - Live site: https://tenderlens-e9e.pages.dev
 - Conformance page: https://tenderlens-e9e.pages.dev/conformance.html
 - Source code: https://github.com/ryan-hall-dev/tenderlens
-- Video: **TBD: waits for the demo video to be recorded and uploaded**
+- Video: https://youtu.be/VdWv8qifs2E
 
 ## The problem
 
