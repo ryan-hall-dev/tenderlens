@@ -139,7 +139,7 @@ const VIEW_DOCUMENT_TITLES = {
   settings: "AI model settings · TenderLens",
 };
 
-/** Views that show the agent panel (runtime chat) next to the content. */
+/** Views that show the agent panel (runtime chat) next to the content; on the others the header's "Ask the agent" opens it. */
 const AGENT_PANEL_VIEWS = new Set(["progress", "results"]);
 
 // ---------------------------------------------------------------------------
@@ -385,6 +385,7 @@ export function mountTenderLensUi({ store }) {
     Object.fromEntries(VIEW_NAMES.map((viewName) => [viewName, requireElement(`#view-${viewName}`)]))
   );
   const agentPanelElement = requireElement("#agent-panel");
+  const askAgentButton = mountAskAgentButton(agentPanelElement);
   for (const selector of ["#agent-app", "#consent-root", "#activity-log", '[data-ns-slot="settings"]', '[data-ns-slot="chat"]']) {
     requireElement(selector);
   }
@@ -405,7 +406,7 @@ export function mountTenderLensUi({ store }) {
   function showView(viewName, { moveFocus = true } = {}) {
     if (!VIEW_NAMES.includes(viewName)) throw new Error(`showView: unknown view "${viewName}".`);
     for (const name of VIEW_NAMES) viewContainers[name].hidden = name !== viewName;
-    agentPanelElement.hidden = !AGENT_PANEL_VIEWS.has(viewName);
+    askAgentButton.showAgentPanelForView(viewName);
     document.title = VIEW_DOCUMENT_TITLES[viewName];
     markActiveViewInPage(viewName);
     if (ui.get().activeView !== viewName) ui.update({ activeView: viewName });
@@ -531,6 +532,68 @@ function wireHeader({ store, showView }) {
   };
   requireElement("#app-logo-link").addEventListener("click", goToCheckFlow);
   requireElement("#ai-model-button").addEventListener("click", () => showView("settings"));
+}
+
+/**
+ * The header's "Ask the agent" (#ask-agent-button): the chat is reachable on every view, a first
+ * visit included. On progress and results the panel is part of the view, so the button moves
+ * focus to the chat box. On the other views the button opens the panel as a drawer over the
+ * page and closes it again, as do the panel's Close button and Escape; opening moves focus to
+ * the chat box, closing returns it to the button.
+ * @param {HTMLElement} agentPanelElement
+ * @returns {{showAgentPanelForView: (viewName: ViewName) => void}}
+ */
+function mountAskAgentButton(agentPanelElement) {
+  const askAgentButton = requireElement("#ask-agent-button");
+  const closeButton = requireElement("#agent-panel-close-button", agentPanelElement);
+  /** @type {ViewName | null} */
+  let activeViewName = null;
+  let drawerIsOpenedByVisitor = false;
+
+  function renderAgentPanel() {
+    const panelIsPartOfView = activeViewName !== null && AGENT_PANEL_VIEWS.has(activeViewName);
+    agentPanelElement.hidden = !panelIsPartOfView && !drawerIsOpenedByVisitor;
+    agentPanelElement.classList.toggle("agent-panel--drawer", !panelIsPartOfView);
+    closeButton.hidden = panelIsPartOfView;
+    askAgentButton.setAttribute("aria-expanded", String(!agentPanelElement.hidden));
+  }
+
+  /** The runtime draws #ns-input when it boots; until then focus goes to the panel itself. */
+  function focusChatBox() {
+    const chatBox = agentPanelElement.querySelector("#ns-input");
+    const focusTarget = chatBox instanceof HTMLElement ? chatBox : agentPanelElement;
+    if (focusTarget === agentPanelElement && !agentPanelElement.hasAttribute("tabindex")) agentPanelElement.setAttribute("tabindex", "-1");
+    focusTarget.focus();
+    focusTarget.scrollIntoView({ block: "nearest" });
+  }
+
+  /** @param {boolean} drawerShouldBeOpen */
+  function setDrawerOpen(drawerShouldBeOpen) {
+    drawerIsOpenedByVisitor = drawerShouldBeOpen;
+    renderAgentPanel();
+    if (drawerShouldBeOpen) focusChatBox();
+    else askAgentButton.focus();
+  }
+
+  askAgentButton.addEventListener("click", () => {
+    if (activeViewName !== null && AGENT_PANEL_VIEWS.has(activeViewName)) focusChatBox();
+    else setDrawerOpen(!drawerIsOpenedByVisitor);
+  });
+  closeButton.addEventListener("click", () => setDrawerOpen(false));
+  agentPanelElement.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !agentPanelElement.classList.contains("agent-panel--drawer")) return;
+    event.preventDefault();
+    setDrawerOpen(false);
+  });
+
+  return {
+    showAgentPanelForView(viewName) {
+      activeViewName = viewName;
+      // The panel is part of progress and results; a drawer opened before stays closed after them.
+      if (AGENT_PANEL_VIEWS.has(viewName)) drawerIsOpenedByVisitor = false;
+      renderAgentPanel();
+    },
+  };
 }
 
 /**

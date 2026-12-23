@@ -24,7 +24,7 @@
 import { mountActivityLog } from "./js/agent/activity.js";
 import { createActionConfirm, findSupplierByHost, forgetAlwaysAllowChoices, installConsentGate, NO_TURN_CONTEXT } from "./js/agent/consent.js";
 import { createFalseDownloadClaimNotice, watchChatTurnsForFalseDownloadClaims } from "./js/agent/download-claim.js";
-import { exportReportFiles, findExportRefusal } from "./js/agent/export.js";
+import { exportReportFiles } from "./js/agent/export.js";
 import { keepCurrentResultsInChatContext } from "./js/agent/results-context.js";
 import { installSupplierRequestPlaceholder } from "./js/agent/request-placeholder.js";
 import { ReceiptTap } from "./js/agent/tap.js";
@@ -119,7 +119,6 @@ async function startAgentLayer() {
   engine.onActionConfirm = createActionConfirm({
     ownOrigin: location.origin,
     runtimeConfirm: engine.onActionConfirm,
-    findRefusal: (item) => (item.action === "export_files" ? findExportRefusal({ store, fileNames: /** @type {any} */ (item.arguments)?.file_names }) : null),
   });
   const activityLogElement = document.querySelector("#activity-log");
   if (!(activityLogElement instanceof HTMLElement)) throw new Error("#activity-log is missing from the page.");

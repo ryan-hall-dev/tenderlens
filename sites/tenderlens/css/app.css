@@ -334,6 +334,10 @@ body[data-active-view="first-visit"] .app-layout { max-width: none; padding: 0; 
   .app-header, .app-footer, .first-visit-hero, .route { padding-left: var(--space-16); padding-right: var(--space-16); }
   .app-header__inner { padding: var(--space-8) 0; }
   .app-header__nav { order: 3; flex-basis: 100%; margin-left: calc(var(--space-12) * -1); }
+  /* "Ask the agent" shares the logo's row, so the header is no taller than without it. */
+  .app-header__inner { column-gap: var(--space-12); }
+  .app-header__logo { order: -2; }
+  .app-header__ask-agent-button { order: -1; margin-left: auto; }
   /* Tighter on phones so "Try a sample bid" sits on the first screen (390×844). */
   .first-visit-hero__inner { padding: var(--space-24) 0 var(--space-48); gap: var(--space-24); }
   .first-visit-hero__intro, .first-visit-hero__actions { flex-basis: 100%; }

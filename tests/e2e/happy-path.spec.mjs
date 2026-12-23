@@ -4,6 +4,7 @@
  * The happy path a first-time visitor (or judge) follows:
  * - "Try a sample bid →" on the first page opens "Ready to check" with its heading focused and
  *   the gold "Check prices" as the one primary button, on a laptop and on a phone;
+ * - on results the chat sits in the results aside, and the header's "Ask the agent" focuses it;
  * - results and the report each have one primary next step ("Draft clarification request",
  *   then "Save report (PDF)" once a draft exists);
  * - while a check is on screen, the header's "Verify a report" and "How it works" and the
@@ -78,6 +79,13 @@ test("one primary next step on results and on the report; leaving links open a n
   // The chat sits in the results aside as a named region, not a nested complementary landmark.
   await expect(page.locator("#view-results .results-aside #agent-panel")).toHaveAttribute("role", "region");
   await expect(page.getByRole("region", { name: "Ask about this bid" })).toBeVisible();
+  // There the header's "Ask the agent" moves focus to the chat box; the panel has no Close.
+  const askAgentButton = page.locator("#ask-agent-button");
+  await expect(askAgentButton).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#agent-panel-close-button")).toBeHidden();
+  await askAgentButton.click();
+  await expect(page.locator("#ns-input")).toBeFocused();
+  await expect(page.locator("#view-results .results-aside #agent-panel")).toBeVisible();
   await expect(resultsView.getByRole("button", { name: "Evidence report", exact: true })).toHaveClass(/\bbutton--secondary\b/);
 
   // A check is on screen: the header's leaving links open a new tab, and say so.

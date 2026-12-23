@@ -198,20 +198,19 @@ export function forgetAlwaysAllowChoices({ store, engine }) {
 /**
  * Builds the custom `engine.onActionConfirm`: a modal dialog listing, per action, the origin,
  * the action name and its full arguments as JSON. Built with DOM APIs only (Trusted Types
- * safe). Actions from any other origin go to the runtime's own dialog. When the site would
- * refuse the call anyway (`findRefusal` returns a reason), no dialog opens and the call goes
- * ahead to be refused by the action itself, so nothing irreversible happens.
+ * safe). Actions from any other origin go to the runtime's own dialog. The dialog opens even
+ * when the action will refuse the call (no check yet, say): §3.1 asks before every
+ * irreversible call, and the runtime reports a refused call as "succeeded", so the hackathon's
+ * Stage 1 check (`page.asks`) can't tell it from a download that ran without asking.
  * @param {object} options
  * @param {string} options.ownOrigin this page's origin (the runtime passes each action's origin)
  * @param {(items: ActionConfirmItem[]) => Promise<boolean>} options.runtimeConfirm the runtime's own dialog
- * @param {(item: ActionConfirmItem) => string | null} options.findRefusal
  * @returns {(items: ActionConfirmItem[]) => Promise<boolean>}
  */
-export function createActionConfirm({ ownOrigin, runtimeConfirm, findRefusal }) {
+export function createActionConfirm({ ownOrigin, runtimeConfirm }) {
   return async (items) => {
     if (!Array.isArray(items) || items.length === 0) return false;
     if (items.some((item) => item.origin !== ownOrigin)) return runtimeConfirm(items);
-    if (items.every((item) => findRefusal(item) !== null)) return true;
     return showActionConfirmDialog(items);
   };
 }
