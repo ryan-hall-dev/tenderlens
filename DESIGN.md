@@ -63,7 +63,7 @@ Status chips (always text plus colour):
 ## Components
 | Component | Spec |
 |---|---|
-| **Top bar** (shared) | `band`, logo tile in `gold` plus "TenderLens", How it works, Verify a report, demo badge, "AI model: …" button (`#ai-model-button`). Wraps on narrow screens. While a check exists, Verify and How it works open in a new tab |
+| **Top bar** (shared) | `band`, logo tile in `gold` plus "TenderLens", How it works, Verify a report, demo badge, "AI model: …" button (`#ai-model-button`) and "Ask the agent" button (`#ask-agent-button`). Wraps on narrow screens. "Ask the agent" opens the agent panel as a bottom-right drawer on views that lack it (full screen on phones; Close button or Esc closes it); on progress and results the panel is already shown and the button just focuses the chat box. While a check exists, Verify and How it works open in a new tab |
 | **Footer** (shared) | "Decision support only. The committee decides." on every screen and report |
 | **Gold drop zone** | `gold` fill, 4px `ink` border, large radius; "Drop the bidder's price list here", CSV or .xlsx; "Choose file" button; small "Download the Excel template" link beneath |
 | **Details box** | Outline (white, 4px `ink` border, not gold) "Ready to check": details read from the file; inline inputs for missing ones; "Wrong file? Choose another" link |
